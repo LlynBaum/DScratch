@@ -36,8 +36,8 @@ public class MoveRangeStepTests
             text1 = t.Text("a");
             text2 = t.Text("b");
             text3 = t.Text("c");
-            text4 = t.Text("d"); 
-            text5 = t.Text("e"); 
+            text4 = t.Text("d");
+            text5 = t.Text("e");
         });
         
         var newParent = builder.TestInlineElementNode(t =>
