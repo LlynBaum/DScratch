@@ -204,11 +204,11 @@ public class UpdateMarkHandlerTest
     {
         public bool AddPendingCalled { get; private set; } = false;
 
-        public readonly List<NodeId> ExecuteCall = [];
-        
-        public void Execute(ITransaction transaction, DNode anchor, IEnumerable<DNode> nodes)
+        public readonly List<(NodeId? start, NodeId? end)> ExecuteCall = [];
+
+        public void Execute(ITransaction transaction, DNode anchor, NodeId? start, NodeId? end)
         {
-            ExecuteCall.AddRange(nodes.Select(n => n.Id));
+            ExecuteCall.Add((start, end));
         }
 
         public void AddPending(IUserStateService userStateService)

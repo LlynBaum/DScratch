@@ -33,4 +33,6 @@ public class UpdateMarkStepTest
         Assert.That(transactionFake.ChangedNodes, Is.EquivalentTo([node]));
         AssertHelper.ThatStepsEqualTo(result, Is.TypeOf<StepDiff.UpdateMarksDiff>());
     }
+    
+    // TODO: test all scenarios like MoveRange
 }
