@@ -16,7 +16,7 @@ public class DTransactionSpy : ITransaction, IRunningTransaction
     public List<(NodeId? Start, NodeId? End)> DeleteRangeCalls { get; } = [];
     public List<(NodeId? Start, NodeId? End, DNode TargetParent, NodeId? TargetOrigin)> MoveRangeCalls { get; } = [];
     public List<(DNode Node, Func<DNode, DNode> CopyFactory)> ReplaceNodeCalls { get; } = [];
-    public List<(DNode Node, MarkKey Key, string Value)> UpdateMarkCalls { get; } = [];
+    public List<(NodeId? start, NodeId? end, MarkKey Key, string Value)> UpdateMarkCalls { get; } = [];
     public List<(DNode Node, Action update)> UpdateAttributesCalls { get; } = [];
     public List<(DNode Node, int Offset)> AddCursorPositionNodeIdCalls { get; } = [];
     public List<SelectionInfo> AddCursorPositionSelectionCalls { get; } = [];
@@ -70,9 +70,9 @@ public class DTransactionSpy : ITransaction, IRunningTransaction
         ReplaceNodeCalls.Add((node, copyFactory));
     }
 
-    public void UpdateMark(DNode node, MarkKey key, string value)
+    public void UpdateMark(NodeId? start, NodeId? end, MarkKey key, string value)
     {
-        UpdateMarkCalls.Add((node, key, value));
+        UpdateMarkCalls.Add((start, end, key, value));
     }
 
     public void UpdateAttributes(DNode node, Action update)

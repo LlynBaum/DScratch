@@ -15,7 +15,7 @@ public class UpdateMarkHandler(IDScratchService dScratchService, IUserStateServi
             var anchorNode = transaction.Document.FindNodeOrDefault(selectionInfo.AnchorNodeId);
             if (anchorNode is IBlockElement)
             {
-                command.Execute(transaction, anchorNode, [anchorNode]);
+                command.Execute(transaction, anchorNode, anchorNode.Id, anchorNode.LastId);
             }
             else
             {
@@ -33,63 +33,50 @@ public class UpdateMarkHandler(IDScratchService dScratchService, IUserStateServi
         SelectionInfo selectionInfo,
         IMarkCommand command)
     {
-        var selectedNodes = GetSelectedNodes(transaction, selectionInfo);
+        var (start, end) = GetSelectedRange(transaction, selectionInfo);
         var anchor = transaction.Document.FindNode(selectionInfo.AnchorNodeId);
-        command.Execute(transaction, anchor, selectedNodes);
-
-        if (selectedNodes.Any())
-        {
-            var isBackward = selectionInfo.Direction == SelectionDirection.Backward;
-            transaction.AddCursorPosition(new SelectionInfo
-            {
-                Direction = selectionInfo.Direction,
-                AnchorId = isBackward ? selectedNodes.Last().Id.Value : selectedNodes.First().Id.Value,
-                AnchorOffset = isBackward ? selectedNodes.Last().TextContent.Length : 0,
-                FocusId = isBackward ? selectedNodes.First().Id.Value : selectedNodes.Last().Id.Value,
-                FocusOffset = isBackward ? 0 : selectedNodes.Last().TextContent.Length,
-            });
-        }
+        command.Execute(transaction, anchor, start, end);
+        transaction.AddCursorPosition(selectionInfo);
     }
 
-    private static IReadOnlyList<TextNode> GetSelectedNodes(ITransaction transaction, SelectionInfo selectionInfo)
+    private static (NodeId? start, NodeId? end) GetSelectedRange(ITransaction transaction, SelectionInfo selectionInfo)
     {
         var (originId, rightOriginId) = selectionInfo.GetConvertedNodeIds();
-        
         var origin = transaction.Document.FindNode(originId);
         var rightOrigin = transaction.Document.FindNode(rightOriginId);
-
-        if (origin is not TextNode originText || rightOrigin is not TextNode)
-        {
-            throw new ArgumentException("Expected TextNode at selection.");
-        }
-
-        List<TextNode> result = [];
-        var walker = TreeWalker<TextNode>.StartFrom(originText, transaction.Root);
         
         var (originOffset, rightOriginOffset) = selectionInfo.GetConvertedOffsets();
-        if (originOffset > 0)
+        var anchor = GetAnchor(origin, originOffset);
+        var rightAnchor = GetRightAnchor(rightOrigin, rightOriginOffset);
+
+        NodeId? leftOriginId;
+        if (anchor.node.Id.Clock != anchor.nodeId.Clock)
         {
-            transaction.SplitText(originText, originOffset);
-            walker.NextNode();
+            leftOriginId = new NodeId(anchor.nodeId.Client, anchor.nodeId.Clock - 1);
+        }
+        else
+        {
+            leftOriginId = anchor.node.PreviousSibling()?.LastId;
         }
 
-        if (selectionInfo.AnchorId != selectionInfo.FocusId)
+        return (leftOriginId, rightAnchor.nodeId);
+    }
+    
+    private static (DNode node, NodeId nodeId) GetAnchor(DNode node, int offset)
+    {
+        return (node, new NodeId(node.Id.Client, node.Id.Clock + offset));
+    }
+        
+    private static (DNode node, NodeId nodeId) GetRightAnchor(DNode node, int offset)
+    {
+        var targetId = new NodeId(node.Id.Client, node.Id.Clock + offset);
+        if (targetId.Clock <= node.LastId.Clock)
         {
-            while (walker.Node is not null && walker.Node.Id != rightOrigin.Id)
-            {
-                result.Add(walker.Node);
-                walker.NextNode();
-            }
+            return (node, targetId);
         }
 
-        if (walker.Node is not null && rightOriginOffset > 0)
-        {
-            var offset = selectionInfo.AnchorId != selectionInfo.FocusId
-                ? rightOriginOffset
-                : rightOriginOffset - originOffset;
-            transaction.SplitText(walker.Node, offset);
-            result.Add(walker.Node);
-        }
-        return result;
+        return node.NextSibling() is { } nextSibling
+            ? (nextSibling, nextSibling.Id)
+            : (node.Parent!, node.Parent!.Id);
     }
 }

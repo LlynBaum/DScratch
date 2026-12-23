@@ -6,12 +6,9 @@ namespace DScratch.Marks;
 
 public class SetColor(string color) : IMarkCommand
 {
-    public void Execute(ITransaction transaction, DNode anchor, IEnumerable<DNode> nodes)
+    public void Execute(ITransaction transaction, DNode anchor, NodeId? start, NodeId? end)
     {
-        foreach (var node in nodes)
-        {
-            transaction.UpdateMark(node, MarkKey.Color, color);
-        }
+        transaction.UpdateMark(start, end, MarkKey.Color, color);
     }
 
     public void AddPending(IUserStateService userStateService)

@@ -64,9 +64,9 @@ internal class DTransaction(
         steps.Add(new ReplaceNodeStep(node, copyFactory));
     }
 
-    public void UpdateMark(DNode node, MarkKey key, string value)
+    public void UpdateMark(NodeId? start, NodeId? end, MarkKey key, string value)
     { 
-        steps.Add(new UpdateMarkStep(node, key, value));
+        steps.Add(new UpdateMarkStep(start, end, key, value));
     }
 
     public void UpdateAttributes(DNode node, Action update)

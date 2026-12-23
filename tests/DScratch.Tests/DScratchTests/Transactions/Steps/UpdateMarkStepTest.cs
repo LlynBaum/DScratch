@@ -23,7 +23,7 @@ public class UpdateMarkStepTest
         var node = new TextNode(new NodeId("", 1), null, null);
         
         // Act
-        var step = new UpdateMarkStep(node, MarkKey.FontWeight, "bold");
+        var step = new UpdateMarkStep(node.Id, node.LastId, MarkKey.FontWeight, "bold");
         var result = step.Execute(transactionFake, null!);
         
         // Assert

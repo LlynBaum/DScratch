@@ -130,7 +130,7 @@ public class DTransactionTests
     public void UpdateMark_AddsUpdateMarkStep()
     {
         // Act
-        Transaction.UpdateMark(new TextNode(new NodeId("", 1), null, null), MarkKey.Color, "");
+        Transaction.UpdateMark(new NodeId("", 1), new NodeId("", 2), MarkKey.Color, "");
 
         // Assert
         Assert.That(Transaction.Steps, Has.Count.EqualTo(1));

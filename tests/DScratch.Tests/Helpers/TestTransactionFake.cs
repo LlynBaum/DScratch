@@ -57,7 +57,7 @@ internal class TestTransactionFake : ITransaction, IRunningTransaction
         throw new NotImplementedException();
     }
 
-    public void UpdateMark(DNode node, MarkKey key, string value)
+    public void UpdateMark(NodeId? start, NodeId? end, MarkKey key, string value)
     {
         throw new NotImplementedException();
     }

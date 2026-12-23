@@ -4,13 +4,88 @@ using DScratch.Rendering;
 
 namespace DScratch.Transactions.Steps;
 
-public class UpdateMarkStep(DNode node, MarkKey key, string value) : IStep
+public class UpdateMarkStep(NodeId? start, NodeId? end, MarkKey key, string value) : IStep
 {
     public IReadOnlyList<StepDiff?> Execute(IRunningTransaction transaction, DScratchDocument document)
     {
-        node.SetMark(key, value);
-        transaction.NotifyNodeChange(node);
-        return [node.ToMarkUpdate()];
+        var steps = new List<StepDiff?>();
+        
+        var startNode = GetNodeOrDefault(start);
+        if (startNode is TextNode startTextNode)
+        {
+            (startNode, var stepDiffs) = GetRightSplitPart(transaction, document, startTextNode, start!.Value);
+            steps.AddRange(stepDiffs);
+        }
+        
+        var endNode = GetNodeOrDefault(end);
+        if (endNode is TextNode endTextNode)
+        {
+            (endNode, var stepDiffs) = GetRightSplitPart(transaction, document, endTextNode, end!.Value);
+            steps.AddRange(stepDiffs);
+        }
+        
+        startNode ??= endNode?.Parent?.FirstChild;
+        
+        if (startNode is null)
+        {
+            throw new ArgumentException($"Could not infer a start node for move step: Start: '{start}' - End: '{end}'");
+        }
+        
+        if (endNode is not null && startNode.Parent!.Id != endNode.Parent!.Id)
+        {
+            throw new ArgumentException("Start and End node must be of the same parent.");
+        }
+        
+        UpdateNodes(startNode, endNode, transaction, steps);
+        return steps;
+          
+        DNode? GetNodeOrDefault(NodeId? nodeId)
+        {
+            return nodeId.HasValue
+                ? document.FindNode(nodeId.Value)
+                : null;
+        }
+    }
+    
+    private void UpdateNodes(
+        DNode? startNode,
+        DNode? endNode,
+        IRunningTransaction transaction,
+        List<StepDiff?> steps)
+    {
+        var current = startNode;
+        while (current is not null && current.Id != endNode?.Id)
+        {
+            var next = current.NextSibling();
+            
+            if (!current.IsDeleted)
+            {
+                current.SetMark(key, value);
+                transaction.NotifyNodeChange(current);
+                steps.Add(current.ToMarkUpdate());
+            }
+
+            current = next;
+        }
+    }
+    
+    private static (DNode Node, IReadOnlyList<StepDiff?> StepDiffs) GetRightSplitPart(IRunningTransaction transaction, DScratchDocument document, TextNode textNode, NodeId nodeId)
+    {
+        if (textNode.Length == 1)
+        {
+            return (textNode, []);
+        }
+        
+        var offset = (int)(nodeId.Clock - textNode.Id.Clock);
+        var splitNode = textNode.Split(offset);
+
+        if (splitNode is null)
+        {
+            throw new InvalidOperationException($"NodeId {nodeId} was outside of TextNode range.");
+        }
+
+        var steps = SplitTextStep.GenerateSplitSteps(transaction, document, textNode, splitNode, offset);
+        return (splitNode, steps);
     }
 
     public IReadOnlyList<StepDiff?> Revert(DScratchDocument document)

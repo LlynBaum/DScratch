@@ -6,19 +6,10 @@ namespace DScratch.Marks;
 
 public class ToggleFontWeight : IMarkCommand
 {
-    public void Execute(ITransaction transaction, DNode anchor, IEnumerable<DNode> nodes)
+    public void Execute(ITransaction transaction, DNode anchor, NodeId? start, NodeId? end)
     {
         var value = anchor.GetComputedMarks().GetValueOrDefault(MarkKey.FontWeight);
-        SetMark(value is "bold" ? "normal" : "bold");
-        return;
-        
-        void SetMark(string fontWeight)
-        {
-            foreach (var node in nodes)
-            {
-                transaction.UpdateMark(node, MarkKey.FontWeight, fontWeight);
-            } 
-        }
+        transaction.UpdateMark(start, end, MarkKey.FontWeight, value is "bold" ? "normal" : "bold");
     }
     
     public void AddPending(IUserStateService userStateService)

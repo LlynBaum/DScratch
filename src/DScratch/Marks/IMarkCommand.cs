@@ -7,7 +7,7 @@ namespace DScratch.Marks;
 
 public interface IMarkCommand : IEditorCommand
 {
-    void Execute(ITransaction transaction, DNode anchor, IEnumerable<DNode> nodes);
+    void Execute(ITransaction transaction, DNode anchor, NodeId? start, NodeId? end);
 
     void AddPending(IUserStateService userStateService);
 }

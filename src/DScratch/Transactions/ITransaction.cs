@@ -24,7 +24,7 @@ public interface ITransaction
 
     void ReplaceNode(DNode node, Func<DNode, DNode> copyFactory);
     
-    void UpdateMark(DNode node, MarkKey key, string value);
+    void UpdateMark(NodeId? start, NodeId? end, MarkKey key, string value);
     
     void UpdateAttributes(DNode node, Action update);
     

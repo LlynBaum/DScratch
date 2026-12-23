@@ -6,19 +6,10 @@ namespace DScratch.Marks;
 
 public class ToggleFontStyle : IMarkCommand
 {
-    public void Execute(ITransaction transaction, DNode anchor, IEnumerable<DNode> nodes)
+    public void Execute(ITransaction transaction, DNode anchor, NodeId? start, NodeId? end)
     {
         var value = anchor.GetComputedMarks().GetValueOrDefault(MarkKey.FontStyle);
-        SetMark(value is "italic" ? "normal" : "italic");
-        return;
-        
-        void SetMark(string fontStyle)
-        {
-            foreach (var node in nodes)
-            {
-                transaction.UpdateMark(node, MarkKey.FontStyle, fontStyle);
-            } 
-        }
+        transaction.UpdateMark(start, end, MarkKey.FontStyle, value is "italic" ? "normal" : "italic");
     }
 
     public void AddPending(IUserStateService userStateService)
