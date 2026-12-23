@@ -9,6 +9,7 @@ internal class DeleteContentForwardHandler(IDScratchService dScratchService) : E
 
     protected override void HandleEvent(KeyPressInfo keyPressInfo, ITransaction transaction)
     {
+        // Already handled by DeleteSelection
         if (keyPressInfo.Selection!.Direction is not SelectionDirection.None)
         {
             if (Context.HasAnchor)

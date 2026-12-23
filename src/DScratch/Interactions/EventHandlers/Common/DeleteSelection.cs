@@ -70,9 +70,14 @@ internal static class DeleteSelection
         }
 
         var endParent = nodeSelection.EndNodeParentBlock;
-        transaction.DeleteRange(endParent.FirstChild?.Id, nodeSelection.DeleteEndId);
-        transaction.MoveRange(nodeSelection.DeleteEndId, null, startBlock, startBlock.LastChild?.LastId);
-        transaction.Delete(nodeSelection.DeleteEndNode.GetNearestBlock().Id);
+
+        if (nodeSelection.DeleteEndNode is not IBlockElement)
+        {
+            transaction.DeleteRange(endParent.FirstChild?.Id, nodeSelection.DeleteEndId);
+            transaction.MoveRange(nodeSelection.DeleteEndId, null, startBlock, startBlock.LastChild?.LastId);
+        }
+        
+        transaction.Delete(endParent.Id);
     }
     
     private static void SetContextAnchors(EventHandlerContext context, NodeSelection nodeSelection)
