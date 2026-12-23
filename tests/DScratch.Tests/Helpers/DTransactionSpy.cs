@@ -20,7 +20,6 @@ public class DTransactionSpy : ITransaction, IRunningTransaction
     public List<(DNode Node, Action update)> UpdateAttributesCalls { get; } = [];
     public List<(DNode Node, int Offset)> AddCursorPositionNodeIdCalls { get; } = [];
     public List<SelectionInfo> AddCursorPositionSelectionCalls { get; } = [];
-    public List<(TextNode Node, int Offset)> SplitTextCalls { get; } = [];
     public List<IReadOnlyDictionary<MarkKey, string>> CalculateMarksCalls { get; } = [];
     public List<DNode> NotifyNodeChangeCalls { get; } = [];
     public int CommitCallCount { get; private set; }
@@ -93,12 +92,6 @@ public class DTransactionSpy : ITransaction, IRunningTransaction
     public void AddCursorPosition(Func<SelectionInfo> selectionInfo)
     {
         AddCursorPositionSelectionCalls.Add(selectionInfo.Invoke());
-    }
-
-    public TextNode? SplitText(TextNode node, int offset)
-    {
-        SplitTextCalls.Add((node, offset));
-        return OnSplitText?.Invoke(node, offset);
     }
 
     public IReadOnlyDictionary<MarkKey, string> CalculateMarks(IReadOnlyDictionary<MarkKey, string> activeMarks)

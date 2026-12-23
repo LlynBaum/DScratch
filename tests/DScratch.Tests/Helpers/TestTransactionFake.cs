@@ -82,11 +82,6 @@ internal class TestTransactionFake : ITransaction, IRunningTransaction
         throw new NotImplementedException();
     }
 
-    public TextNode SplitText(TextNode node, int offset)
-    {
-        throw new NotImplementedException();
-    }
-
     public IReadOnlyDictionary<MarkKey, string> CalculateMarks(IReadOnlyDictionary<MarkKey, string> activeMarks)
     {
         throw new NotImplementedException();

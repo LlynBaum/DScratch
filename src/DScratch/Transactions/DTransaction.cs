@@ -96,18 +96,6 @@ internal class DTransaction(
         getCursorPosition = selectionInfo;
     }
 
-    public TextNode? SplitText(TextNode node, int offset)
-    {
-        var splitNode = node.Split(offset);
-        
-        if (splitNode is not null && splitNode.Id != node.Id)
-        {
-            steps.Add(new SplitTextStep(node, splitNode, offset));
-        }
-        
-        return splitNode;
-    }
-
     public IReadOnlyDictionary<MarkKey, string> CalculateMarks(IReadOnlyDictionary<MarkKey, string> activeMarks)
     {
         var pending = userStateService.PopPending();

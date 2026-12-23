@@ -34,7 +34,5 @@ public interface ITransaction
     
     void AddCursorPosition(Func<SelectionInfo> selectionInfo);
 
-    TextNode? SplitText(TextNode node, int offset);
-
     IReadOnlyDictionary<MarkKey, string> CalculateMarks(IReadOnlyDictionary<MarkKey, string> activeMarks);
 }
