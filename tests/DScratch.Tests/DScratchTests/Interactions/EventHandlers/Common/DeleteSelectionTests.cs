@@ -421,4 +421,57 @@ public class DeleteSelectionTests
             Assert.That(((TextNode)endParent.ChildNodes[1]).TextContent, Is.EqualTo("g"));
         }
     }
+
+    [Test]
+    public void DeleteParagraphs_WhenSelectingAllParagraphs()
+    {
+        // Arrange
+        var startParent = builder.TestBlockElementNode(t =>
+        {
+            t.Text("a");
+            t.Text("bc");
+            t.Text("d");
+        });
+        var midParent = builder.TestBlockElementNode(t =>
+        {
+            t.Text("e");
+        });
+        var endParent = builder.TestBlockElementNode(t =>
+        {
+            t.Text("f");
+            t.Text("gh");
+            t.Text("i");
+        });
+        
+        var keyPressInfo = KeyPressInfoHelper.GetKeyPressInfo(startParent.FirstChild!.Id, 0, endParent.LastChild!.LastId, 1);
+        
+        // Act 1
+        DeleteSelection.Handle(keyPressInfo, transaction, eventHandlerContext);
+        
+        // Assert 1
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(eventHandlerContext.AnchorNode, Is.Null);
+            Assert.That(eventHandlerContext.AnchorNodeId, Is.Null);
+            Assert.That(eventHandlerContext.RightAnchorNode, Is.EqualTo(startParent.FirstChild));
+            Assert.That(eventHandlerContext.RightAnchorNodeId, Is.EqualTo(startParent.FirstChild.Id));
+            Assert.That(eventHandlerContext.GetParent(), Is.EqualTo(startParent));
+        }
+        
+        // Act 2
+        transaction.Commit();
+
+        // Assert 2
+        Assert.That(builder.Root.ChildNodes, Has.Count.EqualTo(3));
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(startParent.IsDeleted, Is.False);
+            Assert.That(midParent.IsDeleted, Is.True);
+            Assert.That(endParent.IsDeleted, Is.True);
+            
+            Assert.That(startParent.ChildNodes[0].IsDeleted, Is.True);
+            Assert.That(startParent.ChildNodes[1].IsDeleted, Is.True);
+            Assert.That(startParent.ChildNodes[2].IsDeleted, Is.True);
+        }
+    }
 }
