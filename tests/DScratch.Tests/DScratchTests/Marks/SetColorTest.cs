@@ -12,18 +12,15 @@ public class SetColorTest
         // Arrange
         var transactionSpy = new DTransactionSpy();
         
-        var node1 = TestNode.Empty();
-        var node2 = TestNode.Empty();
-        var node3 = TestNode.Empty();
+        var node1 = TestNode.Empty(new NodeId("Test", 1));
+        var node2 = TestNode.Empty(new NodeId("Test", 2));
         
         // Act
-        new SetColor("#fff").Execute(transactionSpy, node1, [node1, node2, node3]);
+        new SetColor("#fff").Execute(transactionSpy, node1, node1.Id, node2.LastId);
         
         // Assert
         Assert.That(transactionSpy.UpdateMarkCalls, Is.EquivalentTo([
-            (node1, MarkKey.Color, "#fff"),
-            (node2, MarkKey.Color, "#fff"),
-            (node3, MarkKey.Color, "#fff"),
+            (node1.Id, node2.LastId, MarkKey.Color, "#fff")
         ]));
     }
     
@@ -33,21 +30,17 @@ public class SetColorTest
         // Arrange
         var transactionSpy = new DTransactionSpy();
         
-        var node1 = TestNode.Empty();
-        var node2 = TestNode.Empty();
-        var node3 = TestNode.Empty();
+        var node1 = TestNode.Empty(new NodeId("Test", 1));
+        var node2 = TestNode.Empty(new NodeId("Test", 2));
         node1.SetMark(MarkKey.Color, "#000");
-        node2.SetMark(MarkKey.Color, "#001");
-        node3.SetMark(MarkKey.Color, "#002");
+        node2.SetMark(MarkKey.Color, "#002");
         
         // Act
-        new SetColor("#fff").Execute(transactionSpy, node1, [node1, node2, node3]);
+        new SetColor("#fff").Execute(transactionSpy, node1, node1.Id, node2.LastId);
         
         // Assert
         Assert.That(transactionSpy.UpdateMarkCalls, Is.EquivalentTo([
-            (node1, MarkKey.Color, "#fff"),
-            (node2, MarkKey.Color, "#fff"),
-            (node3, MarkKey.Color, "#fff"),
+            (node1.Id, node2.LastId, MarkKey.Color, "#fff")
         ]));
     }
     

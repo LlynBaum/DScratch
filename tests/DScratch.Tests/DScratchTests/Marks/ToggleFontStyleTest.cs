@@ -12,18 +12,15 @@ public class ToggleFontStyleTest
         // Arrange
         var transactionSpy = new DTransactionSpy();
         
-        var node1 = TestNode.Empty();
-        var node2 = TestNode.Empty();
-        var node3 = TestNode.Empty();
+        var node1 = TestNode.Empty(new NodeId("Test", 1));
+        var node2 = TestNode.Empty(new NodeId("Test", 2));
         
         // Act
-        new ToggleFontStyle().Execute(transactionSpy, node1, [node1, node2, node3]);
+        new ToggleFontStyle().Execute(transactionSpy, node1, node1.Id, node2.LastId);
         
         // Assert
         Assert.That(transactionSpy.UpdateMarkCalls, Is.EquivalentTo([
-            (node1, MarkKey.FontStyle, "italic"),
-            (node2, MarkKey.FontStyle, "italic"),
-            (node3, MarkKey.FontStyle, "italic"),
+            (node1.Id, node2.LastId, MarkKey.FontStyle, "italic")
         ]));
     }
     
@@ -33,21 +30,17 @@ public class ToggleFontStyleTest
         // Arrange
         var transactionSpy = new DTransactionSpy();
         
-        var node1 = TestNode.Empty();
-        var node2 = TestNode.Empty();
-        var node3 = TestNode.Empty();
+        var node1 = TestNode.Empty(new NodeId("Test", 1));
+        var node2 = TestNode.Empty(new NodeId("Test", 2));
         node1.SetMark(MarkKey.FontStyle, "normal");
         node2.SetMark(MarkKey.FontStyle, "italic");
-        node3.SetMark(MarkKey.FontStyle, "normal");
         
         // Act
-        new ToggleFontStyle().Execute(transactionSpy, node1, [node1, node2, node3]);
+        new ToggleFontStyle().Execute(transactionSpy, node1, node1.Id, node2.LastId);
         
         // Assert
         Assert.That(transactionSpy.UpdateMarkCalls, Is.EquivalentTo([
-            (node1, MarkKey.FontStyle, "italic"),
-            (node2, MarkKey.FontStyle, "italic"),
-            (node3, MarkKey.FontStyle, "italic"),
+            (node1.Id, node2.LastId, MarkKey.FontStyle, "italic")
         ]));
     }
     
@@ -57,21 +50,17 @@ public class ToggleFontStyleTest
         // Arrange
         var transactionSpy = new DTransactionSpy();
         
-        var node1 = TestNode.Empty();
-        var node2 = TestNode.Empty();
-        var node3 = TestNode.Empty();
+        var node1 = TestNode.Empty(new NodeId("Test", 1));
+        var node2 = TestNode.Empty(new NodeId("Test", 2));
         node1.SetMark(MarkKey.FontStyle, "italic");
-        node2.SetMark(MarkKey.FontStyle, "italic");
-        node3.SetMark(MarkKey.FontStyle, "normal");
+        node2.SetMark(MarkKey.FontStyle, "normal");
         
         // Act
-        new ToggleFontStyle().Execute(transactionSpy, node1, [node1, node2, node3]);
+        new ToggleFontStyle().Execute(transactionSpy, node1, node1.Id, node2.LastId);
         
         // Assert
         Assert.That(transactionSpy.UpdateMarkCalls, Is.EquivalentTo([
-            (node1, MarkKey.FontStyle, "normal"),
-            (node2, MarkKey.FontStyle, "normal"),
-            (node3, MarkKey.FontStyle, "normal"),
+            (node1.Id, node2.LastId, MarkKey.FontStyle, "normal")
         ]));
     }
     
