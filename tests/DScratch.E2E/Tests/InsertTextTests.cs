@@ -157,4 +157,34 @@ public class InsertTextTests : PlaywrightTestBase
             Assert.That(selection.AnchorOffset, Is.EqualTo(1));
         }
     }
+
+    // ISSUE-002: Typing after Ctrl+A across multiple paragraphs replaces the entire document
+    [Test]
+    public async Task WriteText_AfterCtrlAAcrossMultipleParagraphs_ReplacesEntireDocument()
+    {
+        await DefaultPage.ClickAsync();
+        await Page.TypeAtCurrentCursorAsync("First line");
+        await Page.EnterAsync();
+        await Page.TypeAtCurrentCursorAsync("Second line");
+
+        await Page.Keyboard.PressAsync("Control+a");
+        await Page.TypeAtCurrentCursorAsync("New text");
+
+        await Expect(DefaultPage.Paragraph).ToHaveCountAsync(1);
+        await Expect(DefaultPage.Paragraph).ToHaveTextAsync("New text");
+    }
+
+    // ISSUE-004: Clicking empty page area below text places cursor at the end of the document
+    [Test]
+    public async Task ClickEmptyPageBelowText_PlacesCursorAtEndOfLastParagraph()
+    {
+        await DefaultPage.ClickAsync();
+        await Page.TypeAtCurrentCursorAsync("Hello world");
+        await Expect(DefaultPage.Paragraph).ToHaveTextAsync("Hello world");
+
+        await DefaultPage.ClickAsync(new() { Position = new() { X = 100, Y = 300 } });
+        await Page.TypeAtCurrentCursorAsync("END");
+
+        await Expect(DefaultPage.Paragraph).ToHaveTextAsync("Hello worldEND");
+    }
 }

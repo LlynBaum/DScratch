@@ -468,4 +468,133 @@ public class MarksTests : PlaywrightTestBase
         await Expect(DefaultPage.Paragraph.TextSpan.Nth(1)).ToHaveCSSAsync("font-style", "normal");
         await Expect(DefaultPage.Paragraph.TextSpan.Nth(1)).ToHaveCSSAsync("font-weight", "400");
     }
+
+    // ISSUE-007: Formatting a selection ending at the end of a span does not crash or desync CRDT
+    [Test]
+    [TestCase(false)]
+    [TestCase(true)]
+    public async Task BoldButton_WhenSelectionEndsAtEndOfSpan_MakesSelectedSuffixBold(bool forwardSelection)
+    {
+        await DefaultPage.ClickAsync();
+        await Page.TypeAtCurrentCursorAsync("HelloWorld");
+        await Expect(DefaultPage.Paragraph).ToHaveTextAsync("HelloWorld");
+
+        if (forwardSelection)
+        {
+            for (var i = 0; i < 5; i++)
+            {
+                await Page.Keyboard.PressAsync("ArrowLeft");
+            }
+
+            for (var i = 0; i < 5; i++)
+            {
+                await Page.Keyboard.PressAsync("Shift+ArrowRight");
+            }
+        }
+        else
+        {
+            for (var i = 0; i < 5; i++)
+            {
+                await Page.Keyboard.PressAsync("Shift+ArrowLeft");
+            }
+        }
+
+        await EditorMenu.ClickBold();
+
+        await Expect(DefaultPage.Paragraph.TextSpan).ToHaveCountAsync(2);
+        await Expect(DefaultPage.Paragraph.TextSpan.Nth(0)).ToHaveTextAsync("Hello");
+        await Expect(DefaultPage.Paragraph.TextSpan.Nth(0)).ToHaveCSSAsync("font-weight", "400");
+        await Expect(DefaultPage.Paragraph.TextSpan.Nth(1)).ToHaveTextAsync("World");
+        await Expect(DefaultPage.Paragraph.TextSpan.Nth(1)).ToHaveCSSAsync("font-weight", "700");
+    }
+
+    // ISSUE-008: Mid-span keyboard selection formats exact selected characters (not off-by-one to the left)
+    [Test]
+    public async Task BoldButton_OnMidSpanKeyboardSelection_FormatsExactSelectedCharacters()
+    {
+        await DefaultPage.ClickAsync();
+        await Page.TypeAtCurrentCursorAsync("0123456789");
+        await Expect(DefaultPage.Paragraph).ToHaveTextAsync("0123456789");
+
+        await Page.Keyboard.PressAsync("Home");
+        await Page.Keyboard.PressAsync("ArrowRight");
+        await Page.Keyboard.PressAsync("ArrowRight");
+        await Page.Keyboard.PressAsync("Shift+ArrowRight");
+        await Page.Keyboard.PressAsync("Shift+ArrowRight");
+        await Page.Keyboard.PressAsync("Shift+ArrowRight");
+
+        await EditorMenu.ClickBold();
+
+        await Expect(DefaultPage.Paragraph.TextSpan).ToHaveCountAsync(3);
+        await Expect(DefaultPage.Paragraph.TextSpan.Nth(0)).ToHaveTextAsync("01");
+        await Expect(DefaultPage.Paragraph.TextSpan.Nth(0)).ToHaveCSSAsync("font-weight", "400");
+        await Expect(DefaultPage.Paragraph.TextSpan.Nth(1)).ToHaveTextAsync("234");
+        await Expect(DefaultPage.Paragraph.TextSpan.Nth(1)).ToHaveCSSAsync("font-weight", "700");
+        await Expect(DefaultPage.Paragraph.TextSpan.Nth(2)).ToHaveTextAsync("56789");
+        await Expect(DefaultPage.Paragraph.TextSpan.Nth(2)).ToHaveCSSAsync("font-weight", "400");
+    }
+
+    // ISSUE-009: Ctrl+A in a single paragraph then Bold formats the entire paragraph
+    [Test]
+    public async Task BoldButton_AfterCtrlAInSingleParagraph_MakesEntireParagraphBold()
+    {
+        await DefaultPage.ClickAsync();
+        await Page.TypeAtCurrentCursorAsync("First paragraph");
+        await Expect(DefaultPage.Paragraph).ToHaveTextAsync("First paragraph");
+
+        await Page.Keyboard.PressAsync("Control+a");
+        await EditorMenu.ClickBold();
+
+        await Expect(DefaultPage.Paragraph.TextSpan).ToHaveCSSAsync("font-weight", "700");
+    }
+
+    // ISSUE-009: Ctrl+A across multiple paragraphs then Bold formats all paragraphs
+    [Test]
+    public async Task BoldButton_AfterCtrlAAcrossMultipleParagraphs_MakesAllParagraphsBold()
+    {
+        await DefaultPage.ClickAsync();
+        await Page.TypeAtCurrentCursorAsync("First paragraph");
+        await Page.EnterAsync();
+        await Page.TypeAtCurrentCursorAsync("Second paragraph");
+
+        await Page.Keyboard.PressAsync("Control+a");
+        await EditorMenu.ClickBold();
+
+        await Expect(DefaultPage.Paragraph.First.TextSpan).ToHaveCSSAsync("font-weight", "700");
+        await Expect(DefaultPage.Paragraph.Last.TextSpan).ToHaveCSSAsync("font-weight", "700");
+    }
+
+    // ISSUE-010: Toolbar Bold/Italic active states stay in sync with caret position
+    [Test]
+    public async Task ToolbarActiveStates_ReflectFormattingAtCaretPosition()
+    {
+        await DefaultPage.ClickAsync();
+        await Page.TypeAtCurrentCursorAsync("Plain ");
+        await EditorMenu.ClickBold();
+        await Page.TypeAtCurrentCursorAsync("Bold ");
+        await EditorMenu.ClickBold();
+        await EditorMenu.ClickItalic();
+        await Page.TypeAtCurrentCursorAsync("Italic");
+
+        await Expect(DefaultPage.Paragraph.TextSpan).ToHaveCountAsync(3);
+
+        // Caret at end of "Italic" (font-weight: normal; font-style: italic)
+        await Expect(EditorMenu.Bold).Not.ToContainClassAsync("active");
+        await Expect(EditorMenu.Italic).ToContainClassAsync("active");
+
+        // Move caret into "Plain "
+        await Page.Keyboard.PressAsync("Home");
+        await Page.Keyboard.PressAsync("ArrowRight");
+        await Page.Keyboard.PressAsync("ArrowRight");
+        await Expect(EditorMenu.Bold).Not.ToContainClassAsync("active");
+        await Expect(EditorMenu.Italic).Not.ToContainClassAsync("active");
+
+        // Move caret into "Bold "
+        for (var i = 0; i < 5; i++)
+        {
+            await Page.Keyboard.PressAsync("ArrowRight");
+        }
+        await Expect(EditorMenu.Bold).ToContainClassAsync("active");
+        await Expect(EditorMenu.Italic).Not.ToContainClassAsync("active");
+    }
 }

@@ -167,4 +167,53 @@ public class AddLinkTest : PlaywrightTestBase
 
         await Expect(DefaultPage.Paragraph.Link).ToHaveAttributeAsync("target", "_blank");
     }
+
+    // ISSUE-013: Wrapping selected text at the end of a paragraph with Add Link works without crashing
+    [Test]
+    public async Task AddLink_WithBackwardSelectionAtEndOfParagraph_AddsLink()
+    {
+        await DefaultPage.ClickAsync();
+        await Page.TypeAtCurrentCursorAsync("Hello Click");
+        await Expect(DefaultPage.Paragraph).ToHaveTextAsync("Hello Click");
+
+        for (var i = 0; i < 5; i++)
+        {
+            await Page.Keyboard.PressAsync("Shift+ArrowLeft");
+        }
+
+        await EditorMenu.ClickAddLink();
+        await Expect(Page.Locator("#add-link-popover")).ToBeVisibleAsync();
+
+        await Page.Locator("#add-link-popover .link-url").FillAsync("https://end.dev");
+        await Page.Locator("#add-link-popover button").ClickAsync();
+
+        await Expect(Page.Locator("#add-link-popover")).Not.ToBeVisibleAsync();
+        await Expect(DefaultPage.Paragraph.TextSpan.First).ToHaveTextAsync("Hello ");
+        await Expect(DefaultPage.Paragraph.Link).ToHaveAttributeAsync("href", "https://end.dev");
+        await Expect(DefaultPage.Paragraph.Link.TextSpan).ToHaveTextAsync("Click");
+    }
+
+    // ISSUE-013: Wrapping a backward multi-paragraph selection with Add Link works without crashing
+    [Test]
+    public async Task AddLink_WithBackwardMultilineSelection_AddsLink()
+    {
+        await DefaultPage.ClickAsync();
+        await Page.TypeAtCurrentCursorAsync("First line");
+        await Page.EnterAsync();
+        await Page.TypeAtCurrentCursorAsync("Second line");
+
+        await Page.Keyboard.PressAsync("ArrowLeft");
+        await Page.Keyboard.PressAsync("ArrowLeft");
+        await Page.Keyboard.PressAsync("Shift+ArrowUp");
+
+        await EditorMenu.ClickAddLink();
+        await Expect(Page.Locator("#add-link-popover")).ToBeVisibleAsync();
+
+        await Page.Locator("#add-link-popover .link-url").FillAsync("https://multi.dev");
+        await Page.Locator("#add-link-popover button").ClickAsync();
+
+        await Expect(Page.Locator("#add-link-popover")).Not.ToBeVisibleAsync();
+        await Expect(DefaultPage.Paragraph.Last.Link).ToHaveAttributeAsync("href", "https://multi.dev");
+        await Expect(DefaultPage.Paragraph.Last.Link.TextSpan).ToHaveTextAsync("Second li");
+    }
 }

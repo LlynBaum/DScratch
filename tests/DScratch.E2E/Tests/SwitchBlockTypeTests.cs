@@ -137,4 +137,35 @@ public class SwitchBlockTypeTests : PlaywrightTestBase
             Assert.That(selection.FocusOffset, Is.EqualTo(1));
         }
     }
+
+    // ISSUE-011: Switching an initial empty paragraph to a heading works without crashing
+    [Test]
+    public async Task HeadingButtons_InInitialEmptyParagraph_SwitchesBlockToHeading()
+    {
+        await DefaultPage.ClickAsync();
+        await EditorMenu.ClickHeading(HeadingLevel.Level1);
+
+        await Expect(DefaultPage.Paragraph).ToHaveCountAsync(0);
+        await Expect(DefaultPage.Heading1).ToHaveCountAsync(1);
+
+        await Page.TypeAtCurrentCursorAsync("Should be Heading 1");
+        await Expect(DefaultPage.Heading1).ToHaveTextAsync("Should be Heading 1");
+    }
+
+    // ISSUE-011: Switching a new empty paragraph created via Enter to a heading works without crashing
+    [Test]
+    public async Task HeadingButtons_InEmptyParagraphAfterEnter_SwitchesBlockToHeading()
+    {
+        await DefaultPage.ClickAsync();
+        await Page.TypeAtCurrentCursorAsync("First");
+        await Page.EnterAsync();
+        await EditorMenu.ClickHeading(HeadingLevel.Level2);
+
+        await Expect(DefaultPage.Paragraph).ToHaveCountAsync(1);
+        await Expect(DefaultPage.Heading2).ToHaveCountAsync(1);
+
+        await Page.TypeAtCurrentCursorAsync("Second");
+        await Expect(DefaultPage.Paragraph).ToHaveTextAsync("First");
+        await Expect(DefaultPage.Heading2).ToHaveTextAsync("Second");
+    }
 }
