@@ -12,7 +12,7 @@ internal static class DeleteSelection
         
         if (nodeSelection.IsInSameBlock())
         {
-            transaction.DeleteRange(nodeSelection.DeleteStartId, nodeSelection.DeleteEndId);
+            transaction.DeleteRange(nodeSelection.StartId, nodeSelection.EndId);
         }
         else
         {
@@ -34,15 +34,21 @@ internal static class DeleteSelection
         
         return new NodeSelection
         {
-            DeleteStartNode = anchor.node,
-            DeleteStartId = anchor.nodeId,
-            DeleteEndNode = rightAnchor.node,
-            DeleteEndId = rightAnchor.nodeId
+            StartNode = anchor.node,
+            StartId = anchor.nodeId,
+            EndNode = rightAnchor.node,
+            EndId = rightAnchor.nodeId
         };
 
         static (DNode node, NodeId nodeId) GetAnchor(DNode node, int offset)
         {
-            return (node, new NodeId(node.Id.Client, node.Id.Clock + offset));
+            var targetId = new NodeId(node.Id.Client, node.Id.Clock + offset);
+            if (targetId.Clock > node.LastId.Clock)
+            {
+                return (node.Parent!, node.Parent!.Id);
+            }
+            
+            return (node, targetId);
         }
         
         static (DNode node, NodeId nodeId) GetRightAnchor(DNode node, int offset)
@@ -61,61 +67,68 @@ internal static class DeleteSelection
 
     private static void DeleteAndMerge(NodeSelection nodeSelection, ITransaction transaction)
     {
-        var startBlock = nodeSelection.StartNodeParentBlock;
-        transaction.DeleteRange(nodeSelection.DeleteStartId, null);
-
+        if (nodeSelection.StartNode is not IBlockElement)
+        {
+            transaction.DeleteRange(nodeSelection.StartId, null);
+        }
+        
         foreach (var node in nodeSelection.GetBlocksInBetween())
         {
             transaction.Delete(node.Id);
         }
-
-        var endParent = nodeSelection.EndNodeParentBlock;
-
-        if (nodeSelection.DeleteEndNode is not IBlockElement)
+        
+        if (nodeSelection.EndNode is not IBlockElement)
         {
-            transaction.DeleteRange(endParent.FirstChild?.Id, nodeSelection.DeleteEndId);
-            transaction.MoveRange(nodeSelection.DeleteEndId, null, startBlock, startBlock.LastChild?.LastId);
+            transaction.DeleteRange(nodeSelection.EndNodeParentBlock.FirstChild?.Id, nodeSelection.EndId);
+            transaction.MoveRange(nodeSelection.EndId, null, nodeSelection.StartNodeParentBlock, nodeSelection.StartNodeParentBlock.LastChild?.LastId);
         }
         
-        transaction.Delete(endParent.Id);
+        transaction.Delete(nodeSelection.EndNodeParentBlock.Id);
     }
     
     private static void SetContextAnchors(EventHandlerContext context, NodeSelection nodeSelection)
     {
-        if (nodeSelection.DeleteStartNode.Id != nodeSelection.DeleteStartId)
+        if (nodeSelection.StartNode is IBlockElement && nodeSelection.StartNode.LastChild is { } lastChild)
         {
-            var contextAnchorId = new NodeId(nodeSelection.DeleteStartId.Client, nodeSelection.DeleteStartId.Clock - 1);
-            context.SetAnchors(nodeSelection.DeleteStartNode, contextAnchorId);
+            var contextAnchorId = new NodeId(lastChild.Id.Client, lastChild.LastId.Clock);
+            context.SetAnchors(lastChild, contextAnchorId);
+            return;
+        }
+        
+        if (nodeSelection.StartNode.Id != nodeSelection.StartId)
+        {
+            var contextAnchorId = new NodeId(nodeSelection.StartId.Client, nodeSelection.StartId.Clock - 1);
+            context.SetAnchors(nodeSelection.StartNode, contextAnchorId);
         }
         else
         {
-            var previousNode = nodeSelection.DeleteStartNode.PreviousSibling();
+            var previousNode = nodeSelection.StartNode.PreviousSibling();
             if (previousNode is not null)
             {
                 context.SetAnchors(previousNode, previousNode.LastId);
             }
             else
             {
-                context.SetRightAnchor(nodeSelection.DeleteStartNode);
+                context.SetRightAnchor(nodeSelection.StartNode);
             }
         }
     }
     
     private class NodeSelection
     {
-        public required NodeId DeleteStartId { get; init; }
+        public required NodeId StartId { get; init; }
         
-        public required DNode DeleteStartNode { get; init; }
+        public required DNode StartNode { get; init; }
         
-        public required NodeId DeleteEndId { get; init; }
+        public required NodeId EndId { get; init; }
         
-        public required DNode DeleteEndNode { get; init; }
+        public required DNode EndNode { get; init; }
 
         public DNode StartNodeParentBlock
         {
             get
             {
-                field ??= DeleteStartNode is IBlockElement ? DeleteStartNode : DeleteStartNode.GetNearestBlock();
+                field ??= StartNode is IBlockElement ? StartNode : StartNode.GetNearestBlock();
                 return field;
             }
         }
@@ -124,7 +137,7 @@ internal static class DeleteSelection
         {
             get
             {
-                field ??= DeleteEndNode is IBlockElement ? DeleteEndNode : DeleteEndNode.GetNearestBlock();
+                field ??= EndNode is IBlockElement ? EndNode : EndNode.GetNearestBlock();
                 return field;
             }
         }

@@ -474,4 +474,56 @@ public class DeleteSelectionTests
             Assert.That(startParent.ChildNodes[2].IsDeleted, Is.True);
         }
     }
+    
+    
+    [Test]
+    public void DeleteText_WhenSelectingStartsAtEndOfParagraph()
+    {
+        // Arrange
+        var startParent = builder.TestBlockElementNode(t =>
+        {
+            t.Text("First Line");
+        });
+        var endParent = builder.TestBlockElementNode(t =>
+        {
+            t.Text("Second Line");
+        });
+        
+        // Anchor after 'Line', Focus after 'Second '
+        var keyPressInfo = KeyPressInfoHelper.GetKeyPressInfo(startParent.FirstChild!.Id, 10, endParent.LastChild!.Id, 7);
+        
+        // Act 1
+        DeleteSelection.Handle(keyPressInfo, transaction, eventHandlerContext);
+        
+        // Assert 1
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(eventHandlerContext.AnchorNode, Is.EqualTo(startParent.LastChild));
+            Assert.That(eventHandlerContext.AnchorNodeId, Is.EqualTo(startParent.LastChild!.LastId));
+            Assert.That(eventHandlerContext.RightAnchorNode, Is.Null);
+            Assert.That(eventHandlerContext.RightAnchorNodeId, Is.Null);
+        }
+        
+        // Act 2
+        transaction.Commit();
+
+        // Assert 2
+        Assert.That(builder.Root.ChildNodes, Has.Count.EqualTo(2));
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(startParent.IsDeleted, Is.False);
+            Assert.That(endParent.IsDeleted, Is.True);
+            
+            Assert.That(startParent.ChildNodes, Has.Count.EqualTo(2));
+            Assert.That(endParent.ChildNodes, Has.Count.EqualTo(1));
+        }
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(((TextNode)startParent.ChildNodes[0]).TextContent, Is.EqualTo("First Line"));
+            Assert.That(((TextNode)startParent.ChildNodes[1]).TextContent, Is.EqualTo("Line"));
+            
+            Assert.That(((TextNode)endParent.ChildNodes[0]).TextContent, Is.EqualTo("Second "));
+        }
+    }
 }

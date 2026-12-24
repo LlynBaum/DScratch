@@ -116,6 +116,11 @@ public class DeleteRangeStep(NodeId? start, NodeId? end) : IStep
         }
         
         var offset = (int)(nodeId.Clock - textNode.Id.Clock);
+        if (offset == 0)
+        {
+            return (textNode, []);
+        }
+        
         var splitNode = textNode.Split(offset);
 
         if (splitNode is null)
