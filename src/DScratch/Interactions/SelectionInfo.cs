@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace DScratch.Interactions;
 
 public record SelectionInfo
@@ -6,12 +8,14 @@ public record SelectionInfo
 
     public required string AnchorId { get; init; }
 
+    [JsonIgnore]
     public NodeId AnchorNodeId => NodeId.FromString(AnchorId);
         
     public int AnchorOffset { get; init; }
         
     public required string FocusId { get; init; }
 
+    [JsonIgnore]
     public NodeId FocusNodeId => NodeId.FromString(FocusId);
         
     public int FocusOffset { get; init; }
