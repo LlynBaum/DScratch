@@ -1,0 +1,224 @@
+@using Microsoft.AspNetCore.Components.Sections
+
+@if (SelectedException is null)
+{
+    <div class="empty-state">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+        <p>No exceptions recorded yet.</p>
+    </div>
+}
+else
+{
+    <div class="exceptions-container">
+        @if (Exceptions.Count > 1)
+        {
+            <div class="history-bar">
+                <span class="history-label">
+                    Exception <strong>@(ResolvedIndex + 1)</strong> of <strong>@Exceptions.Count</strong>
+                </span>
+                <div class="history-actions">
+                    <button class="nav-btn" @onclick="SelectPrevious" disabled="@(ResolvedIndex <= 0)" title="Previous Exception">
+                        Prev
+                    </button>
+                    <button class="nav-btn" @onclick="SelectNext" disabled="@(ResolvedIndex >= Exceptions.Count - 1)" title="Next Exception">
+                        Next
+                    </button>
+                </div>
+            </div>
+        }
+
+        <!-- Exception Details Card -->
+        <div class="info-card exception-card">
+            <div class="info-card-header exception-header">
+                <div class="header-title">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+                    <h4>Exception Details</h4>
+                </div>
+                <span class="timestamp monospace">@SelectedException.Timestamp.ToString("HH:mm:ss.fff")</span>
+            </div>
+            <div class="exception-body">
+                <div class="exception-meta">
+                    <span class="exception-type-badge monospace">@SelectedException.Exception.GetType().Name</span>
+                </div>
+                <div class="exception-message">
+                    @SelectedException.Exception.Message
+                </div>
+
+                @{
+                    var innerExceptions = GetInnerExceptions(SelectedException.Exception);
+                }
+                @if (innerExceptions.Count > 0)
+                {
+                    <div class="inner-exceptions">
+                        <span class="field-label">Inner Exceptions</span>
+                        @foreach (var inner in innerExceptions)
+                        {
+                            <div class="inner-exception-item">
+                                <span class="inner-type monospace">@inner.GetType().Name</span>
+                                <span class="inner-message">@inner.Message</span>
+                                @if (!string.IsNullOrWhiteSpace(inner.StackTrace))
+                                {
+                                    <details class="stack-trace-details inner-stack-trace">
+                                        <summary>Stack Trace</summary>
+                                        <pre class="stack-trace monospace">@inner.StackTrace</pre>
+                                    </details>
+                                }
+                            </div>
+                        }
+                    </div>
+                }
+
+                @if (!string.IsNullOrWhiteSpace(SelectedException.Exception.StackTrace))
+                {
+                    <details class="stack-trace-details">
+                        <summary>Stack Trace</summary>
+                        <pre class="stack-trace monospace">@SelectedException.Exception.StackTrace</pre>
+                    </details>
+                }
+            </div>
+        </div>
+
+        <!-- Attempted Transaction Steps Card (TransactionException only) -->
+        @if (SelectedTransactionException is not null)
+        {
+            <div class="table-card">
+                <div class="table-card-header">
+                    <div class="header-title">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg>
+                        <h4>Attempted Transaction Steps</h4>
+                    </div>
+                    <span class="count-pill">@AttemptedSteps.Count</span>
+                </div>
+                @if (AttemptedSteps.Count == 0)
+                {
+                    <div class="no-data">
+                        <span>No attempted steps recorded in this transaction.</span>
+                    </div>
+                }
+                else
+                {
+                    <div class="table-wrapper">
+                        <table class="steps-table">
+                            <thead>
+                                <tr>
+                                    <th class="col-index">#</th>
+                                    <th class="col-step">Step</th>
+                                    <th class="col-fields">Fields</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @for (var i = 0; i < AttemptedSteps.Count; i++)
+                                {
+                                    var stepData = AttemptedSteps[i];
+                                    <tr>
+                                        <td class="monospace col-index-cell">@(i + 1)</td>
+                                        <td>
+                                            <span class="step-badge @GetStepBadgeClass(stepData.Name)">
+                                                @stepData.Name
+                                            </span>
+                                        </td>
+                                        <td class="monospace cell-data">
+                                            @if (stepData.Fields.Count == 0)
+                                            {
+                                                <span class="null-value">none</span>
+                                            }
+                                            else
+                                            {
+                                                <div class="step-fields-list">
+                                                    @foreach (var (fieldName, fieldValue) in stepData.Fields)
+                                                    {
+                                                        <span class="field-pill">
+                                                            <span class="field-pill-key">@fieldName</span>
+                                                            <span class="field-pill-sep">:</span>
+                                                            @if (fieldValue is null)
+                                                            {
+                                                                <span class="null-value">null</span>
+                                                            }
+                                                            else
+                                                            {
+                                                                <span class="field-pill-val">@fieldValue</span>
+                                                            }
+                                                        </span>
+                                                    }
+                                                </div>
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        }
+
+        <!-- Key Press / Input Info Card -->
+        <div class="info-card">
+            <div class="info-card-header">
+                <div class="header-title">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2" ry="2"></rect><line x1="6" y1="8" x2="6.01" y2="8"></line><line x1="10" y1="8" x2="10.01" y2="8"></line><line x1="14" y1="8" x2="14.01" y2="8"></line><line x1="18" y1="8" x2="18.01" y2="8"></line><line x1="6" y1="12" x2="6.01" y2="12"></line><line x1="18" y1="12" x2="18.01" y2="12"></line><line x1="7" y1="16" x2="17" y2="16"></line><line x1="10" y1="12" x2="14" y2="12"></line></svg>
+                    <h4>Key Press / Input Info</h4>
+                </div>
+            </div>
+            <div class="info-card-body">
+                @if (SelectedKeyPressInfo is not null)
+                {
+                    <div class="selection-field">
+                        <span class="field-label">Input Type</span>
+                        <span class="field-value badge text-indigo-600 font-bold">@SelectedKeyPressInfo.InputType</span>
+                    </div>
+                    <div class="selection-field">
+                        <span class="field-label">Data</span>
+                        <span class="field-value monospace badge">@(SelectedKeyPressInfo.Data is null ? "null" : $"\"{SelectedKeyPressInfo.Data}\"")</span>
+                    </div>
+
+                    @if (SelectedKeyPressInfo.Selection is not null)
+                    {
+                        <div class="selection-field">
+                            <span class="field-label">Anchor Node ID</span>
+                            <span class="field-value monospace badge">@SelectedKeyPressInfo.Selection.AnchorId</span>
+                        </div>
+                        <div class="selection-field">
+                            <span class="field-label">Anchor Offset</span>
+                            <span class="field-value monospace badge font-bold">@SelectedKeyPressInfo.Selection.AnchorOffset</span>
+                        </div>
+
+                        <div class="selection-field">
+                            <span class="field-label">Focus Node ID</span>
+                            <span class="field-value monospace badge">@SelectedKeyPressInfo.Selection.FocusId</span>
+                        </div>
+                        <div class="selection-field">
+                            <span class="field-label">Focus Offset</span>
+                            <span class="field-value monospace badge font-bold">@SelectedKeyPressInfo.Selection.FocusOffset</span>
+                        </div>
+
+                        <div class="selection-field">
+                            <span class="field-label">Direction</span>
+                            <span class="field-value badge">@SelectedKeyPressInfo.Selection.Direction.ToString().ToLower()</span>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="no-selection">
+                            <span>No selection info on input event.</span>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <div class="no-selection">
+                        <span>No input info captured for this exception.</span>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+}
+
+<SectionContent SectionName="debug-footer">
+    <span>Total Exceptions: @Exceptions.Count</span>
+    @if (Exceptions.Count > 0)
+    {
+        <button class="clear-btn" @onclick="ClearExceptions">Clear</button>
+    }
+</SectionContent>

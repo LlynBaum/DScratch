@@ -19,6 +19,10 @@
       <ProjectReference Include="..\..\tools\DScratch.TreeVisualizers\DScratch.TreeVisualizers.csproj" />
       <ProjectReference Include="..\DScratch\DScratch.csproj" />
     </ItemGroup>
+
+    <ItemGroup>
+      <InternalsVisibleTo Include="DScratch.Tests" />
+    </ItemGroup>
     
     <ItemGroup>
         <PackageReference Include="Swallow.MSBuild.Node">

@@ -6,6 +6,9 @@ public class EditorDebugService : IEditorDebugService
 {
     private readonly List<DebugTransactionInfo> transactions = [];
     public IReadOnlyList<DebugTransactionInfo> Transactions => transactions;
+
+    private readonly List<DebugExceptionInfo> exceptions = [];
+    public IReadOnlyList<DebugExceptionInfo> Exceptions => exceptions;
     
     public SelectionInfo? CurrentClientSelection { get; private set; }
     
@@ -25,6 +28,7 @@ public class EditorDebugService : IEditorDebugService
     public event Action? DocumentChanged;
     public event Action? SelectionChanged;
     public event Action? DebugModeChanged;
+    public event Action? ExceptionReported;
 
     public void NotifyDocumentChanged(DebugTransactionInfo debugTransactionResult)
     {
@@ -36,5 +40,17 @@ public class EditorDebugService : IEditorDebugService
     {
         CurrentClientSelection = selectionInfo;
         SelectionChanged?.Invoke();
+    }
+
+    public void ReportException(Exception e, KeyPressInfo? receivedKeyPressInfo)
+    {
+        exceptions.Add(new DebugExceptionInfo(e, receivedKeyPressInfo, DateTime.Now));
+        ExceptionReported?.Invoke();
+    }
+
+    public void ClearExceptions()
+    {
+        exceptions.Clear();
+        ExceptionReported?.Invoke();
     }
 }

@@ -4,7 +4,7 @@ using DScratch.Rendering;
 
 namespace DScratch.Transactions.Steps;
 
-public class UpdateMarkStep(NodeId? start, NodeId? end, MarkKey key, string value) : IStep
+internal class UpdateMarkStep(NodeId? start, NodeId? end, MarkKey key, string value) : IStep
 {
     public IReadOnlyList<StepDiff?> Execute(IRunningTransaction transaction, DScratchDocument document)
     {

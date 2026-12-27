@@ -3,7 +3,7 @@ using DScratch.Rendering;
 
 namespace DScratch.Transactions.Steps;
 
-public class ReplaceNodeStep(DNode node, Func<DNode, DNode> copyFactory) : IStep
+internal class ReplaceNodeStep(DNode node, Func<DNode, DNode> copyFactory) : IStep
 {
     public IReadOnlyList<StepDiff?> Execute(IRunningTransaction transaction, DScratchDocument document)
     {

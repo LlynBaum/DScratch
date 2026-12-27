@@ -1,6 +1,7 @@
 using DScratch.Client.Services;
 using DScratch.Interactions;
 using DScratch.Interactions.CommandHandlers;
+using DScratch.TreeVisualizers;
 
 namespace DScratch.Client.BrowserInteractions;
 
@@ -26,21 +27,34 @@ public class EditorCommandDispatcher(
             return;
         }
         
-        var result = handler.Execute(selectionInfo, command);
-        await jsInvoker.ApplyTransaction(result);
-        
-        editorDebugService.NotifySelectionChange(selectionInfo);
-        editorDebugService.NotifyDocumentChanged(new DebugTransactionInfo(result, new KeyPressInfo
+        try
         {
-            InputType = "Command",
-            Data = null,
-            Selection = selectionInfo
-        }));
+            var result = handler.Execute(selectionInfo, command);
+            await jsInvoker.ApplyTransaction(result);
 
-        if (editorDebugService.IsDebugEnabled)
+            editorDebugService.NotifySelectionChange(selectionInfo);
+            editorDebugService.NotifyDocumentChanged(new DebugTransactionInfo(result, new KeyPressInfo
+            {
+                InputType = "Command",
+                Data = null,
+                Selection = selectionInfo
+            }));
+
+            if (editorDebugService.IsDebugEnabled)
+            {
+                var visualizer = new DocumentVisualizer(dScratchService.Document);
+                visualizer.Print();
+            }
+        }
+        catch (Exception e)
         {
-            var visualizer = new TreeVisualizers.DocumentVisualizer(dScratchService.Document);
-            visualizer.Print();
+            logger.LogError(e, "Failed to dispatch Command of type {CommandName}.", typeof(TCommand).Name);
+            editorDebugService.ReportException(e, new KeyPressInfo
+            {
+                InputType = "Command",
+                Data = null,
+                Selection = selectionInfo
+            });
         }
     }
 }

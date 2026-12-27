@@ -3,7 +3,7 @@ using DScratch.Rendering;
 
 namespace DScratch.Transactions.Steps;
 
-public class UpdateAttributeStep(DNode node, Action update) : IStep
+internal class UpdateAttributeStep(DNode node, Action update) : IStep
 {
     public IReadOnlyList<StepDiff?> Execute(IRunningTransaction transaction, DScratchDocument document)
     {

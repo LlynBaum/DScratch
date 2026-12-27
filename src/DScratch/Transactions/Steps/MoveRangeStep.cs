@@ -3,7 +3,7 @@ using DScratch.Rendering;
 
 namespace DScratch.Transactions.Steps;
 
-public class MoveRangeStep(NodeId? start, NodeId? end, DNode targetParent, NodeId? targetOriginId) : IStep
+internal class MoveRangeStep(NodeId? start, NodeId? end, DNode targetParent, NodeId? targetOriginId) : IStep
 {
     public IReadOnlyList<StepDiff?> Execute(IRunningTransaction transaction, DScratchDocument document)
     {

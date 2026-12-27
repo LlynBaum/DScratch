@@ -29,14 +29,22 @@ internal class DTransaction(
 
     public TransactionResult Commit()
     {
-        var stepDiffs = steps.SelectMany(s => s.Execute(this, document)).ToList();
+        try
+        {
+            var stepDiffs = steps.SelectMany(s => s.Execute(this, document)).ToList();
+            
+            var cleanUpSteps = CleanupTree(modifiedNodes);
+            stepDiffs = [..stepDiffs, ..cleanUpSteps];
         
-        var cleanUpSteps = CleanupTree(modifiedNodes);
-        stepDiffs = [..stepDiffs, ..cleanUpSteps];
+            modifiedNodes.Clear();
         
-        modifiedNodes.Clear();
-        
-        return new TransactionResult(stepDiffs, getCursorPosition?.Invoke());
+            return new TransactionResult(stepDiffs, getCursorPosition?.Invoke());
+        }
+        catch (Exception e)
+        {
+            // TODO: rollback? would be cool to prevent messing up the Tree.
+            throw new TransactionException(e, steps);
+        }
     }
     
     public void Insert(DNode node, DNode parent)

@@ -25,26 +25,27 @@ public class BrowserEventHelper(
         var handler = serviceProvider.GetKeyedService<IEditorEventHandler>(keyPressInfo.InputType);
         if (handler is null) return;
 
-        var result = handler.Handle(keyPressInfo);
-        if (result.IsEmpty)
-        {
-            return;
-        }
-
         try
         {
+            var result = handler.Handle(keyPressInfo);
+            if (result.IsEmpty)
+            {
+                return;
+            }
+            
             await jsInvoker.ApplyTransaction(result);
+            
+            editorDebugService.NotifyDocumentChanged(new DebugTransactionInfo(result, keyPressInfo));
+            if (editorDebugService.IsDebugEnabled)
+            {
+                var visualizer = new TreeVisualizers.DocumentVisualizer(dScratchService.Document);
+                visualizer.Print();
+            }
         }
         catch (Exception e)
         {
             logger.LogError("Transaction failed: {Message}", e.Message);
-        }
-
-        editorDebugService.NotifyDocumentChanged(new DebugTransactionInfo(result, keyPressInfo));
-        if (editorDebugService.IsDebugEnabled)
-        {
-            var visualizer = new TreeVisualizers.DocumentVisualizer(dScratchService.Document);
-            visualizer.Print();
+            editorDebugService.ReportException(e, keyPressInfo);
         }
     }
 

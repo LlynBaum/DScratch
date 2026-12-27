@@ -3,7 +3,7 @@ using DScratch.Rendering;
 
 namespace DScratch.Transactions.Steps;
 
-public class DeleteStep(NodeId nodeId) : IStep
+internal class DeleteStep(NodeId nodeId) : IStep
 {
     public IReadOnlyList<StepDiff?> Execute(IRunningTransaction transaction, DScratchDocument document)
     {
