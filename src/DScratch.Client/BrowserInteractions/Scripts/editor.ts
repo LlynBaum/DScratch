@@ -33,7 +33,6 @@ function initEditor(dotNetRef: any) {
         return;
     }
     
-    editor?.addEventListener("click", setCursorToEnd);
     registerInput();
     registerSelection();
     registerMenu();
@@ -43,28 +42,6 @@ function initEditor(dotNetRef: any) {
     rootNode?.setAttribute("contenteditable", '');
 
     console.info("editor ready!");
-}
-
-function setCursorToEnd(event: PointerEvent) {
-    const element = event.target as HTMLElement;
-    if (!element.hasAttribute("contenteditable")) {
-        return;
-    }
-    
-    const lastParagraph = element.querySelector<HTMLElement>("p:last-of-type")!;
-    if (!lastParagraph) return;
-    
-    const selection = window.getSelection();
-    const textNode = lastParagraph.firstChild || lastParagraph;
-    const offset = textNode.nodeType === Node.TEXT_NODE
-        ? (textNode.textContent?.length || 0)
-        : 0;
-    
-    const range = document.createRange();
-    range.setStart(textNode, offset);
-    range.collapse(true);
-    selection?.removeAllRanges();
-    selection?.addRange(range);
 }
 
 window.editor = {
