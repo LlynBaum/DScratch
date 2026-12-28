@@ -3,7 +3,7 @@ using DScratch.Nodes.NodeTypes;
 
 namespace DScratch.Interactions;
 
-public class NodeSelectionContext
+internal class NodeSelectionContext
 {
     public required NodeId StartId { get; init; }
         

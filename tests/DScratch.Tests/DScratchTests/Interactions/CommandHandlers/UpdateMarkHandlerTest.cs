@@ -32,54 +32,20 @@ public class UpdateMarkHandlerTest
         
         handler = new UpdateMarkHandler(dScratchService, userStateServiceFake);
     }
-
+    
     [Test]
-    public void SelectionRange_CallsExecuteOnCommand_WithNodeInGivenSelectionOverDifferentBlocks()
+    public void EmptyBlocks_CallsExecuteOnCommand_WithBlocksAsNodes()
     {
         // Arrange
         var command = new SpyCommand();
-        
-        TextNode start = null!;
-        TextNode end = null!;
-        var parent1 = builder.Paragraph(t =>
-        {
-            start = t.Text("abc");
-            t.Text("def");
-        });
-        var parent2 = builder.Paragraph(t =>
-        {
-            t.Text("123");
-            end = t.Text("456");
-        });
-
-        var keyPressInfo = KeyPressInfoHelper.GetKeyPressInfo(start.Id, 2, end.Id, 1);
-        
+        var block = builder.Paragraph();
+            
         // Act
-        var result = handler.Execute(keyPressInfo.Selection!, command);
-
+        var result = handler.Execute(KeyPressInfoHelper.GetKeyPressInfoDirectionNone(block.Id, 0).Selection!, command);
+            
         // Assert
-        using (Assert.EnterMultipleScope())
-        {
-            Assert.That(command.AddPendingCalled, Is.False);
-            Assert.That(command.ExecuteCall, Is.Not.Empty);
-            Assert.That(parent1.ChildNodes, Has.Count.EqualTo(3));
-            Assert.That(parent2.ChildNodes, Has.Count.EqualTo(3));
-        }
-        
-        Assert.That(command.ExecuteCall, Is.EquivalentTo([
-            parent1.ChildNodes[1].Id,
-            parent1.ChildNodes[2].Id,
-            parent2.ChildNodes[0].Id,
-            parent2.ChildNodes[1].Id,
-        ]));
-        
-        AssertHelper.ThatCursorPositionEqualTo(result.CursorPosition, new SelectionInfo
-        {
-            AnchorId = start.RightOrigin!.Value.Value,
-            AnchorOffset = 0,
-            FocusId = end.Id.Value,
-            FocusOffset = 1
-        });
+        command.AssertExecutedCalls([(block.Id, null)]);
+        Assert.That(result.CursorPosition, Is.Null);
     }
     
     [Test]
@@ -104,22 +70,17 @@ public class UpdateMarkHandlerTest
         // Assert
         using (Assert.EnterMultipleScope())
         {
-            Assert.That(parent.ChildNodes, Has.Count.EqualTo(4));
+            Assert.That(parent.ChildNodes, Has.Count.EqualTo(2));
         }
 
-        Assert.That(command.ExecuteCall, Is.EquivalentTo([
-            parent.ChildNodes[1].Id,
-            parent.ChildNodes[2].Id
-        ]));
+        command.AssertExecutedCalls([
+            (
+                new NodeId(start.Id.Client, start.Id.Clock + 1), 
+                new NodeId(end.Id.Client, end.Id.Clock + 1)
+            ),
+        ]);
         
-        AssertHelper.ThatCursorPositionEqualTo(result.CursorPosition, new SelectionInfo
-        {
-            AnchorId = end.Id.Value,
-            AnchorOffset = 1,
-            FocusId = start.RightOrigin!.Value.Value,
-            FocusOffset = 0,
-            Direction = SelectionDirection.Backward
-        });
+        AssertHelper.ThatCursorPositionEqualTo(result.CursorPosition, keyPressInfo.Selection!);
     }
     
     [Test]
@@ -129,12 +90,11 @@ public class UpdateMarkHandlerTest
         var command = new SpyCommand();
         
         TextNode start = null!;
-        TextNode mid = null!;
         TextNode end = null!;
         var parent = builder.Paragraph(t =>
         {
             start = t.Text("ab");
-            mid = t.Text("cd");
+            t.Text("cd");
             end = t.Text("ef");
         });
 
@@ -149,19 +109,9 @@ public class UpdateMarkHandlerTest
             Assert.That(parent.ChildNodes, Has.Count.EqualTo(3));
         }
 
-        Assert.That(command.ExecuteCall, Is.EquivalentTo([
-            start.Id,
-            mid.Id,
-            end.Id
-        ]));
+        command.AssertExecutedCalls([(start.Id, parent.Id)]);
 
-        AssertHelper.ThatCursorPositionEqualTo(result.CursorPosition, new SelectionInfo
-        {
-            AnchorId = start.Id.Value,
-            AnchorOffset = 0,
-            FocusId = end.Id.Value,
-            FocusOffset = 2
-        });
+        AssertHelper.ThatCursorPositionEqualTo(result.CursorPosition, keyPressInfo.Selection!);
     }
 
     [Test]
@@ -181,39 +131,85 @@ public class UpdateMarkHandlerTest
             
         // Assert
         Assert.That(command.AddPendingCalled, Is.True);
-        Assert.That(command.ExecuteCall, Is.Empty);
+        command.AssertNoExecuteCalls();
         Assert.That(result.CursorPosition, Is.Null);
     }
 
     [Test]
-    public void EmptyBlocks_CallsExecuteOnCommand_WithBlocksAsNodes()
+    public void SelectionRange_CallsExecuteOnCommand_WithNodeInGivenSelectionOverDifferentBlocks()
     {
         // Arrange
         var command = new SpyCommand();
-        var block = builder.Paragraph();
-            
+        
+        TextNode start = null!;
+        TextNode end = null!;
+        var parent1 = builder.Paragraph(t =>
+        {
+            start = t.Text("abc");
+            t.Text("def");
+        });
+        var parent2 = builder.Paragraph(t =>
+        {
+            t.Text("x");
+        });
+        var parent3 = builder.Paragraph(t =>
+        {
+            t.Text("x");
+        });
+        var parent4 = builder.Paragraph(t =>
+        {
+            t.Text("123");
+            end = t.Text("456");
+        });
+
+        var keyPressInfo = KeyPressInfoHelper.GetKeyPressInfo(start.Id, 2, end.Id, 1);
+        
         // Act
-        var result = handler.Execute(KeyPressInfoHelper.GetKeyPressInfoDirectionNone(block.Id, 0).Selection!, command);
-            
+        var result = handler.Execute(keyPressInfo.Selection!, command);
+        
         // Assert
-        Assert.That(command.ExecuteCall, Is.EquivalentTo([block.Id]));
-        Assert.That(result.CursorPosition, Is.Null);
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(command.AddPendingCalled, Is.False);
+            Assert.That(parent1.ChildNodes, Has.Count.EqualTo(2));
+            Assert.That(parent2.ChildNodes, Has.Count.EqualTo(1));
+            Assert.That(parent3.ChildNodes, Has.Count.EqualTo(1));
+            Assert.That(parent4.ChildNodes, Has.Count.EqualTo(2));
+        }
+        
+        command.AssertExecutedCalls([
+            (new NodeId(start.Id.Client, start.Id.Clock + 2), null),
+            (parent2.Id, parent4.Id),
+            (null, new NodeId(end.Id.Client, end.Id.Clock + 1)),
+        ]);
+        
+        AssertHelper.ThatCursorPositionEqualTo(result.CursorPosition, keyPressInfo.Selection!);
     }
 
     private class SpyCommand : IMarkCommand
     {
         public bool AddPendingCalled { get; private set; } = false;
 
-        public readonly List<(NodeId? start, NodeId? end)> ExecuteCall = [];
+        private readonly List<(NodeId? start, NodeId? end)> executeCall = [];
 
         public void Execute(ITransaction transaction, DNode anchor, NodeId? start, NodeId? end)
         {
-            ExecuteCall.Add((start, end));
+            executeCall.Add((start, end));
         }
 
         public void AddPending(IUserStateService userStateService)
         {
             AddPendingCalled = true;
+        }
+
+        public void AssertExecutedCalls(IEnumerable<(NodeId? start, NodeId? end)> expected)
+        {
+            Assert.That(executeCall, Is.EquivalentTo(expected));
+        }
+
+        public void AssertNoExecuteCalls()
+        {
+            Assert.That(executeCall, Is.Empty);
         }
     }
 }

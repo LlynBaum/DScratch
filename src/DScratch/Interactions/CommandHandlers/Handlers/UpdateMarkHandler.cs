@@ -14,7 +14,7 @@ public class UpdateMarkHandler(IDScratchService dScratchService, IUserStateServi
             var anchorNode = transaction.Document.FindNodeOrDefault(selectionInfo.AnchorNodeId);
             if (anchorNode is IBlockElement)
             {
-                command.Execute(transaction, anchorNode, anchorNode.Id, anchorNode.LastId);
+                command.Execute(transaction, anchorNode, anchorNode.Id, anchorNode.NextSibling()?.Id);
             }
             else
             {
@@ -54,7 +54,7 @@ public class UpdateMarkHandler(IDScratchService dScratchService, IUserStateServi
             
             if (nodeSelection.EndNode is not IBlockElement)
             {
-                transaction.DeleteRange(null, nodeSelection.EndId);
+                command.Execute(transaction, anchor, null, nodeSelection.EndId);
             }
         }
         

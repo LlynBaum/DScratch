@@ -16,15 +16,8 @@ internal class DeleteRangeStep(NodeId? start, NodeId? end) : IStep
         var endNode = end.HasValue ? document.FindNode(end.Value) : null;
 
         // if the start or end is the parent of the other node, we know that we can just delete from that node until the end of that parent.
-        if (startNode?.Parent == endNode)
-        {
-            endNode = null;
-        }
-
-        if (endNode?.Parent == startNode)
-        {
-            startNode = null;
-        }
+        if (startNode?.Parent == endNode) endNode = null;
+        if (endNode?.Parent == startNode) startNode = null;
 
         var nearestBlockStart = startNode is IBlockElement ? startNode : startNode?.GetNearestBlock();
         var nearestBlockEnd = endNode is IBlockElement ? endNode : endNode?.GetNearestBlock();
