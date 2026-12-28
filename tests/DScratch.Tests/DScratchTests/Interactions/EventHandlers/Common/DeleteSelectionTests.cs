@@ -45,7 +45,7 @@ public class DeleteSelectionTests
         var keyPressInfo = KeyPressInfoHelper.GetKeyPressInfo(start.Id, 0, end.Id, 0);
         
         // Act
-        DeleteSelection.Handle(keyPressInfo, transaction, eventHandlerContext);
+        DeleteSelection.Handle(keyPressInfo.Selection!, transaction, eventHandlerContext);
         transaction.Commit();
 
         // Assert
@@ -82,7 +82,7 @@ public class DeleteSelectionTests
         var keyPressInfo = KeyPressInfoHelper.GetKeyPressInfo(node.Id, 1, node.Id, 3);
         
         // Act 1
-        DeleteSelection.Handle(keyPressInfo, transaction, eventHandlerContext);
+        DeleteSelection.Handle(keyPressInfo.Selection!, transaction, eventHandlerContext);
         
         // Assert 1
         using (Assert.EnterMultipleScope())
@@ -127,7 +127,7 @@ public class DeleteSelectionTests
         var keyPressInfo = KeyPressInfoHelper.GetKeyPressInfo(start.Id, 0, end.Id, 0);
         
         // Act
-        DeleteSelection.Handle(keyPressInfo, transaction, eventHandlerContext);
+        DeleteSelection.Handle(keyPressInfo.Selection!, transaction, eventHandlerContext);
         transaction.Commit();
 
         // Assert
@@ -166,7 +166,7 @@ public class DeleteSelectionTests
         var keyPressInfo = KeyPressInfoHelper.GetKeyPressInfo(start.Id, 1, end.Id, 1);
         
         // Act 1
-        DeleteSelection.Handle(keyPressInfo, transaction, eventHandlerContext);
+        DeleteSelection.Handle(keyPressInfo.Selection!, transaction, eventHandlerContext);
         
         // Assert 1
         using (Assert.EnterMultipleScope())
@@ -217,7 +217,7 @@ public class DeleteSelectionTests
         var keyPressInfo = KeyPressInfoHelper.GetKeyPressInfo(start.Id, 1, end.Id, 1);
         
         // Act 1
-        DeleteSelection.Handle(keyPressInfo, transaction, eventHandlerContext);
+        DeleteSelection.Handle(keyPressInfo.Selection!, transaction, eventHandlerContext);
         
         // Assert 1
         using (Assert.EnterMultipleScope())
@@ -285,7 +285,7 @@ public class DeleteSelectionTests
         var keyPressInfo = KeyPressInfoHelper.GetKeyPressInfo(start.Id, 1, end.Id, 1);
         
         // Act 1
-        DeleteSelection.Handle(keyPressInfo, transaction, eventHandlerContext);
+        DeleteSelection.Handle(keyPressInfo.Selection!, transaction, eventHandlerContext);
         
         // Assert 1
         using (Assert.EnterMultipleScope())
@@ -366,7 +366,7 @@ public class DeleteSelectionTests
         var keyPressInfo = KeyPressInfoHelper.GetKeyPressInfo(end.Id, 1, start.Id, 1, SelectionDirection.Backward);
         
         // Act 1
-        DeleteSelection.Handle(keyPressInfo, transaction, eventHandlerContext);
+        DeleteSelection.Handle(keyPressInfo.Selection!, transaction, eventHandlerContext);
         
         // Assert 1
         using (Assert.EnterMultipleScope())
@@ -446,7 +446,7 @@ public class DeleteSelectionTests
         var keyPressInfo = KeyPressInfoHelper.GetKeyPressInfo(startParent.FirstChild!.Id, 0, endParent.LastChild!.LastId, 1);
         
         // Act 1
-        DeleteSelection.Handle(keyPressInfo, transaction, eventHandlerContext);
+        DeleteSelection.Handle(keyPressInfo.Selection!, transaction, eventHandlerContext);
         
         // Assert 1
         using (Assert.EnterMultipleScope())
@@ -493,7 +493,7 @@ public class DeleteSelectionTests
         var keyPressInfo = KeyPressInfoHelper.GetKeyPressInfo(startParent.FirstChild!.Id, 10, endParent.LastChild!.Id, 7);
         
         // Act 1
-        DeleteSelection.Handle(keyPressInfo, transaction, eventHandlerContext);
+        DeleteSelection.Handle(keyPressInfo.Selection!, transaction, eventHandlerContext);
         
         // Assert 1
         using (Assert.EnterMultipleScope())

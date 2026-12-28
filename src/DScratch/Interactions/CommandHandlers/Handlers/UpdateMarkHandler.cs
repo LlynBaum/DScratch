@@ -1,6 +1,5 @@
 using DScratch.Interactions.UserStates;
 using DScratch.Marks;
-using DScratch.Nodes;
 using DScratch.Nodes.NodeTypes;
 using DScratch.Transactions;
 
@@ -33,50 +32,32 @@ public class UpdateMarkHandler(IDScratchService dScratchService, IUserStateServi
         SelectionInfo selectionInfo,
         IMarkCommand command)
     {
-        var (start, end) = GetSelectedRange(transaction, selectionInfo);
+        var nodeSelection = NodeSelectionContext.Create(selectionInfo, transaction.Document);
         var anchor = transaction.Document.FindNode(selectionInfo.AnchorNodeId);
-        command.Execute(transaction, anchor, start, end);
-        transaction.AddCursorPosition(selectionInfo);
-    }
 
-    private static (NodeId? start, NodeId? end) GetSelectedRange(ITransaction transaction, SelectionInfo selectionInfo)
-    {
-        var (originId, rightOriginId) = selectionInfo.GetConvertedNodeIds();
-        var origin = transaction.Document.FindNode(originId);
-        var rightOrigin = transaction.Document.FindNode(rightOriginId);
-        
-        var (originOffset, rightOriginOffset) = selectionInfo.GetConvertedOffsets();
-        var anchor = GetAnchor(origin, originOffset);
-        var rightAnchor = GetRightAnchor(rightOrigin, rightOriginOffset);
-
-        NodeId? leftOriginId;
-        if (anchor.node.Id.Clock != anchor.nodeId.Clock)
+        if (nodeSelection.IsInSameBlock())
         {
-            leftOriginId = new NodeId(anchor.nodeId.Client, anchor.nodeId.Clock - 1);
+            command.Execute(transaction, anchor, nodeSelection.StartId, nodeSelection.EndId);
         }
         else
         {
-            leftOriginId = anchor.node.PreviousSibling()?.LastId;
-        }
+            if (nodeSelection.StartNode is not IBlockElement)
+            {
+                command.Execute(transaction, anchor, nodeSelection.StartId, null);
+            }
 
-        return (leftOriginId, rightAnchor.nodeId);
-    }
-    
-    private static (DNode node, NodeId nodeId) GetAnchor(DNode node, int offset)
-    {
-        return (node, new NodeId(node.Id.Client, node.Id.Clock + offset));
-    }
+            var startBlock = nodeSelection.GetBlocksInBetween().FirstOrDefault();
+            if (startBlock is not null)
+            {
+                command.Execute(transaction, anchor, startBlock.Id, nodeSelection.EndNodeParentBlock.Id);
+            }
+            
+            if (nodeSelection.EndNode is not IBlockElement)
+            {
+                transaction.DeleteRange(null, nodeSelection.EndId);
+            }
+        }
         
-    private static (DNode node, NodeId nodeId) GetRightAnchor(DNode node, int offset)
-    {
-        var targetId = new NodeId(node.Id.Client, node.Id.Clock + offset);
-        if (targetId.Clock <= node.LastId.Clock)
-        {
-            return (node, targetId);
-        }
-
-        return node.NextSibling() is { } nextSibling
-            ? (nextSibling, nextSibling.Id)
-            : (node.Parent!, node.Parent!.Id);
+        transaction.AddCursorPosition(selectionInfo);
     }
 }

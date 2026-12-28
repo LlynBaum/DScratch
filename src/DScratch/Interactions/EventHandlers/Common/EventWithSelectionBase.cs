@@ -66,7 +66,7 @@ internal abstract class EventWithSelectionBase(IDScratchService dScratchService)
         }
         else
         {
-            DeleteSelection.Handle(keyPressInfo, transaction, Context);
+            DeleteSelection.Handle(keyPressInfo.Selection, transaction, Context);
         }
         
         HandleEvent(keyPressInfo, transaction);
