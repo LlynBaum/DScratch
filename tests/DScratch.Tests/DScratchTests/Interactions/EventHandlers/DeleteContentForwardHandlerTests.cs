@@ -176,6 +176,36 @@ public class DeleteContentForwardHandlerTests
                 Assert.That(((TextNode)parent.ChildNodes[1]).TextContent, Is.EqualTo("def"));
             }
         }
+
+        [Test]
+        public void Handle_DeletesEmojisAsOneCharacter()
+        {
+            // Arrange
+            TextNode textNode = null!;
+            var parent = builder.Paragraph(t =>
+            {
+                textNode = t.Text("Hello 🚀 World");
+            });
+            
+            // Act
+            var result = handler.Handle(KeyPressInfoHelper.GetKeyPressInfoDirectionNone(textNode.Id, 6));
+            
+            // Assert
+            Assert.That(parent.ChildNodes, Has.Count.EqualTo(3));
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(textNode.IsDeleted, Is.False);
+                Assert.That(textNode.TextContent, Is.EqualTo("Hello "));
+                
+                Assert.That(parent.ChildNodes[1].IsDeleted, Is.True);
+                Assert.That(((TextNode)parent.ChildNodes[1]).TextContent, Is.EqualTo("🚀"));
+                
+                Assert.That(parent.ChildNodes[2].IsDeleted, Is.False);
+                Assert.That(((TextNode)parent.ChildNodes[2]).TextContent, Is.EqualTo(" World"));
+            }
+
+            AssertHelper.ThatCursorPositionEqualTo(result.CursorPosition, textNode.Id, 6);
+        }
     }
     
     private class SelectionDelete : DeleteContentForwardHandlerTests

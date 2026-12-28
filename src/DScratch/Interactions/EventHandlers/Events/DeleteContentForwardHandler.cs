@@ -1,4 +1,5 @@
 using DScratch.Interactions.EventHandlers.Common;
+using DScratch.Nodes;
 using DScratch.Transactions;
 
 namespace DScratch.Interactions.EventHandlers.Events;
@@ -52,9 +53,16 @@ internal class DeleteContentForwardHandler(IDScratchService dScratchService) : E
 
         if (Context.HasAnchor)
         {
-            transaction.AddCursorPosition(
-                node: Context.AnchorNode,
-                offset: (int)(Context.AnchorNodeId.Value.Clock - Context.AnchorNode.Id.Clock + 1));
+            var offset = (int)(Context.AnchorNodeId.Value.Clock - Context.AnchorNode.Id.Clock + 1);
+            
+            if (Context.AnchorNode is TextNode textNode)
+            {
+                offset = GraphemeHelper.CalculateOffsetAfterGrapheme(
+                    textNode: textNode,
+                    offset: offset);
+            }
+            
+            transaction.AddCursorPosition(Context.AnchorNode, offset);
         }
         else
         {

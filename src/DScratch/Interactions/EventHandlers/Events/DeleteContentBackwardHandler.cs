@@ -57,13 +57,12 @@ internal class DeleteContentBackwardHandler(IDScratchService dScratchService) : 
             
             transaction.AddCursorPosition(
                 node: textNode,
-                offset: (int)(targetId.Clock - textNode.Id.Clock + 1));
+                offset: GraphemeHelper.CalculateOffsetBeforeGrapheme(textNode, targetId.Clock - textNode.Id.Clock + 1));
         }
         else if (Context.AnchorNode.PreviousActiveSibling() is { } previousActiveSibling)
         {
-            transaction.AddCursorPosition(
-                node: previousActiveSibling,
-                offset: (int)(previousActiveSibling.LastId.Clock - previousActiveSibling.Id.Clock + 1));
+            var offset = (int)(previousActiveSibling.LastId.Clock - previousActiveSibling.Id.Clock + 1);
+            transaction.AddCursorPosition(previousActiveSibling, offset);
         }
         else
         {

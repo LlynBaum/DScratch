@@ -1,3 +1,4 @@
+using System.Globalization;
 using DScratch.Nodes;
 using DScratch.Nodes.NodeTypes;
 using DScratch.Rendering;

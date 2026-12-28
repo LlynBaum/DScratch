@@ -149,4 +149,31 @@ public class DeleteStepTests
             Is.TypeOf<StepDiff.DeleteElementDiff>()
         ]);
     }
+    
+    [Test]
+    [TestCase(6)]
+    [TestCase(7)]
+    public void DeletesAllNodesRequired_WhenNodeIdPointsToPartOfAEmoji(int offset)
+    {
+        // Arrange
+        var builder = new TreeBuilder();
+        var text = builder.Text("Hello 🚀 World");
+        
+        // Act
+        var step = new DeleteStep(new NodeId(text.Id.Client, text.Id.Clock + offset));
+        step.Execute(transactionFake, builder.Document);
+
+        // Assert
+        Assert.That(builder.Root.ChildNodes, Has.Count.EqualTo(3));
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(((TextNode)builder.Root.ChildNodes[0]).TextContent, Is.EqualTo("Hello "));
+            Assert.That(((TextNode)builder.Root.ChildNodes[1]).TextContent, Is.EqualTo("🚀"));
+            Assert.That(((TextNode)builder.Root.ChildNodes[2]).TextContent, Is.EqualTo(" World"));
+            
+            Assert.That(builder.Root.ChildNodes[0].IsDeleted, Is.False);
+            Assert.That(builder.Root.ChildNodes[1].IsDeleted, Is.True);
+            Assert.That(builder.Root.ChildNodes[2].IsDeleted, Is.False);
+        }
+    }
 }
