@@ -42,7 +42,7 @@ public class DeleteWordBackwardHandlerTests
 
             // Act
             var result = handler.Handle(KeyPressInfoHelper.GetKeyPressInfoDirectionNone(text2.Id, 1));
-
+            
             // Assert
             using (Assert.EnterMultipleScope())
             {

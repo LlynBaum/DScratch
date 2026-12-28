@@ -26,7 +26,7 @@ internal abstract class EventWithSelectionBase(IDScratchService dScratchService)
                 if (keyPressInfo.Selection.FocusOffset > 0)
                 {
                     var anchorId = new NodeId(
-                        client: targetTextNode.Id.Client, 
+                        client: targetTextNode.Id.Client,
                         clock: targetTextNode.Id.Clock + keyPressInfo.Selection.FocusOffset - 1);
                     Context.SetAnchors(targetTextNode, anchorId);
                 }
