@@ -73,7 +73,9 @@ internal class NodeSelectionContext
             // This usually happens when the Anchor of the selection is at the very end of a Paragraph
             if (targetId.Clock > node.LastId.Clock)
             {
-                return (node.Parent!, node.Parent!.Id);
+                return node.NextSibling() is { } nextSibling
+                    ? (nextSibling, nextSibling.Id)
+                    : (node.Parent!, node.Parent!.Id);
             }
             
             return (node, targetId);

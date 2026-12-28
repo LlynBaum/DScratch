@@ -541,11 +541,9 @@ public class InsertTextHandlerTest
                 Assert.That(parent.ChildNodes[1], Is.TypeOf<TextNode>());
                 Assert.That(((TextNode)parent.ChildNodes[1]).TextContent, Is.EqualTo("def"));
 
-                Assert.That(parent.ChildNodes[3], Is.TypeOf<TextNode>());
-                Assert.That(((TextNode)parent.ChildNodes[3]).TextContent, Is.EqualTo("xyz"));
+                Assert.That(parent.ChildNodes[2], Is.TypeOf<TextNode>());
+                Assert.That(((TextNode)parent.ChildNodes[2]).TextContent, Is.EqualTo("xyz"));
             }
-            
-            builder.Print();
             
             using (Assert.EnterMultipleScope())
             {
@@ -561,13 +559,13 @@ public class InsertTextHandlerTest
                 Assert.That(text2.RightOrigin, Is.Null);
                 
                 Assert.That(text3.Origin, Is.EqualTo(text2.LastId));
-                Assert.That(text3.RightOrigin, Is.Null);
+                Assert.That(text3.RightOrigin, Is.EqualTo(text4.Id));
                 
-                Assert.That(text4.Origin, Is.EqualTo(text3.LastId));
+                Assert.That(text4.Origin, Is.EqualTo(text2.LastId));
                 Assert.That(text4.RightOrigin, Is.Null);
             }
 
-            AssertHelper.ThatCursorPositionEqualTo(result.CursorPosition, parent.ChildNodes[3].Id, 3);
+            AssertHelper.ThatCursorPositionEqualTo(result.CursorPosition, parent.ChildNodes[2].Id, 3);
         }
     }
     
