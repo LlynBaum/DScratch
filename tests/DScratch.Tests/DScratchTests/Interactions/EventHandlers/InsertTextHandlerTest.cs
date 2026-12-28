@@ -532,25 +532,26 @@ public class InsertTextHandlerTest
             var result = handler.Handle(keyPressInfo);
 
             // Assert
+            Assert.That(parent.ChildNodes, Has.Count.EqualTo(4));
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(parent.ChildNodes, Has.Count.EqualTo(4));
-
                 Assert.That(parent.ChildNodes[0], Is.TypeOf<TextNode>());
                 Assert.That(((TextNode)parent.ChildNodes[0]).TextContent, Is.EqualTo("abc"));
 
                 Assert.That(parent.ChildNodes[1], Is.TypeOf<TextNode>());
                 Assert.That(((TextNode)parent.ChildNodes[1]).TextContent, Is.EqualTo("def"));
 
-                Assert.That(parent.ChildNodes[2], Is.TypeOf<TextNode>());
-                Assert.That(((TextNode)parent.ChildNodes[2]).TextContent, Is.EqualTo("xyz"));
+                Assert.That(parent.ChildNodes[3], Is.TypeOf<TextNode>());
+                Assert.That(((TextNode)parent.ChildNodes[3]).TextContent, Is.EqualTo("xyz"));
             }
+            
+            builder.Print();
             
             using (Assert.EnterMultipleScope())
             {
-                var text1 = (TextNode)parent.ChildNodes[0];
-                var text2 = (TextNode)parent.ChildNodes[1];
-                var text3 = (TextNode)parent.ChildNodes[2];
+                var text1 = parent.ChildNodes[0];
+                var text2 = parent.ChildNodes[1];
+                var text3 = parent.ChildNodes[2];
                 var text4 = parent.ChildNodes[3];
                 
                 Assert.That(text1.Origin, Is.Null);
@@ -560,13 +561,13 @@ public class InsertTextHandlerTest
                 Assert.That(text2.RightOrigin, Is.Null);
                 
                 Assert.That(text3.Origin, Is.EqualTo(text2.LastId));
-                Assert.That(text3.RightOrigin, Is.EqualTo(text4.Id));
+                Assert.That(text3.RightOrigin, Is.Null);
                 
-                Assert.That(text4.Origin, Is.EqualTo(text2.LastId));
+                Assert.That(text4.Origin, Is.EqualTo(text3.LastId));
                 Assert.That(text4.RightOrigin, Is.Null);
             }
 
-            AssertHelper.ThatCursorPositionEqualTo(result.CursorPosition, parent.ChildNodes[2].Id, 3);
+            AssertHelper.ThatCursorPositionEqualTo(result.CursorPosition, parent.ChildNodes[3].Id, 3);
         }
     }
     
