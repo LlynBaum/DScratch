@@ -56,6 +56,10 @@ public class UpdateMarkHandler(IDScratchService dScratchService, IUserStateServi
             {
                 command.Execute(transaction, anchor, null, nodeSelection.EndId);
             }
+            else
+            {
+                command.Execute(transaction, anchor, nodeSelection.EndNode.FirstChild?.Id, null);
+            }
         }
         
         transaction.AddCursorPosition(selectionInfo);

@@ -185,6 +185,50 @@ public class UpdateMarkHandlerTest
         
         AssertHelper.ThatCursorPositionEqualTo(result.CursorPosition, keyPressInfo.Selection!);
     }
+    
+    [Test]
+    public void SelectionAllText_OverDifferentBlocks_AppliesMarksToAllText()
+    {
+        // Arrange
+        var command = new SpyCommand();
+        
+        TextNode start = null!;
+        TextNode end = null!;
+        var parent1 = builder.Paragraph(t =>
+        {
+            start = t.Text("123");
+        });
+        var parent2 = builder.Paragraph(t =>
+        {
+            t.Text("x");
+        });
+        var parent3 = builder.Paragraph(t =>
+        {
+            end = t.Text("456");
+        });
+
+        var keyPressInfo = KeyPressInfoHelper.GetKeyPressInfo(start.Id, 0, end.Id, 3);
+        
+        // Act
+        var result = handler.Execute(keyPressInfo.Selection!, command);
+        
+        // Assert
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(command.AddPendingCalled, Is.False);
+            Assert.That(parent1.ChildNodes, Has.Count.EqualTo(1));
+            Assert.That(parent2.ChildNodes, Has.Count.EqualTo(1));
+            Assert.That(parent3.ChildNodes, Has.Count.EqualTo(1));
+        }
+        
+        command.AssertExecutedCalls([
+            (start.Id, null),
+            (parent2.Id, parent3.Id),
+            (end.Id, null),
+        ]);
+        
+        AssertHelper.ThatCursorPositionEqualTo(result.CursorPosition, keyPressInfo.Selection!);
+    }
 
     private class SpyCommand : IMarkCommand
     {

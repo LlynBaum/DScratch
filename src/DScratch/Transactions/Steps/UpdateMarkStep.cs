@@ -8,6 +8,8 @@ internal class UpdateMarkStep(NodeId? start, NodeId? end, MarkKey key, string va
 {
     public IReadOnlyList<StepDiff?> Execute(IRunningTransaction transaction, DScratchDocument document)
     {
+        if (start is null && end is null) return [];
+        
         var steps = new List<StepDiff?>();
         
         var startNode = GetNodeOrDefault(start);
