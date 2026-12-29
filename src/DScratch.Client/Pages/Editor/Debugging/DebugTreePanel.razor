@@ -1,3 +1,4 @@
+@using DScratch.Marks
 @using Microsoft.AspNetCore.Components.Sections
 
 @if (!treeNodes.Any())
@@ -11,46 +12,88 @@ else
     <div class="tree-list">
         @foreach (var node in treeNodes)
         {
-            <div class="tree-row @(node.IsDeleted ? "deleted" : "")" style="padding-left: @(node.Indent * 16 + 8)px;">
-                <span class="tree-line" style="left: @(node.Indent * 16)px;"></span>
+            var hasMarks = node.Marks.Count > 0;
+            var marksExpanded = hasMarks && IsMarksExpanded(node.Id);
 
-                <div class="node-badge @node.Type.ToLower()">
-                    <span class="node-type">@node.Type.Replace("Node", "")</span>
-                    <span class="node-id">@node.Id</span>
+            <div @key="node.Id" class="tree-row @(node.IsDeleted ? "deleted" : "") @(marksExpanded ? "marks-expanded" : "")" style="padding-left: @(node.Indent * 16 + 8)px;">
+                <div class="tree-row-main">
+                    <span class="tree-line"></span>
+
+                    <div class="node-badge @node.Type.ToLower()">
+                        <span class="node-type">@node.Type.Replace("Node", "")</span>
+                        <span class="node-id">@node.Id</span>
+                    </div>
+
+                    <div class="node-links">
+                        @if (node.OriginId != "null")
+                        {
+                            <span class="link-badge origin" title="Origin Node ID">
+                                ← @node.OriginId
+                            </span>
+                        }
+                        @if (node.RightOriginId != "null")
+                        {
+                            <span class="link-badge right-origin" title="Right Origin Node ID">
+                                @node.RightOriginId →
+                            </span>
+                        }
+                    </div>
+
+                    @if (!string.IsNullOrEmpty(node.TextContent))
+                    {
+                        <div class="node-text">
+                            <span class="text-val">@node.TextContent</span>
+                        </div>
+                    }
+
+                    @if (!string.IsNullOrEmpty(node.Href))
+                    {
+                        <div class="node-href">
+                            <span class="href-val">href: @node.Href</span>
+                        </div>
+                    }
+
+                    @if (hasMarks || node.IsDeleted)
+                    {
+                        <div class="node-trailing">
+                            @if (hasMarks)
+                            {
+                                <button type="button"
+                                        class="marks-toggle-btn @(marksExpanded ? "expanded" : "")"
+                                        @onclick="() => ToggleNodeMarks(node.Id)"
+                                        aria-expanded="@marksExpanded"
+                                        title="@FormatMarksTooltip(node.Marks)">
+                                    <svg class="marks-chevron" xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                                    <span>@(node.Marks.Count == 1 ? "1 mark" : $"{node.Marks.Count} marks")</span>
+                                </button>
+                            }
+
+                            @if (node.IsDeleted)
+                            {
+                                <span class="deleted-label">Deleted</span>
+                            }
+                        </div>
+                    }
                 </div>
 
-                <div class="node-links">
-                    @if (node.OriginId != "null")
-                    {
-                        <span class="link-badge origin" title="Origin Node ID">
-                            ← @node.OriginId
-                        </span>
-                    }
-                    @if (node.RightOriginId != "null")
-                    {
-                        <span class="link-badge right-origin" title="Right Origin Node ID">
-                            @node.RightOriginId →
-                        </span>
-                    }
-                </div>
-
-                @if (!string.IsNullOrEmpty(node.TextContent))
+                @if (marksExpanded)
                 {
-                    <div class="node-text">
-                        <span class="text-val">@node.TextContent</span>
+                    <div class="node-marks-drawer">
+                        <span class="marks-label">Marks</span>
+                        <div class="marks-list">
+                            @foreach (var mark in node.Marks)
+                            {
+                                <span class="mark-pill">
+                                    <span class="mark-key">@mark.Key</span><span class="mark-sep">:</span>
+                                    @if (mark.Key == MarkKey.Color && !string.IsNullOrWhiteSpace(mark.Value))
+                                    {
+                                        <span class="mark-color-swatch" style="background-color: @mark.Value;"></span>
+                                    }
+                                    <span class="mark-val">@mark.Value</span>
+                                </span>
+                            }
+                        </div>
                     </div>
-                }
-
-                @if (!string.IsNullOrEmpty(node.Href))
-                {
-                    <div class="node-href">
-                        <span class="href-val">href: @node.Href</span>
-                    </div>
-                }
-
-                @if (node.IsDeleted)
-                {
-                    <span class="deleted-label">Deleted</span>
                 }
             </div>
         }
@@ -58,5 +101,15 @@ else
 }
 
 <SectionContent SectionName="debug-footer">
-    <span>Total Nodes: @(treeNodes.Count)</span>
+    <span>Total Nodes: @treeNodes.Count</span>
+    <button type="button"
+            class="footer-toggle-btn @(AreAllMarksExpanded ? "active" : "")"
+            @onclick="ToggleAllMarks"
+            title="@(AreAllMarksExpanded ? "Collapse marks on all tree nodes" : "Expand marks on all tree nodes")">
+        @(AreAllMarksExpanded ? "Hide Marks" : "Show Marks")
+        @if (MarkedNodeCount > 0)
+        {
+            <span class="footer-count">@MarkedNodeCount</span>
+        }
+    </button>
 </SectionContent>
