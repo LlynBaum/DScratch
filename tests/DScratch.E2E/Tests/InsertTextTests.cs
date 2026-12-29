@@ -99,7 +99,7 @@ public class InsertTextTests : PlaywrightTestBase
         await DefaultPage.ClickAsync();
         await Page.TypeAtCurrentCursorAsync("abcd");
 
-        await Page.SetSelectionAsync(new SelectionInfo
+        await Page.SetSelectionAsync(new CursorInfo
         {
             Direction = SelectionDirection.Forward,
             AnchorId = "Darki-2",
@@ -133,7 +133,7 @@ public class InsertTextTests : PlaywrightTestBase
         await Page.EnterAsync();
         await Page.TypeAtCurrentCursorAsync("efgh");
         
-        await Page.SetSelectionAsync(new SelectionInfo
+        await Page.SetSelectionAsync(new CursorInfo
         {
             Direction = SelectionDirection.Forward,
             AnchorId = "Darki-2",

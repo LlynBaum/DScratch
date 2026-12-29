@@ -37,7 +37,7 @@ public class EditorCommandDispatcher(
             {
                 InputType = "Command",
                 Data = null,
-                Selection = selectionInfo
+                CursorInfo = selectionInfo
             }));
 
             if (editorDebugService.IsDebugEnabled)
@@ -53,7 +53,7 @@ public class EditorCommandDispatcher(
             {
                 InputType = "Command",
                 Data = null,
-                Selection = selectionInfo
+                CursorInfo = selectionInfo
             });
         }
     }

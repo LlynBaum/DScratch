@@ -70,7 +70,7 @@ public class SwitchBlockTypeTests : PlaywrightTestBase
         await Page.EnterAsync();
         await Page.TypeAtCurrentCursorAsync("ef");
 
-        await Page.SetSelectionAsync(new SelectionInfo
+        await Page.SetSelectionAsync(new CursorInfo
         {
             Direction = SelectionDirection.Forward,
             AnchorId = "Darki-2",
@@ -109,7 +109,7 @@ public class SwitchBlockTypeTests : PlaywrightTestBase
         await Page.EnterAsync();
         await Page.TypeAtCurrentCursorAsync("ef");
 
-        await Page.SetSelectionAsync(new SelectionInfo
+        await Page.SetSelectionAsync(new CursorInfo
         {
             Direction = SelectionDirection.Forward,
             AnchorId = "Darki-2",

@@ -12,7 +12,7 @@ public interface IUserStateService
     
     void AddPendingMark(MarkKey key, string value);
 
-    bool CheckMark(MarkKey key, out string? value);
+    string? GetMarkValue(MarkKey key);
 
     IReadOnlyDictionary<MarkKey, string> PopPending();
 

@@ -10,7 +10,7 @@ public class EditorDebugService : IEditorDebugService
     private readonly List<DebugExceptionInfo> exceptions = [];
     public IReadOnlyList<DebugExceptionInfo> Exceptions => exceptions;
     
-    public SelectionInfo? CurrentClientSelection { get; private set; }
+    public CursorInfo? CurrentClientSelection { get; private set; }
     
     public bool IsDebugEnabled
     {
@@ -36,7 +36,7 @@ public class EditorDebugService : IEditorDebugService
         DocumentChanged?.Invoke();
     }
 
-    public void NotifySelectionChange(SelectionInfo? selectionInfo)
+    public void NotifySelectionChange(CursorInfo? selectionInfo)
     {
         CurrentClientSelection = selectionInfo;
         SelectionChanged?.Invoke();

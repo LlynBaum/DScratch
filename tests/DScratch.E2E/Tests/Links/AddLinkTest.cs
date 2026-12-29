@@ -48,7 +48,7 @@ public class AddLinkTest : PlaywrightTestBase
         await DefaultPage.ClickAsync();
         await Page.TypeAtCurrentCursorAsync("abc");
 
-        await Page.SetSelectionAsync(new SelectionInfo
+        await Page.SetSelectionAsync(new CursorInfo
         {
             Direction = SelectionDirection.Forward,
             AnchorId = "Darki-2",
@@ -97,7 +97,7 @@ public class AddLinkTest : PlaywrightTestBase
         await Page.EnterAsync();
         await Page.TypeAtCurrentCursorAsync("ghi");
 
-        await Page.SetSelectionAsync(new SelectionInfo
+        await Page.SetSelectionAsync(new CursorInfo
         {
             Direction = SelectionDirection.Forward,
             AnchorId = "Darki-2",

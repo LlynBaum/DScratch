@@ -83,15 +83,15 @@ public static class DSelectors
             });
         }
         
-        public async Task SetSelectionAsync(SelectionInfo selectionInfo)
+        public async Task SetSelectionAsync(CursorInfo cursorInfo)
         {
             var payload = new object?[] 
             { 
-                selectionInfo.Direction.ToString().ToLowerInvariant(),
-                selectionInfo.AnchorId, 
-                selectionInfo.AnchorOffset, 
-                selectionInfo.FocusId, 
-                selectionInfo.FocusOffset 
+                cursorInfo.Direction.ToString().ToLowerInvariant(),
+                cursorInfo.AnchorId, 
+                cursorInfo.AnchorOffset, 
+                cursorInfo.FocusId, 
+                cursorInfo.FocusOffset 
             };
 
             await page.EvaluateAsync("""

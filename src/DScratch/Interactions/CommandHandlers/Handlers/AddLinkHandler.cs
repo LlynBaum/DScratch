@@ -7,44 +7,44 @@ namespace DScratch.Interactions.CommandHandlers.Handlers;
 
 public class AddLinkHandler(IDScratchService dScratchService) : CommandBase<AddLinkCommand>(dScratchService)
 {
-    protected override void Handle(ITransaction transaction, SelectionInfo selectionInfo, AddLinkCommand command)
+    protected override void Handle(ITransaction transaction, CursorInfo cursorInfo, AddLinkCommand command)
     {
-        if (selectionInfo.Direction is SelectionDirection.None)
+        if (cursorInfo.Direction is SelectionDirection.None)
         {
-            InsertWithDisplayText(transaction, selectionInfo, command);
+            InsertWithDisplayText(transaction, cursorInfo, command);
             return;
         }
         
-        var (originId, rightOriginId) = selectionInfo.GetConvertedNodeIds();
+        var (originId, rightOriginId) = cursorInfo.GetConvertedNodeIds();
         var origin = transaction.Document.FindNode(originId);
         var rightOrigin = transaction.Document.FindNode(rightOriginId);
 
         if (origin.GetNearestBlock().Id == rightOrigin.GetNearestBlock().Id)
         {
-            HandleSimpleSelection(transaction, selectionInfo, command, origin, rightOrigin);
+            HandleSimpleSelection(transaction, cursorInfo, command, origin, rightOrigin);
         }
         else
         {
-            HandleSelection(transaction, selectionInfo, command, origin, rightOrigin);
+            HandleSelection(transaction, cursorInfo, command, origin, rightOrigin);
         }
     }
 
-    private static void InsertWithDisplayText(ITransaction transaction, SelectionInfo selectionInfo, AddLinkCommand command)
+    private static void InsertWithDisplayText(ITransaction transaction, CursorInfo cursorInfo, AddLinkCommand command)
     {
         if (string.IsNullOrEmpty(command.DisplayText))
         {
             throw new ArgumentException("Expected to have a DisplayText with SelectionDirection None.");
         }
         
-        var target = transaction.Document.FindNode(selectionInfo.AnchorNodeId);
+        var target = transaction.Document.FindNode(cursorInfo.AnchorNodeId);
         if (target is IBlockElement)
         {
             CreateLink(null, null, target);
             return;
         }
         
-        var linkOrigin = GetLinkAnchor(target, selectionInfo.AnchorOffset - 1);
-        var linkRightOrigin = GetLinkRightAnchor(target, selectionInfo.AnchorOffset);
+        var linkOrigin = GetLinkAnchor(target, cursorInfo.AnchorOffset - 1);
+        var linkRightOrigin = GetLinkRightAnchor(target, cursorInfo.AnchorOffset);
         CreateLink(linkOrigin, linkRightOrigin, target.Parent!);
         return;
         
@@ -86,12 +86,12 @@ public class AddLinkHandler(IDScratchService dScratchService) : CommandBase<AddL
 
     private static void HandleSelection(
         ITransaction transaction,
-        SelectionInfo selectionInfo,
+        CursorInfo cursorInfo,
         AddLinkCommand command,
         DNode origin,
         DNode rightOrigin)
     {
-        var (originOffset, rightOriginOffset) = selectionInfo.GetConvertedOffsets();
+        var (originOffset, rightOriginOffset) = cursorInfo.GetConvertedOffsets();
         var anchor = GetAnchor(origin, originOffset);
         var rightAnchor = GetRightAnchor(rightOrigin, rightOriginOffset);
         
@@ -129,7 +129,7 @@ public class AddLinkHandler(IDScratchService dScratchService) : CommandBase<AddL
         {
             if (endLink.LastChild is null)
             {
-                return new SelectionInfo
+                return new CursorInfo
                 {
                     AnchorId = "",
                     AnchorOffset = 0,
@@ -138,7 +138,7 @@ public class AddLinkHandler(IDScratchService dScratchService) : CommandBase<AddL
                 };
             }
             var offset = (int)(endLink.LastChild!.LastId.Clock - endLink.LastChild.Id.Clock + 1);
-            return new SelectionInfo
+            return new CursorInfo
             {
                 AnchorId = endLink.LastChild!.Id.Value,
                 AnchorOffset = offset,
@@ -150,12 +150,12 @@ public class AddLinkHandler(IDScratchService dScratchService) : CommandBase<AddL
 
     private static void HandleSimpleSelection(
         ITransaction transaction,
-        SelectionInfo selectionInfo,
+        CursorInfo cursorInfo,
         AddLinkCommand command,
         DNode origin,
         DNode rightOrigin)
     {
-        var (originOffset, rightOriginOffset) = selectionInfo.GetConvertedOffsets();
+        var (originOffset, rightOriginOffset) = cursorInfo.GetConvertedOffsets();
         var anchor = GetAnchor(origin, originOffset);
         var rightAnchor = GetRightAnchor(rightOrigin, rightOriginOffset);
 
@@ -177,7 +177,7 @@ public class AddLinkHandler(IDScratchService dScratchService) : CommandBase<AddL
         transaction.AddCursorPosition(() =>
         {
             var offset = (int)(linkNode.LastChild!.LastId.Clock - linkNode.LastChild.Id.Clock + 1);
-            return new SelectionInfo
+            return new CursorInfo
             {
                 AnchorId = linkNode.LastChild!.Id.Value,
                 AnchorOffset = offset,

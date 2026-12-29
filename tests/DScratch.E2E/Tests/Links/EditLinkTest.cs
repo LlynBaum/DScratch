@@ -19,7 +19,7 @@ public class EditLinkTest : PlaywrightTestBase
         await Page.Locator("#add-link-popover button").ClickAsync();
         
         await Expect(Page.Locator("#link-settings-popover")).ToBeVisibleAsync();
-        await Page.SetSelectionAsync(new SelectionInfo
+        await Page.SetSelectionAsync(new CursorInfo
         {
             Direction = SelectionDirection.Backward,
             AnchorId = "Darki-6",
@@ -29,7 +29,7 @@ public class EditLinkTest : PlaywrightTestBase
         });
         await Expect(Page.Locator("#link-settings-popover")).Not.ToBeVisibleAsync();
         
-        await Page.SetSelectionAsync(new SelectionInfo
+        await Page.SetSelectionAsync(new CursorInfo
         {
             Direction = SelectionDirection.None,
             AnchorId = "Darki-6",

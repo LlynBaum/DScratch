@@ -172,29 +172,29 @@ else
                         <span class="field-value monospace badge">@(SelectedKeyPressInfo.Data is null ? "null" : $"\"{SelectedKeyPressInfo.Data}\"")</span>
                     </div>
 
-                    @if (SelectedKeyPressInfo.Selection is not null)
+                    @if (SelectedKeyPressInfo.CursorInfo is not null)
                     {
                         <div class="selection-field">
                             <span class="field-label">Anchor Node ID</span>
-                            <span class="field-value monospace badge">@SelectedKeyPressInfo.Selection.AnchorId</span>
+                            <span class="field-value monospace badge">@SelectedKeyPressInfo.CursorInfo.AnchorId</span>
                         </div>
                         <div class="selection-field">
                             <span class="field-label">Anchor Offset</span>
-                            <span class="field-value monospace badge font-bold">@SelectedKeyPressInfo.Selection.AnchorOffset</span>
+                            <span class="field-value monospace badge font-bold">@SelectedKeyPressInfo.CursorInfo.AnchorOffset</span>
                         </div>
 
                         <div class="selection-field">
                             <span class="field-label">Focus Node ID</span>
-                            <span class="field-value monospace badge">@SelectedKeyPressInfo.Selection.FocusId</span>
+                            <span class="field-value monospace badge">@SelectedKeyPressInfo.CursorInfo.FocusId</span>
                         </div>
                         <div class="selection-field">
                             <span class="field-label">Focus Offset</span>
-                            <span class="field-value monospace badge font-bold">@SelectedKeyPressInfo.Selection.FocusOffset</span>
+                            <span class="field-value monospace badge font-bold">@SelectedKeyPressInfo.CursorInfo.FocusOffset</span>
                         </div>
 
                         <div class="selection-field">
                             <span class="field-label">Direction</span>
-                            <span class="field-value badge">@SelectedKeyPressInfo.Selection.Direction.ToString().ToLower()</span>
+                            <span class="field-value badge">@SelectedKeyPressInfo.CursorInfo.Direction.ToString().ToLower()</span>
                         </div>
                     }
                     else

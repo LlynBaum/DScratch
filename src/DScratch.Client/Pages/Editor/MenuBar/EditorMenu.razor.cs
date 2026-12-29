@@ -24,27 +24,27 @@ public partial class EditorMenu(IEditorCommandDispatcher dispatcher, IUserStateS
     private async Task BoldAsync()
     {
         await dispatcher.DispatchAsync<IMarkCommand>(new ToggleFontWeight());
-        viewModel.IsBoldActive = userStateService.CheckMark(MarkKey.FontWeight, out var fontWeight) && fontWeight is "bold";
+        viewModel.IsBoldActive = userStateService.GetMarkValue(MarkKey.FontWeight) is "bold";
         StateHasChanged();
     }
 
     private async Task ItalicAsync()
     {
         await dispatcher.DispatchAsync<IMarkCommand>(new ToggleFontStyle());
-        viewModel.IsItalicActive = userStateService.CheckMark(MarkKey.FontStyle, out var fontStyle) && fontStyle is "italic";
+        viewModel.IsItalicActive = userStateService.GetMarkValue(MarkKey.FontStyle) is "italic";
         StateHasChanged();
     }
     
     private async Task OnColorChangeAsync()
     {
         await dispatcher.DispatchAsync<IMarkCommand>(new SetColor(viewModel.ActiveColor ?? DefaultTextColor));
-        viewModel.ActiveColor = userStateService.CheckMark(MarkKey.Color, out var color) ? color : DefaultTextColor;
+        viewModel.ActiveColor = userStateService.GetMarkValue(MarkKey.Color) ?? DefaultTextColor;
     }
 
     private async Task ClearColorAsync()
     {
         await dispatcher.DispatchAsync<IMarkCommand>(new SetColor(DefaultTextColor));
-        viewModel.ActiveColor = userStateService.CheckMark(MarkKey.Color, out var color) ? color : DefaultTextColor;
+        viewModel.ActiveColor = userStateService.GetMarkValue(MarkKey.Color) ?? DefaultTextColor;
     }
 
     private async Task ParagraphAsync() => await dispatcher.DispatchAsync(new ChangeBlockTypeCommand(BlockNodeType.Paragraph));
@@ -55,9 +55,9 @@ public partial class EditorMenu(IEditorCommandDispatcher dispatcher, IUserStateS
     {
         viewModel = new ViewModel
         {
-            IsBoldActive = userStateService.CheckMark(MarkKey.FontWeight, out _),
-            IsItalicActive = userStateService.CheckMark(MarkKey.FontStyle, out _),
-            ActiveColor = userStateService.CheckMark(MarkKey.Color, out var color) ? color : DefaultTextColor,
+            IsBoldActive = userStateService.GetMarkValue(MarkKey.FontWeight) is "bold",
+            IsItalicActive = userStateService.GetMarkValue(MarkKey.FontStyle) is "italic",
+            ActiveColor = userStateService.GetMarkValue(MarkKey.Color) ?? DefaultTextColor,
         };
         StateHasChanged();
     }

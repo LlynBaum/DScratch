@@ -44,7 +44,7 @@ public class UpdateLinkHandlerTest
         
         // Act
         var keyPressInfo = KeyPressInfoHelper.GetKeyPressInfo(node.FirstChild!.Id, 1, node.FirstChild!.Id, 2);
-        var result = handler.Execute(keyPressInfo.Selection!, new UpdateLinkCommand("www.google.com","_self"));
+        var result = handler.Execute(keyPressInfo.CursorInfo!, new UpdateLinkCommand("www.google.com","_self"));
 
         // Assert
         using (Assert.EnterMultipleScope())
@@ -69,7 +69,7 @@ public class UpdateLinkHandlerTest
         });
         
         // Act
-        var result = handler.Execute(new SelectionInfo
+        var result = handler.Execute(new CursorInfo
         {
             AnchorId = node.FirstChild!.Id.Value,
             AnchorOffset = 0,

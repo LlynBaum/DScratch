@@ -36,7 +36,7 @@ public class RemoveLinkHandlerTest
         
         // Act
         var keyPressInfo = KeyPressInfoHelper.GetKeyPressInfo(parent.FirstChild!.FirstChild!.Id, 1, 2);
-        var result = handler.Execute(keyPressInfo.Selection!, new RemoveLinkCommand());
+        var result = handler.Execute(keyPressInfo.CursorInfo!, new RemoveLinkCommand());
         
         // Assert
         Assert.That(result.IsEmpty, Is.True);
@@ -54,7 +54,7 @@ public class RemoveLinkHandlerTest
         
         // Act
         var keyPressInfo = KeyPressInfoHelper.GetKeyPressInfoDirectionNone(parent.FirstChild!.Id, 1);
-        var result = handler.Execute(keyPressInfo.Selection!, new RemoveLinkCommand());
+        var result = handler.Execute(keyPressInfo.CursorInfo!, new RemoveLinkCommand());
         
         // Assert
         Assert.That(result.IsEmpty, Is.True);
@@ -75,7 +75,7 @@ public class RemoveLinkHandlerTest
         
         // Act
         var keyPressInfo = KeyPressInfoHelper.GetKeyPressInfoDirectionNone(parent.FirstChild!.FirstChild!.Id, 1);
-        var result = handler.Execute(keyPressInfo.Selection!, new RemoveLinkCommand());
+        var result = handler.Execute(keyPressInfo.CursorInfo!, new RemoveLinkCommand());
         
         // Assert
         Assert.That(parent.ChildNodes, Has.Count.EqualTo(3));
@@ -97,6 +97,6 @@ public class RemoveLinkHandlerTest
             Assert.That(parent.ChildNodes[2].ChildNodes, Has.Count.Zero);
         }
 
-        AssertHelper.ThatCursorPositionEqualTo(result.CursorPosition, keyPressInfo.Selection!);
+        AssertHelper.ThatCursorPositionEqualTo(result.CursorPosition, keyPressInfo.CursorInfo!);
     }
 }

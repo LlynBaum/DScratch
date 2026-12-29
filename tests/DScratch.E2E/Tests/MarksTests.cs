@@ -13,7 +13,7 @@ public class MarksTests : PlaywrightTestBase
         await Page.EnterAsync();
         await Page.TypeAtCurrentCursorAsync("test");
 
-        await Page.SetSelectionAsync(new SelectionInfo
+        await Page.SetSelectionAsync(new CursorInfo
         {
             Direction = SelectionDirection.Forward,
             AnchorId = "Darki-2",
@@ -53,7 +53,7 @@ public class MarksTests : PlaywrightTestBase
         await Page.EnterAsync();
         await Page.TypeAtCurrentCursorAsync("test");
 
-        await Page.SetSelectionAsync(new SelectionInfo
+        await Page.SetSelectionAsync(new CursorInfo
         {
             Direction = SelectionDirection.Forward,
             AnchorId = "Darki-2",
@@ -91,7 +91,7 @@ public class MarksTests : PlaywrightTestBase
         await DefaultPage.ClickAsync();
         await Page.TypeAtCurrentCursorAsync("test");
 
-        await Page.SetSelectionAsync(new SelectionInfo
+        await Page.SetSelectionAsync(new CursorInfo
         {
             Direction = SelectionDirection.Forward,
             AnchorId = "Darki-2",
@@ -132,7 +132,7 @@ public class MarksTests : PlaywrightTestBase
         await DefaultPage.ClickAsync();
         await Page.TypeAtCurrentCursorAsync("abcd");
 
-        await Page.SetSelectionAsync(new SelectionInfo
+        await Page.SetSelectionAsync(new CursorInfo
         {
             Direction = SelectionDirection.Forward,
             AnchorId = "Darki-2",
@@ -142,7 +142,7 @@ public class MarksTests : PlaywrightTestBase
         });
         await EditorMenu.ClickItalic();
 
-        await Page.SetSelectionAsync(new SelectionInfo
+        await Page.SetSelectionAsync(new CursorInfo
         {
             Direction = SelectionDirection.Forward,
             AnchorId = "Darki-6",
@@ -152,7 +152,7 @@ public class MarksTests : PlaywrightTestBase
         });
         await EditorMenu.ClickBold();
 
-        await Page.SetSelectionAsync(new SelectionInfo
+        await Page.SetSelectionAsync(new CursorInfo
         {
             Direction = SelectionDirection.Forward,
             AnchorId = "Darki-2",
@@ -195,7 +195,7 @@ public class MarksTests : PlaywrightTestBase
         await DefaultPage.ClickAsync();
         await Page.TypeAtCurrentCursorAsync("abcdef");
 
-        await Page.SetSelectionAsync(new SelectionInfo
+        await Page.SetSelectionAsync(new CursorInfo
         {
             Direction = SelectionDirection.Forward,
             AnchorId = "Darki-2",
@@ -205,7 +205,7 @@ public class MarksTests : PlaywrightTestBase
         });
         await EditorMenu.ClickBold();
 
-        await Page.SetSelectionAsync(new SelectionInfo
+        await Page.SetSelectionAsync(new CursorInfo
         {
             Direction = SelectionDirection.Forward,
             AnchorId = "Darki-2",
@@ -244,7 +244,7 @@ public class MarksTests : PlaywrightTestBase
         await DefaultPage.ClickAsync();
         await Page.TypeAtCurrentCursorAsync("tet");
 
-        await Page.SetSelectionAsync(new SelectionInfo
+        await Page.SetSelectionAsync(new CursorInfo
         {
             Direction = SelectionDirection.None,
             AnchorId = "Darki-2",
@@ -283,7 +283,7 @@ public class MarksTests : PlaywrightTestBase
         await DefaultPage.ClickAsync();
         await Page.TypeAtCurrentCursorAsync("tet");
 
-        await Page.SetSelectionAsync(new SelectionInfo
+        await Page.SetSelectionAsync(new CursorInfo
         {
             Direction = SelectionDirection.None,
             AnchorId = "Darki-2",
@@ -322,7 +322,7 @@ public class MarksTests : PlaywrightTestBase
         await DefaultPage.ClickAsync();
         await Page.TypeAtCurrentCursorAsync("tet");
 
-        await Page.SetSelectionAsync(new SelectionInfo
+        await Page.SetSelectionAsync(new CursorInfo
         {
             Direction = SelectionDirection.Forward,
             AnchorId = "Darki-2",
@@ -332,7 +332,7 @@ public class MarksTests : PlaywrightTestBase
         });
         await EditorMenu.ClickBold();
         
-        await Page.SetSelectionAsync(new SelectionInfo
+        await Page.SetSelectionAsync(new CursorInfo
         {
             Direction = SelectionDirection.None,
             AnchorId = "Darki-2",
@@ -371,7 +371,7 @@ public class MarksTests : PlaywrightTestBase
         await DefaultPage.ClickAsync();
         await Page.TypeAtCurrentCursorAsync("tet");
         
-        await Page.SetSelectionAsync(new SelectionInfo
+        await Page.SetSelectionAsync(new CursorInfo
         {
             Direction = SelectionDirection.Forward,
             AnchorId = "Darki-2",
@@ -381,7 +381,7 @@ public class MarksTests : PlaywrightTestBase
         });
         await EditorMenu.ClickItalic();
 
-        await Page.SetSelectionAsync(new SelectionInfo
+        await Page.SetSelectionAsync(new CursorInfo
         {
             Direction = SelectionDirection.None,
             AnchorId = "Darki-2",
@@ -453,7 +453,7 @@ public class MarksTests : PlaywrightTestBase
         await Expect(DefaultPage.Paragraph.TextSpan).ToHaveCSSAsync("font-style", "italic");
         await Expect(DefaultPage.Paragraph.TextSpan).ToHaveCSSAsync("font-weight", "700");
         
-        await Page.SetSelectionAsync(new SelectionInfo
+        await Page.SetSelectionAsync(new CursorInfo
         {
             Direction = SelectionDirection.Forward,
             AnchorId = "Darki-2",

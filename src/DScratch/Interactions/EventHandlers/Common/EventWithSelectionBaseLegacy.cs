@@ -9,20 +9,20 @@ public abstract class EventWithSelectionBaseLegacy(IDScratchService dScratchServ
     public TransactionResult Handle(KeyPressInfo keyPressInfo)
     {
         var transaction = dScratchService.StartTransaction();
-        var targetNode = transaction.Document.FindNodeOrDefault(keyPressInfo.Selection!.AnchorNodeId);
+        var targetNode = transaction.Document.FindNodeOrDefault(keyPressInfo.CursorInfo!.AnchorNodeId);
         if (targetNode is null)
         {
-            throw new ArgumentException($"Node not found: {keyPressInfo.Selection.AnchorId}");
+            throw new ArgumentException($"Node not found: {keyPressInfo.CursorInfo.AnchorId}");
         }
 
         DNodeSearchResult nodeSearchResult;
-        if (keyPressInfo.Selection.Direction is SelectionDirection.None)
+        if (keyPressInfo.CursorInfo.Direction is SelectionDirection.None)
         {
             if (targetNode is TextNode targetTextNode)
             {
                 nodeSearchResult = HandleNoneSelection(keyPressInfo, transaction, targetTextNode);
             }
-            else if (SearchTextNode(targetNode, keyPressInfo.Selection) is { } textNode)
+            else if (SearchTextNode(targetNode, keyPressInfo.CursorInfo) is { } textNode)
             {
                 nodeSearchResult = HandleNoneSelection(keyPressInfo, transaction, textNode);
             }
@@ -46,7 +46,7 @@ public abstract class EventWithSelectionBaseLegacy(IDScratchService dScratchServ
         return dScratchService.Apply(transaction);
     }
 
-    private static TextNode? SearchTextNode(DNode targetNode, SelectionInfo selection)
+    private static TextNode? SearchTextNode(DNode targetNode, CursorInfo cursor)
     {
         var walker = new TreeWalker<TextNode>(targetNode);
 
@@ -54,7 +54,7 @@ public abstract class EventWithSelectionBaseLegacy(IDScratchService dScratchServ
         var offset = 0;
         while (walker.Node is not null)
         {
-            if (walker.Node.TextContent.Length + offset >= selection.AnchorOffset)
+            if (walker.Node.TextContent.Length + offset >= cursor.AnchorOffset)
             {
                 node = walker.Node;
                 break;

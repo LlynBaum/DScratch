@@ -126,7 +126,7 @@ internal class MoveRangeStep(NodeId? start, NodeId? end, DNode targetParent, Nod
             throw new InvalidOperationException($"NodeId {nodeId} was outside of TextNode range.");
         }
 
-        var steps = SplitTextStep.GenerateSplitSteps(transaction, document, textNode, splitNode, offset);
+        var steps = SplitTextHelper.GenerateSplitSteps(transaction, document, textNode, splitNode, offset);
         return (splitNode, steps);
     }
     
@@ -145,7 +145,7 @@ internal class MoveRangeStep(NodeId? start, NodeId? end, DNode targetParent, Nod
             throw new InvalidOperationException($"NodeId {nodeId} was outside of TextNode range.");
         }
 
-        var steps = SplitTextStep.GenerateSplitSteps(transaction, document, textNode, splitNode, offset);
+        var steps = SplitTextHelper.GenerateSplitSteps(transaction, document, textNode, splitNode, offset);
         return (textNode, steps);
     }
 

@@ -21,7 +21,7 @@ public class DebugExceptionsTests
         {
             InputType = "insertText",
             Data = "a",
-            Selection = new SelectionInfo
+            CursorInfo = new CursorInfo
             {
                 AnchorId = "client-1",
                 AnchorOffset = 2,

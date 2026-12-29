@@ -41,7 +41,7 @@ public class UpdateMarkHandlerTest
         var block = builder.Paragraph();
             
         // Act
-        var result = handler.Execute(KeyPressInfoHelper.GetKeyPressInfoDirectionNone(block.Id, 0).Selection!, command);
+        var result = handler.Execute(KeyPressInfoHelper.GetKeyPressInfoDirectionNone(block.Id, 0).CursorInfo!, command);
             
         // Assert
         command.AssertExecutedCalls([(block.Id, null)]);
@@ -65,7 +65,7 @@ public class UpdateMarkHandlerTest
         var keyPressInfo = KeyPressInfoHelper.GetKeyPressInfo(end.Id, 1, start.Id, 1, SelectionDirection.Backward);
 
         // Act
-        var result = handler.Execute(keyPressInfo.Selection!, command);
+        var result = handler.Execute(keyPressInfo.CursorInfo!, command);
 
         // Assert
         using (Assert.EnterMultipleScope())
@@ -80,7 +80,7 @@ public class UpdateMarkHandlerTest
             ),
         ]);
         
-        AssertHelper.ThatCursorPositionEqualTo(result.CursorPosition, keyPressInfo.Selection!);
+        AssertHelper.ThatCursorPositionEqualTo(result.CursorPosition, keyPressInfo.CursorInfo!);
     }
     
     [Test]
@@ -101,7 +101,7 @@ public class UpdateMarkHandlerTest
         var keyPressInfo = KeyPressInfoHelper.GetKeyPressInfo(start.Id, 0, end.Id, 2);
 
         // Act
-        var result = handler.Execute(keyPressInfo.Selection!, command);
+        var result = handler.Execute(keyPressInfo.CursorInfo!, command);
         
         // Assert
         using (Assert.EnterMultipleScope())
@@ -111,7 +111,7 @@ public class UpdateMarkHandlerTest
 
         command.AssertExecutedCalls([(start.Id, parent.Id)]);
 
-        AssertHelper.ThatCursorPositionEqualTo(result.CursorPosition, keyPressInfo.Selection!);
+        AssertHelper.ThatCursorPositionEqualTo(result.CursorPosition, keyPressInfo.CursorInfo!);
     }
 
     [Test]
@@ -127,7 +127,7 @@ public class UpdateMarkHandlerTest
         });
             
         // Act
-        var result = handler.Execute(KeyPressInfoHelper.GetKeyPressInfoDirectionNone(textNode.Id, 0).Selection!, command);
+        var result = handler.Execute(KeyPressInfoHelper.GetKeyPressInfoDirectionNone(textNode.Id, 0).CursorInfo!, command);
             
         // Assert
         Assert.That(command.AddPendingCalled, Is.True);
@@ -165,7 +165,7 @@ public class UpdateMarkHandlerTest
         var keyPressInfo = KeyPressInfoHelper.GetKeyPressInfo(start.Id, 2, end.Id, 1);
         
         // Act
-        var result = handler.Execute(keyPressInfo.Selection!, command);
+        var result = handler.Execute(keyPressInfo.CursorInfo!, command);
         
         // Assert
         using (Assert.EnterMultipleScope())
@@ -183,7 +183,7 @@ public class UpdateMarkHandlerTest
             (null, new NodeId(end.Id.Client, end.Id.Clock + 1)),
         ]);
         
-        AssertHelper.ThatCursorPositionEqualTo(result.CursorPosition, keyPressInfo.Selection!);
+        AssertHelper.ThatCursorPositionEqualTo(result.CursorPosition, keyPressInfo.CursorInfo!);
     }
     
     [Test]
@@ -210,7 +210,7 @@ public class UpdateMarkHandlerTest
         var keyPressInfo = KeyPressInfoHelper.GetKeyPressInfo(start.Id, 0, end.Id, 3);
         
         // Act
-        var result = handler.Execute(keyPressInfo.Selection!, command);
+        var result = handler.Execute(keyPressInfo.CursorInfo!, command);
         
         // Assert
         using (Assert.EnterMultipleScope())
@@ -227,7 +227,7 @@ public class UpdateMarkHandlerTest
             (end.Id, null),
         ]);
         
-        AssertHelper.ThatCursorPositionEqualTo(result.CursorPosition, keyPressInfo.Selection!);
+        AssertHelper.ThatCursorPositionEqualTo(result.CursorPosition, keyPressInfo.CursorInfo!);
     }
 
     private class SpyCommand : IMarkCommand

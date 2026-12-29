@@ -7,11 +7,11 @@ namespace DScratch.Interactions.CommandHandlers.Handlers;
 
 public class UpdateMarkHandler(IDScratchService dScratchService, IUserStateService userStateService) : CommandBase<IMarkCommand>(dScratchService)
 {
-    protected override void Handle(ITransaction transaction, SelectionInfo selectionInfo, IMarkCommand command)
+    protected override void Handle(ITransaction transaction, CursorInfo cursorInfo, IMarkCommand command)
     {
-        if (selectionInfo.Direction is SelectionDirection.None)
+        if (cursorInfo.Direction is SelectionDirection.None)
         {
-            var anchorNode = transaction.Document.FindNodeOrDefault(selectionInfo.AnchorNodeId);
+            var anchorNode = transaction.Document.FindNodeOrDefault(cursorInfo.AnchorNodeId);
             if (anchorNode is IBlockElement)
             {
                 command.Execute(transaction, anchorNode, anchorNode.Id, anchorNode.NextSibling()?.Id);
@@ -23,17 +23,17 @@ public class UpdateMarkHandler(IDScratchService dScratchService, IUserStateServi
         }
         else
         {
-            HandleSelection(transaction, selectionInfo, command);
+            HandleSelection(transaction, cursorInfo, command);
         }
     }
 
     private static void HandleSelection(
         ITransaction transaction,
-        SelectionInfo selectionInfo,
+        CursorInfo cursorInfo,
         IMarkCommand command)
     {
-        var nodeSelection = NodeSelectionContext.Create(selectionInfo, transaction.Document);
-        var anchor = transaction.Document.FindNode(selectionInfo.AnchorNodeId);
+        var nodeSelection = NodeSelectionContext.Create(cursorInfo, transaction.Document);
+        var anchor = transaction.Document.FindNode(cursorInfo.AnchorNodeId);
 
         if (nodeSelection.IsInSameBlock())
         {
@@ -62,6 +62,14 @@ public class UpdateMarkHandler(IDScratchService dScratchService, IUserStateServi
             }
         }
         
-        transaction.AddCursorPosition(selectionInfo);
+        var isBackward = cursorInfo.Direction == SelectionDirection.Backward;
+        transaction.AddCursorPosition(new CursorInfo
+        {
+            Direction = cursorInfo.Direction,
+            AnchorId = isBackward ? nodeSelection.EndId.Value : nodeSelection.StartId.Value,
+            AnchorOffset = isBackward ? nodeSelection.EndNode.TextContent.Length : 0,
+            FocusId = isBackward ? nodeSelection.StartId.Value : nodeSelection.EndId.Value,
+            FocusOffset = isBackward ? 0 : nodeSelection.EndNode.TextContent.Length,
+        });
     }
 }

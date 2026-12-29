@@ -47,10 +47,10 @@ internal class NodeSelectionContext
         }
     }
     
-    public static NodeSelectionContext Create(SelectionInfo selectionInfo, DScratchDocument document)
+    public static NodeSelectionContext Create(CursorInfo cursorInfo, DScratchDocument document)
     {
-        var (anchorOffset, rightAnchorOffset) = selectionInfo.GetConvertedOffsets();
-        var (anchorId, rightAnchorId) = selectionInfo.GetConvertedNodeIds();
+        var (anchorOffset, rightAnchorOffset) = cursorInfo.GetConvertedOffsets();
+        var (anchorId, rightAnchorId) = cursorInfo.GetConvertedNodeIds();
         var anchorNode = document.FindNode(anchorId);
         var rightAnchorNode = document.FindNode(rightAnchorId);
 

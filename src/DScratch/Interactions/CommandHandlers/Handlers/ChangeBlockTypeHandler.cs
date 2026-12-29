@@ -6,12 +6,12 @@ namespace DScratch.Interactions.CommandHandlers.Handlers;
 
 public class ChangeBlockTypeHandler(IDScratchService dScratchService) : CommandBase<ChangeBlockTypeCommand>(dScratchService)
 {
-    protected override void Handle(ITransaction transaction, SelectionInfo selectionInfo, ChangeBlockTypeCommand command)
+    protected override void Handle(ITransaction transaction, CursorInfo cursorInfo, ChangeBlockTypeCommand command)
     {
-        var selectedNodes = GetSelectedNodes(transaction.Document, selectionInfo);
+        var selectedNodes = GetSelectedNodes(transaction.Document, cursorInfo);
         if (!selectedNodes.Any())
         {
-            throw new ArgumentException($"No nodes found for anchor {selectionInfo.AnchorId} and focus {selectionInfo.FocusId}");
+            throw new ArgumentException($"No nodes found for anchor {cursorInfo.AnchorId} and focus {cursorInfo.FocusId}");
         }
 
         var factory = GetFactory();
@@ -20,7 +20,7 @@ public class ChangeBlockTypeHandler(IDScratchService dScratchService) : CommandB
             transaction.ReplaceNode(selectedNode, factory);
         }
 
-        transaction.AddCursorPosition(selectionInfo);
+        transaction.AddCursorPosition(cursorInfo);
         return;
         
         Func<DNode, DNode> GetFactory()
@@ -39,28 +39,28 @@ public class ChangeBlockTypeHandler(IDScratchService dScratchService) : CommandB
         }
     }
 
-    private static IReadOnlyList<DNode> GetSelectedNodes(DScratchDocument document, SelectionInfo selectionInfo)
+    private static IReadOnlyList<DNode> GetSelectedNodes(DScratchDocument document, CursorInfo cursorInfo)
     {
-        if (selectionInfo.Direction is SelectionDirection.None)
+        if (cursorInfo.Direction is SelectionDirection.None)
         {
-            var node = document.FindNode(selectionInfo.AnchorNodeId).GetNearestBlock()
-                       ?? throw new ArgumentException($"Node {selectionInfo.AnchorId} is not in a Block.");
+            var node = document.FindNode(cursorInfo.AnchorNodeId).GetNearestBlock()
+                       ?? throw new ArgumentException($"Node {cursorInfo.AnchorId} is not in a Block.");
             return [node];
         }
         
-        var (originId, rightOriginId) = selectionInfo.GetConvertedNodeIds();
+        var (originId, rightOriginId) = cursorInfo.GetConvertedNodeIds();
         
         var origin = document.FindNode(originId).GetNearestBlock();
         var rightOrigin = document.FindNode(rightOriginId).GetNearestBlock();
         
         if (origin is null || rightOrigin is null)
         {
-            throw new ArgumentException($"Node with given id not found: {selectionInfo.AnchorId} or {selectionInfo.FocusId}");
+            throw new ArgumentException($"Node with given id not found: {cursorInfo.AnchorId} or {cursorInfo.FocusId}");
         }
 
         if (origin.Parent?.Id != rightOrigin.Parent?.Id)
         {
-            throw new ArgumentException($"Nodes {selectionInfo.AnchorId} and {selectionInfo.FocusId} do not share the same parent.");
+            throw new ArgumentException($"Nodes {cursorInfo.AnchorId} and {cursorInfo.FocusId} do not share the same parent.");
         }
 
         List<DNode> result = [];
@@ -75,6 +75,6 @@ public class ChangeBlockTypeHandler(IDScratchService dScratchService) : CommandB
         if (current is not null) result.Add(current);
         return current is not null 
             ? result 
-            : throw new ArgumentException($"Nodes {selectionInfo.AnchorId} and {selectionInfo.FocusId} do not share the same parent.");
+            : throw new ArgumentException($"Nodes {cursorInfo.AnchorId} and {cursorInfo.FocusId} do not share the same parent.");
     }
 }

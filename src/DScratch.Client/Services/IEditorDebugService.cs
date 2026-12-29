@@ -13,7 +13,7 @@ public interface IEditorDebugService
 
     IReadOnlyList<DebugExceptionInfo> Exceptions { get; }
     
-    SelectionInfo? CurrentClientSelection { get; }
+    CursorInfo? CurrentClientSelection { get; }
     
     bool IsDebugEnabled { get; set; }
     
@@ -24,7 +24,7 @@ public interface IEditorDebugService
 
     void NotifyDocumentChanged(DebugTransactionInfo debugTransactionResult);
 
-    void NotifySelectionChange(SelectionInfo? selectionInfo);
+    void NotifySelectionChange(CursorInfo? selectionInfo);
 
     void ReportException(Exception e, KeyPressInfo? receivedKeyPressInfo);
 

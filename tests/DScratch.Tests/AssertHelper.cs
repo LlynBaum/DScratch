@@ -18,7 +18,7 @@ public static class AssertHelper
         }
     }
     
-    public static void ThatCursorPositionEqualTo(SelectionInfo? actual, NodeId expectedId, int expectedOffset)
+    public static void ThatCursorPositionEqualTo(CursorInfo? actual, NodeId expectedId, int expectedOffset)
     {
         Assert.That(actual, Is.Not.Null, "Expected to have a cursor position, but got null.");
         using (Assert.EnterMultipleScope())
@@ -28,7 +28,7 @@ public static class AssertHelper
         }
     }
     
-    public static void ThatCursorPositionEqualTo(SelectionInfo? actual, SelectionInfo expected)
+    public static void ThatCursorPositionEqualTo(CursorInfo? actual, CursorInfo expected)
     {
         Assert.That(actual, Is.Not.Null, "Expected to have a cursor position, but got null.");
         using (Assert.EnterMultipleScope())

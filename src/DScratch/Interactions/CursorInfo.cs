@@ -2,7 +2,7 @@ using System.Text.Json.Serialization;
 
 namespace DScratch.Interactions;
 
-public record SelectionInfo
+public record CursorInfo
 {
     public SelectionDirection Direction { get; init; }
 

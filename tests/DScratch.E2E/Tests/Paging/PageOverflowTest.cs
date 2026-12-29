@@ -24,7 +24,7 @@ public class PageOverflowTest : PlaywrightTestBase
         await Expect(Editor.EditorPage.Nth(0).Paragraph).ToHaveCountAsync(29);
         await Expect(Editor.EditorPage.Nth(1).Paragraph).ToHaveCountAsync(1);
         
-        var expectedSelection = new SelectionInfo
+        var expectedSelection = new CursorInfo
         {
             Direction = SelectionDirection.None,
             FocusId = "Darki-30",
@@ -76,7 +76,7 @@ public class PageOverflowTest : PlaywrightTestBase
         await Expect(Editor.EditorPage.Nth(0).Paragraph.Last).ToHaveAttributeAsync("data-split-part", "1");
         await Expect(Editor.EditorPage.Nth(1).Paragraph).ToHaveAttributeAsync("data-split-part", "2");
         
-        var expectedSelection = new SelectionInfo
+        var expectedSelection = new CursorInfo
         {
             Direction = SelectionDirection.None,
             FocusId = "Darki-30",

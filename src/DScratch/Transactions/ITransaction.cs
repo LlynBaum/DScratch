@@ -30,9 +30,9 @@ public interface ITransaction
     
     void AddCursorPosition(DNode node, int offset);
     
-    void AddCursorPosition(SelectionInfo selectionInfo);
+    void AddCursorPosition(CursorInfo cursorInfo);
     
-    void AddCursorPosition(Func<SelectionInfo> selectionInfo);
+    void AddCursorPosition(Func<CursorInfo> selectionInfo);
 
     IReadOnlyDictionary<MarkKey, string> CalculateMarks(IReadOnlyDictionary<MarkKey, string> activeMarks);
 }

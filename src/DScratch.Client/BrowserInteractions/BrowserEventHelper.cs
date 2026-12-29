@@ -17,7 +17,7 @@ public class BrowserEventHelper(
     [JSInvokable]
     public async Task OnKeyPressCallbackAsync(KeyPressInfo keyPressInfo)
     {
-        if (keyPressInfo.Selection is null || keyPressInfo.Selection.AnchorNodeId.IsRoot || keyPressInfo.Selection.FocusNodeId.IsRoot)
+        if (keyPressInfo.CursorInfo is null || keyPressInfo.CursorInfo.AnchorNodeId.IsRoot || keyPressInfo.CursorInfo.FocusNodeId.IsRoot)
         {
             return;
         }
@@ -50,7 +50,7 @@ public class BrowserEventHelper(
     }
 
     [JSInvokable]
-    public void OnSelectionChange(SelectionInfo? selectionInfo)
+    public void OnSelectionChange(CursorInfo? selectionInfo)
     {
         if (selectionInfo is null)
         {

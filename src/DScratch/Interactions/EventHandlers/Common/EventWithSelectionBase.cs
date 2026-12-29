@@ -13,21 +13,21 @@ internal abstract class EventWithSelectionBase(IDScratchService dScratchService)
     {
         Context = new EventHandlerContext();
         var transaction = dScratchService.StartTransaction();
-        var targetNode = transaction.Document.FindNodeOrDefault(keyPressInfo.Selection!.AnchorNodeId);
+        var targetNode = transaction.Document.FindNodeOrDefault(keyPressInfo.CursorInfo!.AnchorNodeId);
         if (targetNode is null)
         {
-            throw new ArgumentException($"Node not found: {keyPressInfo.Selection.AnchorId}");
+            throw new ArgumentException($"Node not found: {keyPressInfo.CursorInfo.AnchorId}");
         }
 
-        if (keyPressInfo.Selection.Direction is SelectionDirection.None)
+        if (keyPressInfo.CursorInfo.Direction is SelectionDirection.None)
         {
             if (targetNode is TextNode targetTextNode)
             {
-                if (keyPressInfo.Selection.FocusOffset > 0)
+                if (keyPressInfo.CursorInfo.FocusOffset > 0)
                 {
                     var anchorId = new NodeId(
                         client: targetTextNode.Id.Client,
-                        clock: targetTextNode.Id.Clock + keyPressInfo.Selection.FocusOffset - 1);
+                        clock: targetTextNode.Id.Clock + keyPressInfo.CursorInfo.FocusOffset - 1);
                     Context.SetAnchors(targetTextNode, anchorId);
                 }
                 else
@@ -43,13 +43,13 @@ internal abstract class EventWithSelectionBase(IDScratchService dScratchService)
                     }
                 }
             }
-            else if (SearchTextNode(targetNode, keyPressInfo.Selection) is { Node: not null } result)
+            else if (SearchTextNode(targetNode, keyPressInfo.CursorInfo) is { Node: not null } result)
             {
-                if (keyPressInfo.Selection.FocusOffset > 0)
+                if (keyPressInfo.CursorInfo.FocusOffset > 0)
                 {
                     var anchorId = new NodeId(
                         client: result.Node.Id.Client, 
-                        clock: result.Node.Id.Clock + keyPressInfo.Selection.FocusOffset - result.Offset);
+                        clock: result.Node.Id.Clock + keyPressInfo.CursorInfo.FocusOffset - result.Offset);
                     Context.SetAnchors(result.Node, anchorId);
                 }
                 else
@@ -66,14 +66,14 @@ internal abstract class EventWithSelectionBase(IDScratchService dScratchService)
         }
         else
         {
-            DeleteSelection.Handle(keyPressInfo.Selection, transaction, Context);
+            DeleteSelection.Handle(keyPressInfo.CursorInfo, transaction, Context);
         }
         
         HandleEvent(keyPressInfo, transaction);
         return dScratchService.Apply(transaction);
     }
 
-    private static (TextNode? Node, int Offset) SearchTextNode(DNode targetNode, SelectionInfo selection)
+    private static (TextNode? Node, int Offset) SearchTextNode(DNode targetNode, CursorInfo cursor)
     {
         var walker = new TreeWalker<TextNode>(targetNode);
 
@@ -81,7 +81,7 @@ internal abstract class EventWithSelectionBase(IDScratchService dScratchService)
         var offset = 0;
         while (walker.Node is not null)
         {
-            if (walker.Node.TextContent.Length + offset >= selection.AnchorOffset)
+            if (walker.Node.TextContent.Length + offset >= cursor.AnchorOffset)
             {
                 node = walker.Node;
                 break;

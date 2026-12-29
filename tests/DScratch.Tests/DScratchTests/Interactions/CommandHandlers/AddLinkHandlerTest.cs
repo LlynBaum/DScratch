@@ -41,7 +41,7 @@ public class AddLinkHandlerTest
         
         // Act
         var keyPressInfo = KeyPressInfoHelper.GetKeyPressInfoDirectionNone(target.Id, 1);
-        var result = handler.Execute(keyPressInfo.Selection!, new AddLinkCommand(Href, "_self", displayText));
+        var result = handler.Execute(keyPressInfo.CursorInfo!, new AddLinkCommand(Href, "_self", displayText));
         
         // Arrange
         Assert.That(parent.ChildNodes, Has.Count.EqualTo(3));
@@ -68,7 +68,7 @@ public class AddLinkHandlerTest
         Assert.That(linkNode.ChildNodes[0], Is.TypeOf<TextNode>());
         Assert.That(((TextNode)linkNode.ChildNodes[0]).TextContent, Is.EqualTo(displayText));
         
-        AssertHelper.ThatCursorPositionEqualTo(result.CursorPosition, new SelectionInfo
+        AssertHelper.ThatCursorPositionEqualTo(result.CursorPosition, new CursorInfo
         {
             AnchorId = linkNode.ChildNodes[0].Id.Value,
             AnchorOffset = displayText.Length,
@@ -91,7 +91,7 @@ public class AddLinkHandlerTest
         
         // Act
         var keyPressInfo = KeyPressInfoHelper.GetKeyPressInfoDirectionNone(target.Id, 2);
-        var result = handler.Execute(keyPressInfo.Selection!, new AddLinkCommand(Href, "_self", displayText));
+        var result = handler.Execute(keyPressInfo.CursorInfo!, new AddLinkCommand(Href, "_self", displayText));
         
         // Arrange
         Assert.That(parent.ChildNodes, Has.Count.EqualTo(2));
@@ -112,7 +112,7 @@ public class AddLinkHandlerTest
         Assert.That(linkNode.ChildNodes[0], Is.TypeOf<TextNode>());
         Assert.That(((TextNode)linkNode.ChildNodes[0]).TextContent, Is.EqualTo(displayText));
         
-        AssertHelper.ThatCursorPositionEqualTo(result.CursorPosition, new SelectionInfo
+        AssertHelper.ThatCursorPositionEqualTo(result.CursorPosition, new CursorInfo
         {
             AnchorId = linkNode.ChildNodes[0].Id.Value,
             AnchorOffset = displayText.Length,
@@ -131,7 +131,7 @@ public class AddLinkHandlerTest
         
         // Act
         var keyPressInfo = KeyPressInfoHelper.GetKeyPressInfoDirectionNone(parent.Id, 0);
-        var result = handler.Execute(keyPressInfo.Selection!, new AddLinkCommand(Href, "_self", displayText));
+        var result = handler.Execute(keyPressInfo.CursorInfo!, new AddLinkCommand(Href, "_self", displayText));
         
         // Arrange
         Assert.That(parent.ChildNodes, Has.Count.EqualTo(1));
@@ -150,7 +150,7 @@ public class AddLinkHandlerTest
         Assert.That(linkNode.ChildNodes[0], Is.TypeOf<TextNode>());
         Assert.That(((TextNode)linkNode.ChildNodes[0]).TextContent, Is.EqualTo(displayText));
         
-        AssertHelper.ThatCursorPositionEqualTo(result.CursorPosition, new SelectionInfo
+        AssertHelper.ThatCursorPositionEqualTo(result.CursorPosition, new CursorInfo
         {
             AnchorId = linkNode.ChildNodes[0].Id.Value,
             AnchorOffset = displayText.Length,
@@ -173,7 +173,7 @@ public class AddLinkHandlerTest
         
         // Act
         var keyPressInfo = KeyPressInfoHelper.GetKeyPressInfoDirectionNone(target.Id, 0);
-        var result = handler.Execute(keyPressInfo.Selection!, new AddLinkCommand(Href, "_self", displayText));
+        var result = handler.Execute(keyPressInfo.CursorInfo!, new AddLinkCommand(Href, "_self", displayText));
         
         // Arrange
         Assert.That(parent.ChildNodes, Has.Count.EqualTo(2));
@@ -194,7 +194,7 @@ public class AddLinkHandlerTest
         Assert.That(linkNode.ChildNodes[0], Is.TypeOf<TextNode>());
         Assert.That(((TextNode)linkNode.ChildNodes[0]).TextContent, Is.EqualTo(displayText));
         
-        AssertHelper.ThatCursorPositionEqualTo(result.CursorPosition, new SelectionInfo
+        AssertHelper.ThatCursorPositionEqualTo(result.CursorPosition, new CursorInfo
         {
             AnchorId = linkNode.ChildNodes[0].Id.Value,
             AnchorOffset = displayText.Length,
@@ -219,7 +219,7 @@ public class AddLinkHandlerTest
         
         // Act
         var keyPressInfo = KeyPressInfoHelper.GetKeyPressInfo(originTarget.Id, 1, rightOriginTarget.Id, 1);
-        var result = handler.Execute(keyPressInfo.Selection!, new AddLinkCommand(Href, "_self"));
+        var result = handler.Execute(keyPressInfo.CursorInfo!, new AddLinkCommand(Href, "_self"));
         
         // Assert
         Assert.That(parent.ChildNodes, Has.Count.EqualTo(5));
@@ -252,7 +252,7 @@ public class AddLinkHandlerTest
         Assert.That(((TextNode)linkNode.ChildNodes[0]).TextContent, Is.EqualTo("d"));
         Assert.That(((TextNode)linkNode.ChildNodes[1]).TextContent, Is.EqualTo("e"));
         
-        AssertHelper.ThatCursorPositionEqualTo(result.CursorPosition, new SelectionInfo
+        AssertHelper.ThatCursorPositionEqualTo(result.CursorPosition, new CursorInfo
         {
             AnchorId = linkNode.ChildNodes[1].Id.Value,
             AnchorOffset = 1,
@@ -273,7 +273,7 @@ public class AddLinkHandlerTest
         
         // Act
         var keyPressInfo = KeyPressInfoHelper.GetKeyPressInfo(originTarget.Id, 1, rightOriginTarget.Id, 1);
-        var result = handler.Execute(keyPressInfo.Selection!, new AddLinkCommand(Href, "_self"));
+        var result = handler.Execute(keyPressInfo.CursorInfo!, new AddLinkCommand(Href, "_self"));
         
         builder.Print();
         
@@ -324,7 +324,7 @@ public class AddLinkHandlerTest
             Assert.That(((TextNode)linkNode3.ChildNodes[0]).TextContent, Is.EqualTo("e"));
         }
 
-        AssertHelper.ThatCursorPositionEqualTo(result.CursorPosition, new SelectionInfo
+        AssertHelper.ThatCursorPositionEqualTo(result.CursorPosition, new CursorInfo
         {
             AnchorId = linkNode3.ChildNodes[0].Id.Value,
             AnchorOffset = 1,

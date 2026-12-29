@@ -39,7 +39,7 @@ internal class InsertStep(DNode node, DNode parent) : IStep
                     var splitNode = textNode.Split(offset);
                     if (splitNode is not null)
                     {
-                        stepDiffs.AddRange(SplitTextStep.GenerateSplitSteps(transaction, document, textNode, splitNode, offset));
+                        stepDiffs.AddRange(SplitTextHelper.GenerateSplitSteps(transaction, document, textNode, splitNode, offset));
                     }
                 }
             }
@@ -61,7 +61,7 @@ internal class InsertStep(DNode node, DNode parent) : IStep
                     var splitNode = textNode.Split(offset);
                     if (splitNode is not null)
                     {
-                        stepDiffs.AddRange(SplitTextStep.GenerateSplitSteps(transaction, document, textNode, splitNode, offset));
+                        stepDiffs.AddRange(SplitTextHelper.GenerateSplitSteps(transaction, document, textNode, splitNode, offset));
                     }
                 }
             }

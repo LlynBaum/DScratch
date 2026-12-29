@@ -6,14 +6,14 @@ namespace DScratch.Interactions.CommandHandlers.Handlers;
 
 public class UpdateLinkHandler(IDScratchService dScratchService) : CommandBase<UpdateLinkCommand>(dScratchService)
 {
-    protected override void Handle(ITransaction transaction, SelectionInfo selectionInfo, UpdateLinkCommand command)
+    protected override void Handle(ITransaction transaction, CursorInfo cursorInfo, UpdateLinkCommand command)
     {
-        if (selectionInfo.Direction is not SelectionDirection.None)
+        if (cursorInfo.Direction is not SelectionDirection.None)
         {
             return;
         }
         
-        var anchor = transaction.Document.FindNodeOrDefault(selectionInfo.AnchorNodeId);
+        var anchor = transaction.Document.FindNodeOrDefault(cursorInfo.AnchorNodeId);
         var linkNode = FindLinkNode(anchor);
         if (linkNode is null)
         {

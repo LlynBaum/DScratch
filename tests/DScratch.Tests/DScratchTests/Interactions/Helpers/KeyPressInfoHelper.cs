@@ -11,7 +11,7 @@ public static class KeyPressInfoHelper
         {
             Data = "abc",
             InputType = InsertTextHandler.EventName,
-            Selection = new SelectionInfo
+            CursorInfo = new CursorInfo
             {
                 Direction = SelectionDirection.None,
                 AnchorId = nodeId.Value,
@@ -30,7 +30,7 @@ public static class KeyPressInfoHelper
         {
             Data = "xyz",
             InputType = InsertTextHandler.EventName,
-            Selection = new SelectionInfo
+            CursorInfo = new CursorInfo
             {
                 Direction = direction,
                 AnchorId = nodeId.Value,
@@ -53,7 +53,7 @@ public static class KeyPressInfoHelper
         {
             Data = "xyz",
             InputType = InsertTextHandler.EventName,
-            Selection = new SelectionInfo
+            CursorInfo = new CursorInfo
             {
                 Direction = direction,
                 AnchorId = anchorId.Value,

@@ -121,7 +121,7 @@ internal class DeleteRangeStep(NodeId? start, NodeId? end) : IStep
             throw new InvalidOperationException($"NodeId {nodeId} was outside of TextNode range.");
         }
 
-        var steps = SplitTextStep.GenerateSplitSteps(transaction, document, textNode, splitNode, offset);
+        var steps = SplitTextHelper.GenerateSplitSteps(transaction, document, textNode, splitNode, offset);
         return (splitNode, steps);
     }
 }

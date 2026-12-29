@@ -36,7 +36,7 @@ public class ChangeBlockTypeHandlerTests
         var blockNode = builder.TestBlockElementNode(t => target = t.Text("abc"));
         builder.TestBlockElementNode();
         
-        var selection = new SelectionInfo
+        var selection = new CursorInfo
         {
             Direction = SelectionDirection.None,
             AnchorId = target.Id.Value,
@@ -74,7 +74,7 @@ public class ChangeBlockTypeHandlerTests
         builder.TestBlockElementNode(t => targetEnd = t.Text("b"));
         builder.TestBlockElementNode();
         
-        var selection = new SelectionInfo
+        var selection = new CursorInfo
         {
             Direction = SelectionDirection.Forward,
             AnchorId = targetStart.Id.Value,
@@ -111,7 +111,7 @@ public class ChangeBlockTypeHandlerTests
         builder.TestBlockElementNode(t => targetStart = t.Text("b"));
         builder.TestBlockElementNode();
         
-        var selection = new SelectionInfo
+        var selection = new CursorInfo
         {
             Direction = SelectionDirection.Backward,
             AnchorId = targetStart.Id.Value,

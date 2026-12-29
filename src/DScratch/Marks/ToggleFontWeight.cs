@@ -14,7 +14,7 @@ public class ToggleFontWeight : IMarkCommand
     
     public void AddPending(IUserStateService userStateService)
     {
-        userStateService.CheckMark(MarkKey.FontWeight, out var value);
+        var value = userStateService.GetMarkValue(MarkKey.FontWeight);
         userStateService.AddPendingMark(MarkKey.FontWeight, value is "bold" ? "normal" : "bold");
     }
 }

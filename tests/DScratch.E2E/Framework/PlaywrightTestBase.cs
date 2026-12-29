@@ -24,7 +24,7 @@ public class PlaywrightTestBase : E2ETestsRunnerBase
         await DefaultPage.WaitForAsync(new() { State = WaitForSelectorState.Visible });
     }
 
-    protected async Task<SelectionInfo?> GetCursorPositionAsync()
+    protected async Task<CursorInfo?> GetCursorPositionAsync()
     {
         var selection = await Page.EvaluateAsync<JsonElement?>("window.editor.getEditorSelection()");
         if (!selection.HasValue || selection.Value.ValueKind == JsonValueKind.Null)
@@ -32,6 +32,6 @@ public class PlaywrightTestBase : E2ETestsRunnerBase
             return null;
         }
 
-        return selection.Value.Deserialize<SelectionInfo>(JsonSerializerOptions);
+        return selection.Value.Deserialize<CursorInfo>(JsonSerializerOptions);
     }
 }

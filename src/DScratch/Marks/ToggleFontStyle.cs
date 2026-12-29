@@ -14,7 +14,7 @@ public class ToggleFontStyle : IMarkCommand
 
     public void AddPending(IUserStateService userStateService)
     {
-        userStateService.CheckMark(MarkKey.FontStyle, out var value);
+        var value = userStateService.GetMarkValue(MarkKey.FontStyle);
         userStateService.AddPendingMark(MarkKey.FontStyle, value is "italic" ? "normal" : "italic");
     }
 }

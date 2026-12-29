@@ -129,11 +129,10 @@ public class UserStateServiceTest
         service.AddPendingMark(MarkKey.Color, "a");
         
         // Act
-        var found = service.CheckMark(MarkKey.Color, out var value);
+        var found = service.GetMarkValue(MarkKey.Color);
         
         // Assert
-        Assert.That(found, Is.True);
-        Assert.That(value, Is.EqualTo("a"));
+        Assert.That(found, Is.EqualTo("a"));
     }
     
     [Test]
@@ -145,21 +144,19 @@ public class UserStateServiceTest
         service.UpdateState(node);
         
         // Act
-        var found = service.CheckMark(MarkKey.Color, out var value);
+        var found = service.GetMarkValue(MarkKey.Color);
         
         // Assert
-        Assert.That(found, Is.True);
-        Assert.That(value, Is.EqualTo("a"));
+        Assert.That(found, Is.EqualTo("a"));
     }
     
     [Test]
     public void CheckMark_ReturnsFalse_WhenNotFound()
     {
         // Act
-        var found = service.CheckMark(MarkKey.Color, out var value);
+        var found = service.GetMarkValue(MarkKey.Color);
         
         // Assert
-        Assert.That(found, Is.False);
-        Assert.That(value, Is.Null);
+        Assert.That(found, Is.Null);
     }
 }

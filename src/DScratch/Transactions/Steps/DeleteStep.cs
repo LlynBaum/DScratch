@@ -39,7 +39,7 @@ internal class DeleteStep(NodeId nodeId) : IStep
         }
 
         var steps1 = splitNode.Id != textNode.Id 
-            ? SplitTextStep.GenerateSplitSteps(transaction, document, textNode, splitNode, offset) 
+            ? SplitTextHelper.GenerateSplitSteps(transaction, document, textNode, splitNode, offset) 
             : [];
         
         if (splitNode.Length == 1)
@@ -50,7 +50,7 @@ internal class DeleteStep(NodeId nodeId) : IStep
         var graphemeSize = GraphemeHelper.GetNextTextElementLength(splitNode);
         var splitNode2 = splitNode.Split(graphemeSize);
         var steps2 = splitNode2 is not null 
-            ? SplitTextStep.GenerateSplitSteps(transaction, document, splitNode, splitNode2, graphemeSize) 
+            ? SplitTextHelper.GenerateSplitSteps(transaction, document, splitNode, splitNode2, graphemeSize) 
             : [];
 
         return (splitNode, [.. steps1, .. steps2]);

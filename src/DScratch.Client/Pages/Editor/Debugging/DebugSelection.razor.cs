@@ -7,7 +7,7 @@ namespace DScratch.Client.Pages.Editor.Debugging;
 
 public partial class DebugSelection(IEditorDebugService editorDebugService, IUserStateService userStateService) : IDisposable
 {
-    private SelectionInfo? CurrentSelection => editorDebugService.CurrentClientSelection;
+    private CursorInfo? CurrentSelection => editorDebugService.CurrentClientSelection;
     private IReadOnlyDictionary<MarkKey, string> ActiveMarks => userStateService.ActiveMarks;
     private IReadOnlyDictionary<MarkKey, string> PendingMarks => userStateService.PendingMarks;
 

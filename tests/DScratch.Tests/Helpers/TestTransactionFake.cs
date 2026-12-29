@@ -72,12 +72,12 @@ internal class TestTransactionFake : ITransaction, IRunningTransaction
         throw new NotImplementedException();
     }
 
-    public void AddCursorPosition(SelectionInfo selectionInfo)
+    public void AddCursorPosition(CursorInfo cursorInfo)
     {
         throw new NotImplementedException();
     }
 
-    public void AddCursorPosition(Func<SelectionInfo> selectionInfo)
+    public void AddCursorPosition(Func<CursorInfo> selectionInfo)
     {
         throw new NotImplementedException();
     }

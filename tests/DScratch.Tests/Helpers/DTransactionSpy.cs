@@ -19,7 +19,7 @@ public class DTransactionSpy : ITransaction, IRunningTransaction
     public List<(NodeId? start, NodeId? end, MarkKey Key, string Value)> UpdateMarkCalls { get; } = [];
     public List<(DNode Node, Action update)> UpdateAttributesCalls { get; } = [];
     public List<(DNode Node, int Offset)> AddCursorPositionNodeIdCalls { get; } = [];
-    public List<SelectionInfo> AddCursorPositionSelectionCalls { get; } = [];
+    public List<CursorInfo> AddCursorPositionSelectionCalls { get; } = [];
     public List<IReadOnlyDictionary<MarkKey, string>> CalculateMarksCalls { get; } = [];
     public List<DNode> NotifyNodeChangeCalls { get; } = [];
     public int CommitCallCount { get; private set; }
@@ -84,12 +84,12 @@ public class DTransactionSpy : ITransaction, IRunningTransaction
         AddCursorPositionNodeIdCalls.Add((node, offset));
     }
 
-    public void AddCursorPosition(SelectionInfo selectionInfo)
+    public void AddCursorPosition(CursorInfo cursorInfo)
     {
-        AddCursorPositionSelectionCalls.Add(selectionInfo);
+        AddCursorPositionSelectionCalls.Add(cursorInfo);
     }
 
-    public void AddCursorPosition(Func<SelectionInfo> selectionInfo)
+    public void AddCursorPosition(Func<CursorInfo> selectionInfo)
     {
         AddCursorPositionSelectionCalls.Add(selectionInfo.Invoke());
     }

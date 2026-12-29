@@ -19,9 +19,9 @@ public class UserStateServiceFake : IUserStateService
         AddedMarks[key] = value;
     }
 
-    public bool CheckMark(MarkKey key, out string? value)
+    public string? GetMarkValue(MarkKey key)
     {
-        return AddedMarks.TryGetValue(key, out value);
+        return AddedMarks.GetValueOrDefault(key);
     }
 
     IReadOnlyDictionary<MarkKey, string> IUserStateService.PopPending()

@@ -5,9 +5,9 @@ namespace DScratch.Interactions.EventHandlers.Common;
 
 internal static class DeleteSelection
 {
-    public static void Handle(SelectionInfo selectionInfo, ITransaction transaction, EventHandlerContext context)
+    public static void Handle(CursorInfo cursorInfo, ITransaction transaction, EventHandlerContext context)
     {
-        var nodeSelection = NodeSelectionContext.Create(selectionInfo, transaction.Document);
+        var nodeSelection = NodeSelectionContext.Create(cursorInfo, transaction.Document);
         
         if (nodeSelection.IsInSameBlock())
         {

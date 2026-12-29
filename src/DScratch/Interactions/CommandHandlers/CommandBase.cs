@@ -4,12 +4,12 @@ namespace DScratch.Interactions.CommandHandlers;
 
 public abstract class CommandBase<TCommand>(IDScratchService dScratchService) : IEditorCommandHandler<TCommand> where TCommand : IEditorCommand
 {
-    public TransactionResult Execute(SelectionInfo selectionInfo, TCommand command)
+    public TransactionResult Execute(CursorInfo cursorInfo, TCommand command)
     {
         var transaction = dScratchService.StartTransaction();
-        Handle(transaction, selectionInfo, command);
+        Handle(transaction, cursorInfo, command);
         return dScratchService.Apply(transaction);
     }
 
-    protected abstract void Handle(ITransaction transaction, SelectionInfo selectionInfo, TCommand command);
+    protected abstract void Handle(ITransaction transaction, CursorInfo cursorInfo, TCommand command);
 }

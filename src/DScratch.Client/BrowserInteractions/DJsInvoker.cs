@@ -16,9 +16,9 @@ public sealed class DJsInvoker(IJSRuntime jsRuntime)
         await jsRuntime.InvokeVoidAsync(ScriptConstants.ApplyTransactionJs, transactionResult);
     }
 
-    public async Task<SelectionInfo?> GetEditorSelectionAsync()
+    public async Task<CursorInfo?> GetEditorSelectionAsync()
     {
-        return await jsRuntime.InvokeAsync<SelectionInfo>(ScriptConstants.GetEditorSelectionJs);
+        return await jsRuntime.InvokeAsync<CursorInfo>(ScriptConstants.GetEditorSelectionJs);
     }
 
     public async Task<Dictionary<string, int>> GetPageNumbers(IReadOnlyList<string> nodeIds)

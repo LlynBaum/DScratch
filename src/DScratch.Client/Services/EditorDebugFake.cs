@@ -6,7 +6,7 @@ public class EditorDebugFake : IEditorDebugService
 {
     public IReadOnlyList<DebugTransactionInfo> Transactions { get; } = [];
     public IReadOnlyList<DebugExceptionInfo> Exceptions { get; } = [];
-    public SelectionInfo? CurrentClientSelection => null;
+    public CursorInfo? CurrentClientSelection => null;
 
     public bool IsDebugEnabled
     {
@@ -28,7 +28,7 @@ public class EditorDebugFake : IEditorDebugService
         DocumentChanged?.Invoke();
     }
 
-    public void NotifySelectionChange(SelectionInfo? selectionInfo) 
+    public void NotifySelectionChange(CursorInfo? selectionInfo) 
     { 
         SelectionChanged?.Invoke();
     }

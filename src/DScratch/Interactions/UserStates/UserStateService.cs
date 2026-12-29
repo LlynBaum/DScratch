@@ -21,19 +21,11 @@ public class UserStateService : IUserStateService
         pendingMarks[key] = value;
     }
 
-    public bool CheckMark(MarkKey key, out string? value)
+    public string? GetMarkValue(MarkKey key)
     {
-        if (pendingMarks.TryGetValue(key, out value))
-        {
-            return true;
-        }
-        if (ActiveMarks.TryGetValue(key, out value))
-        {
-            return true;
-        }
-
-        value = null;
-        return false;
+        return pendingMarks.TryGetValue(key, out var pendingMark) 
+            ? pendingMark 
+            : ActiveMarks.GetValueOrDefault(key);
     }
 
     public IReadOnlyDictionary<MarkKey, string> PopPending()      

@@ -3,7 +3,7 @@ using DScratch.Rendering;
 
 namespace DScratch.Transactions.Steps;
 
-internal static class SplitTextStep
+internal static class SplitTextHelper
 {
     internal static IReadOnlyList<StepDiff?> GenerateSplitSteps(
         IRunningTransaction transaction,

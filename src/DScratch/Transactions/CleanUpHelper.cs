@@ -37,13 +37,13 @@ public static class CleanUpHelper
                && nextTextNode.Marks.SequenceEqual(node.Marks);
     }
     
-    public static SelectionInfo? AdjustSelection(SelectionInfo? selectionInfo, TextNode oldNode, TextNode targetNode)
+    public static CursorInfo? AdjustSelection(CursorInfo? selectionInfo, TextNode oldNode, TextNode targetNode)
     {
         if (selectionInfo is null) return null;
         
         if (selectionInfo.AnchorId == oldNode.Id.Value && selectionInfo.FocusId == oldNode.Id.Value)
         {
-            return new SelectionInfo
+            return new CursorInfo
             {
                 AnchorId = targetNode.Id.Value,
                 AnchorOffset = targetNode.Length + selectionInfo.AnchorOffset,
@@ -54,7 +54,7 @@ public static class CleanUpHelper
         
         if (selectionInfo.AnchorId == oldNode.Id.Value && selectionInfo.FocusId != oldNode.Id.Value)
         {
-            return new SelectionInfo
+            return new CursorInfo
             {
                 AnchorId = targetNode.Id.Value,
                 AnchorOffset = targetNode.Length + selectionInfo.AnchorOffset,
@@ -65,7 +65,7 @@ public static class CleanUpHelper
         
         if (selectionInfo.AnchorId != oldNode.Id.Value && selectionInfo.FocusId == oldNode.Id.Value)
         {
-            return new SelectionInfo
+            return new CursorInfo
             {
                 AnchorId = selectionInfo.AnchorId,
                 AnchorOffset = selectionInfo.AnchorOffset,

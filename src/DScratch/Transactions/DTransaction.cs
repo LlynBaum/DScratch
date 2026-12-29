@@ -17,7 +17,7 @@ internal class DTransaction(
     private readonly List<IStep> steps = [];
     
     private readonly HashSet<DNode> modifiedNodes = [];
-    private Func<SelectionInfo?>? getCursorPosition;
+    private Func<CursorInfo?>? getCursorPosition;
 
     public IReadOnlyList<IStep> Steps => steps;
 
@@ -84,7 +84,7 @@ internal class DTransaction(
 
     public void AddCursorPosition(DNode node, int offset)
     {
-        getCursorPosition = () => new SelectionInfo
+        getCursorPosition = () => new CursorInfo
         {
             Direction = SelectionDirection.None,
             AnchorId = node.Id.Value,
@@ -94,12 +94,12 @@ internal class DTransaction(
         };
     }
     
-    public void AddCursorPosition(SelectionInfo selectionInfo)
+    public void AddCursorPosition(CursorInfo cursorInfo)
     {
-        getCursorPosition = () => selectionInfo;
+        getCursorPosition = () => cursorInfo;
     }
 
-    public void AddCursorPosition(Func<SelectionInfo> selectionInfo)
+    public void AddCursorPosition(Func<CursorInfo> selectionInfo)
     {
         getCursorPosition = selectionInfo;
     }
