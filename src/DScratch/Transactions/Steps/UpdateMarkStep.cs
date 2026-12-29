@@ -11,23 +11,22 @@ internal class UpdateMarkStep(NodeId? start, NodeId? end, MarkKey key, string va
         var steps = new List<StepDiff?>();
         
         var startNode = GetNodeOrDefault(start);
-        var endNode = GetNodeOrDefault(end);
-        
-        // if the start or end is the parent of the other node, we know that we can just delete from that node until the end of that parent.
-        if (startNode?.Parent == endNode) endNode = null;
-        if (endNode?.Parent == startNode) startNode = null;
-        
         if (startNode is TextNode startTextNode)
         {
             (startNode, var stepDiffs) = GetRightSplitPart(transaction, document, startTextNode, start!.Value);
             steps.AddRange(stepDiffs);
         }
         
+        var endNode = GetNodeOrDefault(end);
         if (endNode is TextNode endTextNode)
         {
             (endNode, var stepDiffs) = GetRightSplitPart(transaction, document, endTextNode, end!.Value);
             steps.AddRange(stepDiffs);
         }
+        
+        // if the start or end is the parent of the other node, we know that we can just delete from that node until the end of that parent.
+        if (startNode?.Parent == endNode) endNode = null;
+        if (endNode?.Parent == startNode) startNode = null;
         
         startNode ??= endNode?.Parent?.FirstChild;
         
