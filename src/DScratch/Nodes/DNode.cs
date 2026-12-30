@@ -77,7 +77,7 @@ public abstract class DNode(NodeId id, NodeId? origin, NodeId? rightOrigin, List
         while (index < rightOriginIdx)
         {
             var currentNode = allChildNodes[index];
-            var currentOriginIdx = currentNode.Origin is not null ? allChildNodes.FindIndex(n => n.Id == currentNode.Id) : -1;
+            var currentOriginIdx = currentNode.Origin is not null ? allChildNodes.FindIndex(n => n.LastId == currentNode.Origin) : -1;
 
             if (currentOriginIdx < originIdx)
             {
@@ -115,6 +115,21 @@ public abstract class DNode(NodeId id, NodeId? origin, NodeId? rightOrigin, List
             ? next 
             : next.NextActiveSibling();
     }
+    
+    public NodeId? GetNextNodeId(NodeId current)
+    {
+        if (current.Client != Id.Client || current.Clock < Id.Clock || current.Clock > LastId.Clock)
+        {
+            throw new InvalidOperationException();
+        }
+        
+        if (current.Clock == LastId.Clock)
+        {
+            return NextSibling()?.Id;
+        }
+
+        return new NodeId(current.Client, current.Clock + 1);
+    }
 
     public DNode? PreviousSibling()
     {
@@ -129,6 +144,21 @@ public abstract class DNode(NodeId id, NodeId? origin, NodeId? rightOrigin, List
         return !previous.IsDeleted 
             ? previous 
             : previous.PreviousActiveSibling();
+    }
+    
+    public NodeId? GetPreviousNodeId(NodeId current)
+    {
+        if (current.Client != Id.Client || current.Clock < Id.Clock || current.Clock > LastId.Clock)
+        {
+            throw new InvalidOperationException();
+        }
+        
+        if (current.Clock == Id.Clock)
+        {
+            return PreviousSibling()?.LastId;
+        }
+
+        return new NodeId(current.Client, current.Clock - 1);
     }
     
     internal void CopyMarks(IEnumerable<KeyValuePair<MarkKey, string>> initMarks)

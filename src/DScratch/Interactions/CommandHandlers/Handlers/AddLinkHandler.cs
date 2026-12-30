@@ -15,21 +15,20 @@ public class AddLinkHandler(IDScratchService dScratchService) : CommandBase<AddL
             InsertWithDisplayText(transaction, cursorInfo, command);
             return;
         }
-        
-        var (originId, rightOriginId) = cursorInfo.GetConvertedNodeIds();
-        var origin = transaction.Document.FindNode(originId);
-        var rightOrigin = transaction.Document.FindNode(rightOriginId);
 
-        if (origin.GetNearestBlock().Id == rightOrigin.GetNearestBlock().Id)
+        var nodeSelectionContext = NodeSelectionContext.Create(cursorInfo, transaction.Document);
+
+        if (nodeSelectionContext.IsInSameBlock())
         {
-            HandleSimpleSelection(transaction, cursorInfo, command, origin, rightOrigin);
+            HandleSimpleSelection(transaction, nodeSelectionContext, command);
         }
         else
         {
-            HandleSelection(transaction, cursorInfo, command, origin, rightOrigin);
+            HandleSelection(transaction, nodeSelectionContext, command);
         }
     }
 
+    // TODO: fix inserts, to be like the others
     private static void InsertWithDisplayText(ITransaction transaction, CursorInfo cursorInfo, AddLinkCommand command)
     {
         if (string.IsNullOrEmpty(command.DisplayText))
@@ -85,94 +84,34 @@ public class AddLinkHandler(IDScratchService dScratchService) : CommandBase<AddL
         }
     }
 
-    private static void HandleSelection(
-        ITransaction transaction,
-        CursorInfo cursorInfo,
-        AddLinkCommand command,
-        DNode origin,
-        DNode rightOrigin)
+    private static void HandleSelection(ITransaction transaction, NodeSelectionContext context, AddLinkCommand command)
     {
-        var (originOffset, rightOriginOffset) = cursorInfo.GetConvertedOffsets();
-        var anchor = GetAnchor(origin, originOffset);
-        var rightAnchor = GetRightAnchor(rightOrigin, rightOriginOffset);
+        var startLink = transaction.NodeFactory.LinkNode(context.StartNode.GetPreviousNodeId(context.StartId), context.StartId, command.Href, command.Target);
+        transaction.Insert(startLink, context.StartNodeParentBlock);
+        transaction.MoveRange(context.StartId, null, startLink, null);
         
-        NodeId? leftOriginId;
-        if (anchor.node.Id.Clock != anchor.nodeId.Clock)
+        foreach (var currentBlock in context.GetBlocksInBetween())
         {
-            leftOriginId = new NodeId(anchor.nodeId.Client, anchor.nodeId.Clock - 1);
-        }
-        else
-        {
-            leftOriginId = anchor.node.PreviousSibling()?.LastId;
-        }
-        
-        var startLink = transaction.NodeFactory.LinkNode(leftOriginId, null, command.Href, command.Target);
-        transaction.Insert(startLink, origin.Parent!);
-        transaction.MoveRange(anchor.nodeId, startLink.Id, startLink, null);
-        
-        var currentBlock = origin.GetNearestBlock().NextSibling();
-        var endBlock = rightOrigin.GetNearestBlock();
-
-        while (currentBlock is not null && currentBlock.Id != endBlock.Id)
-        {
-            var link = transaction.NodeFactory.LinkNode(null, null, command.Href, command.Target);
+            var link = transaction.NodeFactory.LinkNode(null, currentBlock.FirstChild?.Id, command.Href, command.Target);
             transaction.Insert(link, currentBlock);
             transaction.MoveRange(currentBlock.FirstChild?.Id, null, link, null);
-            
-            currentBlock = currentBlock.NextSibling();
         }
-        
-        var endLink = transaction.NodeFactory.LinkNode(null, rightAnchor.nodeId, command.Href, command.Target);
-        transaction.Insert(endLink, endBlock);
-        transaction.MoveRange(null, rightAnchor.nodeId, endLink, null);
+
+        var moveStart = context.EndNodeParentBlock.FirstChild?.Id;
+        var endLink = transaction.NodeFactory.LinkNode(null, moveStart, command.Href, command.Target);
+        transaction.Insert(endLink, context.EndNodeParentBlock);
+        transaction.MoveRange(moveStart, context.EndId, endLink, null);
 
         transaction.AddCursorPosition(CursorTarget.EndOf(endLink.Id));
     }
 
-    private static void HandleSimpleSelection(
-        ITransaction transaction,
-        CursorInfo cursorInfo,
-        AddLinkCommand command,
-        DNode origin,
-        DNode rightOrigin)
+    private static void HandleSimpleSelection(ITransaction transaction, NodeSelectionContext context, AddLinkCommand command)
     {
-        var (originOffset, rightOriginOffset) = cursorInfo.GetConvertedOffsets();
-        var anchor = GetAnchor(origin, originOffset);
-        var rightAnchor = GetRightAnchor(rightOrigin, rightOriginOffset);
-
-        NodeId? leftOriginId;
-        if (anchor.node.Id.Clock != anchor.nodeId.Clock)
-        {
-            leftOriginId = new NodeId(anchor.nodeId.Client, anchor.nodeId.Clock - 1);
-        }
-        else
-        {
-            leftOriginId = anchor.node.PreviousSibling()?.LastId;
-        }
+        var origin = context.StartNode.GetPreviousNodeId(context.StartId);
         
-        var linkNode = transaction.NodeFactory.LinkNode(leftOriginId, rightAnchor.nodeId, command.Href, command.Target);
-        var parent = anchor.node.Parent ?? rightAnchor.node.Parent ?? throw new InvalidOperationException("Expected at least one node to be not null and have a parent");
-        transaction.Insert(linkNode, parent);
-        transaction.MoveRange(anchor.nodeId, rightAnchor.nodeId, linkNode, null);
-        
+        var linkNode = transaction.NodeFactory.LinkNode(origin, context.StartId, command.Href, command.Target);
+        transaction.Insert(linkNode, context.StartNodeParentBlock);
+        transaction.MoveRange(context.StartId, context.EndId, linkNode, null);
         transaction.AddCursorPosition(CursorTarget.EndOf(linkNode.Id));
-    }
-    
-    private static (DNode node, NodeId nodeId) GetAnchor(DNode node, int offset)
-    {
-        return (node, new NodeId(node.Id.Client, node.Id.Clock + offset));
-    }
-        
-    private static (DNode node, NodeId nodeId) GetRightAnchor(DNode node, int offset)
-    {
-        var targetId = new NodeId(node.Id.Client, node.Id.Clock + offset);
-        if (targetId.Clock <= node.LastId.Clock)
-        {
-            return (node, targetId);
-        }
-
-        return node.NextSibling() is { } nextSibling
-            ? (nextSibling, nextSibling.Id)
-            : (node.Parent!, node.Parent!.Id);
     }
 }

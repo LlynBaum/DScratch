@@ -626,8 +626,8 @@ public class DeleteContentBackwardHandlerTests
             var result = handler.Handle(KeyPressInfoHelper.GetKeyPressInfoDirectionNone(target.Id, 0));
 
             // Assert
-            Assert.That(target.IsDeleted, Is.True);
-            AssertHelper.ThatCursorPositionEqualTo(result.CursorPosition, parent.Id, 0);
+            Assert.That(parent.IsDeleted, Is.True);
+            AssertHelper.ThatCursorPositionEqualTo(result.CursorPosition, target.Id, 0);
         }
         
         [Test]

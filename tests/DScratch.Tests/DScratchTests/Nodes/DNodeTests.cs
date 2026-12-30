@@ -255,4 +255,90 @@ public class DNodeTests
             { MarkKey.Color, "#fff" },
         }));
     }
+
+    [Test]
+    public void GetNextNodeId_ReturnsNextClock_WhenWithinNodeRange()
+    {
+        // Arrange
+        TextNode textNode = null!;
+        var builder = new TreeBuilder();
+        builder.Paragraph(t =>
+        {
+            textNode = t.Text("abc");
+        });
+
+        // Act
+        var nextId = textNode.GetNextNodeId(textNode.Id);
+
+        // Assert
+        Assert.That(nextId, Is.EqualTo(new NodeId(textNode.Id.Client, textNode.Id.Clock + 1)));
+    }
+
+    [Test]
+    public void GetNextNodeId_ReturnsNextSiblingIdOrNull_WhenAtLastId()
+    {
+        // Arrange
+        TextNode first = null!;
+        TextNode second = null!;
+        var builder = new TreeBuilder();
+        builder.Paragraph(t =>
+        {
+            first = t.Text("ab");
+            second = t.Text("cd");
+        });
+
+        // Act
+        var nextFromFirst = first.GetNextNodeId(first.LastId);
+        var nextFromSecond = second.GetNextNodeId(second.LastId);
+
+        // Assert
+        Assert.Multiple(() =>
+        {
+            Assert.That(nextFromFirst, Is.EqualTo(second.Id));
+            Assert.That(nextFromSecond, Is.Null);
+        });
+    }
+
+    [Test]
+    public void GetPreviousNodeId_ReturnsPreviousClock_WhenWithinNodeRange()
+    {
+        // Arrange
+        TextNode textNode = null!;
+        var builder = new TreeBuilder();
+        builder.Paragraph(t =>
+        {
+            textNode = t.Text("abc");
+        });
+
+        // Act
+        var previousId = textNode.GetPreviousNodeId(textNode.LastId);
+
+        // Assert
+        Assert.That(previousId, Is.EqualTo(new NodeId(textNode.Id.Client, textNode.LastId.Clock - 1)));
+    }
+
+    [Test]
+    public void GetPreviousNodeId_ReturnsPreviousSiblingLastIdOrNull_WhenAtFirstId()
+    {
+        // Arrange
+        TextNode first = null!;
+        TextNode second = null!;
+        var builder = new TreeBuilder();
+        builder.Paragraph(t =>
+        {
+            first = t.Text("ab");
+            second = t.Text("cd");
+        });
+
+        // Act
+        var previousFromSecond = second.GetPreviousNodeId(second.Id);
+        var previousFromFirst = first.GetPreviousNodeId(first.Id);
+
+        // Assert
+        Assert.Multiple(() =>
+        {
+            Assert.That(previousFromSecond, Is.EqualTo(first.LastId));
+            Assert.That(previousFromFirst, Is.Null);
+        });
+    }
 }

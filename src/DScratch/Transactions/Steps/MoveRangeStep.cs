@@ -32,6 +32,10 @@ internal class MoveRangeStep(NodeId? start, NodeId? end, DNode targetParent, Nod
             (endNode, var stepDiffs) = GetRightSplitPart(transaction, document, endTextNode, end!.Value);
             steps.AddRange(stepDiffs);
         }
+        
+        // if the start or end is the parent of the other node, we know that we can just delete from that node until the end of that parent.
+        if (startNode?.Parent == endNode) endNode = null;
+        if (endNode?.Parent == startNode) startNode = null;
 
         startNode ??= endNode?.Parent?.FirstChild;
         
