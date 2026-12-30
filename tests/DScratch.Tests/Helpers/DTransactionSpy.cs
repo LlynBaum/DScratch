@@ -2,6 +2,7 @@ using DScratch.Interactions;
 using DScratch.Marks;
 using DScratch.Nodes;
 using DScratch.Transactions;
+using DScratch.Transactions.Cursor;
 
 namespace DScratch.Tests.Helpers;
 
@@ -18,8 +19,7 @@ public class DTransactionSpy : ITransaction, IRunningTransaction
     public List<(DNode Node, Func<DNode, DNode> CopyFactory)> ReplaceNodeCalls { get; } = [];
     public List<(NodeId? start, NodeId? end, MarkKey Key, string Value)> UpdateMarkCalls { get; } = [];
     public List<(DNode Node, Action update)> UpdateAttributesCalls { get; } = [];
-    public List<(DNode Node, int Offset)> AddCursorPositionNodeIdCalls { get; } = [];
-    public List<CursorInfo> AddCursorPositionSelectionCalls { get; } = [];
+    public List<(CursorTarget, CursorTarget?, SelectionDirection?)> AddCursorPositionSelectionCalls { get; } = [];
     public List<IReadOnlyDictionary<MarkKey, string>> CalculateMarksCalls { get; } = [];
     public List<DNode> NotifyNodeChangeCalls { get; } = [];
     public int CommitCallCount { get; private set; }
@@ -79,19 +79,14 @@ public class DTransactionSpy : ITransaction, IRunningTransaction
         UpdateAttributesCalls.Add((node, update));
     }
 
-    public void AddCursorPosition(DNode node, int offset)
+    public void AddCursorPosition(CursorTarget anchor)
     {
-        AddCursorPositionNodeIdCalls.Add((node, offset));
+        AddCursorPositionSelectionCalls.Add((anchor, null, null));
     }
 
-    public void AddCursorPosition(CursorInfo cursorInfo)
+    public void AddCursorPosition(CursorTarget anchor, CursorTarget focus, SelectionDirection direction)
     {
-        AddCursorPositionSelectionCalls.Add(cursorInfo);
-    }
-
-    public void AddCursorPosition(Func<CursorInfo> selectionInfo)
-    {
-        AddCursorPositionSelectionCalls.Add(selectionInfo.Invoke());
+        AddCursorPositionSelectionCalls.Add((anchor, focus, direction));
     }
 
     public IReadOnlyDictionary<MarkKey, string> CalculateMarks(IReadOnlyDictionary<MarkKey, string> activeMarks)

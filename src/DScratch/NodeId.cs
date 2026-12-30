@@ -27,6 +27,8 @@ public readonly record struct NodeId
     public bool IsRoot => this == Root;
 
     public override string ToString() => Value;
+    
+    public static implicit operator string(NodeId id) => id.Value;
 
     public static NodeId FromString(string anchorId)
     {

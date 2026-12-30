@@ -42,8 +42,6 @@ public class DTransactionCleanUpTests
                 node.Delete();
                 modifiedNode.Delete();
             }
-
-            Transaction.AddCursorPosition(modifiedNode, 2);
         
             // Act
             Transaction.NotifyNodeChange(modifiedNode);
@@ -71,8 +69,6 @@ public class DTransactionCleanUpTests
                     Assert.That(delete.TargetId, Is.EqualTo(modifiedNode.Id.Value));
                 }
             }
-            
-            AssertHelper.ThatCursorPositionEqualTo(result.CursorPosition, node.Id, 5);
         }
     
         [Test]
@@ -94,8 +90,6 @@ public class DTransactionCleanUpTests
                 node.Delete();
                 modifiedNode.Delete();
             }
-            
-            Transaction.AddCursorPosition(node, 2);
         
             // Act
             Transaction.NotifyNodeChange(modifiedNode);
@@ -123,8 +117,6 @@ public class DTransactionCleanUpTests
                     Assert.That(delete.TargetId, Is.EqualTo(node.Id.Value));
                 }
             }
-            
-            AssertHelper.ThatCursorPositionEqualTo(result.CursorPosition, modifiedNode.Id, 5);
         }
     }
     
@@ -236,8 +228,6 @@ public class DTransactionCleanUpTests
             
             node.SetMark(MarkKey.Color, "a");
             modifiedNode.SetMark(MarkKey.Color, "b");
-
-            Transaction.AddCursorPosition(modifiedNode, 2);
         
             // Act
             Transaction.NotifyNodeChange(modifiedNode);
@@ -270,8 +260,6 @@ public class DTransactionCleanUpTests
             
             node.SetMark(MarkKey.Color, "a");
             modifiedNode.SetMark(MarkKey.Color, "b");
-            
-            Transaction.AddCursorPosition(node, 2);
         
             // Act
             Transaction.NotifyNodeChange(modifiedNode);

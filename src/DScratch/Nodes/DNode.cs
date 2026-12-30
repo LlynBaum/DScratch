@@ -19,6 +19,8 @@ public abstract class DNode(NodeId id, NodeId? origin, NodeId? rightOrigin, List
 
     public bool IsDeleted { get; private set; }
 
+    public bool IsVisible => !IsDeleted && (Parent?.IsVisible ?? true);
+
     public DNode? Parent { get; private set; }
 
     public DNode? ParentElement => Parent is IElement or null ? Parent : Parent.ParentElement;

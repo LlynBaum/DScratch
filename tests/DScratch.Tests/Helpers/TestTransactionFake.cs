@@ -2,6 +2,7 @@ using DScratch.Interactions;
 using DScratch.Marks;
 using DScratch.Nodes;
 using DScratch.Transactions;
+using DScratch.Transactions.Cursor;
 
 namespace DScratch.Tests.Helpers;
 
@@ -67,17 +68,12 @@ internal class TestTransactionFake : ITransaction, IRunningTransaction
         throw new NotImplementedException();
     }
 
-    public void AddCursorPosition(DNode node, int offset)
+    public void AddCursorPosition(CursorTarget anchor)
     {
         throw new NotImplementedException();
     }
 
-    public void AddCursorPosition(CursorInfo cursorInfo)
-    {
-        throw new NotImplementedException();
-    }
-
-    public void AddCursorPosition(Func<CursorInfo> selectionInfo)
+    public void AddCursorPosition(CursorTarget anchor, CursorTarget focus, SelectionDirection direction)
     {
         throw new NotImplementedException();
     }

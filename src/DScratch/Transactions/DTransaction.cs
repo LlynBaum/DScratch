@@ -3,6 +3,7 @@ using DScratch.Interactions.UserStates;
 using DScratch.Marks;
 using DScratch.Nodes;
 using DScratch.Rendering;
+using DScratch.Transactions.Cursor;
 using DScratch.Transactions.Steps;
 
 namespace DScratch.Transactions;
@@ -15,15 +16,16 @@ internal class DTransaction(
     : ITransaction, IRunningTransaction
 {
     private readonly List<IStep> steps = [];
-    
     private readonly HashSet<DNode> modifiedNodes = [];
-    private Func<CursorInfo?>? getCursorPosition;
+    private CursorTarget? anchorCursorTarget;
+    private CursorTarget? focusCursorTarget;
+    private SelectionDirection? selectionDirection;
 
     public IReadOnlyList<IStep> Steps => steps;
 
     public DScratchDocument Document => document;
     
-    public DNode Root => document.Root;
+    public DNode Root => Document.Root;
 
     public INodeFactory NodeFactory => nodeFactory;
 
@@ -31,14 +33,15 @@ internal class DTransaction(
     {
         try
         {
-            var stepDiffs = steps.SelectMany(s => s.Execute(this, document)).ToList();
+            var stepDiffs = steps.SelectMany(s => s.Execute(this, Document)).ToList();
             
             var cleanUpSteps = CleanupTree(modifiedNodes);
             stepDiffs = [..stepDiffs, ..cleanUpSteps];
         
             modifiedNodes.Clear();
-        
-            return new TransactionResult(stepDiffs, getCursorPosition?.Invoke());
+
+            var cursorInfo = CursorResolver.ResolveCursorInfo(anchorCursorTarget, focusCursorTarget, selectionDirection, Document);
+            return new TransactionResult(stepDiffs, cursorInfo);
         }
         catch (Exception e)
         {
@@ -82,26 +85,18 @@ internal class DTransaction(
         steps.Add(new UpdateAttributeStep(node, update));
     }
 
-    public void AddCursorPosition(DNode node, int offset)
+    public void AddCursorPosition(CursorTarget anchor)
     {
-        getCursorPosition = () => new CursorInfo
-        {
-            Direction = SelectionDirection.None,
-            AnchorId = node.Id.Value,
-            AnchorOffset = offset,
-            FocusId = node.Id.Value,
-            FocusOffset = offset
-        };
+        anchorCursorTarget = anchor;
+        focusCursorTarget = null;
+        selectionDirection = null;
     }
     
-    public void AddCursorPosition(CursorInfo cursorInfo)
+    public void AddCursorPosition(CursorTarget anchor, CursorTarget focus, SelectionDirection direction)
     {
-        getCursorPosition = () => cursorInfo;
-    }
-
-    public void AddCursorPosition(Func<CursorInfo> selectionInfo)
-    {
-        getCursorPosition = selectionInfo;
+        anchorCursorTarget = anchor;
+        focusCursorTarget = focus;
+        selectionDirection = direction;
     }
 
     public IReadOnlyDictionary<MarkKey, string> CalculateMarks(IReadOnlyDictionary<MarkKey, string> activeMarks)
@@ -138,9 +133,6 @@ internal class DTransaction(
                     result.Add(node.ToDeleteSteps());
                 }
 
-                var currentPosition = CleanUpHelper.AdjustSelection(getCursorPosition?.Invoke(), node, origin);
-                getCursorPosition = () => currentPosition;
-
                 origin.AddText(node.TextContent);
                 node.Parent!.RemoveChild(node);
                 document.RemoveNode(node);
@@ -157,9 +149,6 @@ internal class DTransaction(
                     result.Add(textInsert);
                     result.Add(rightOrigin.ToDeleteSteps());
                 }
-
-                var currentPosition = CleanUpHelper.AdjustSelection(getCursorPosition?.Invoke(), rightOrigin, node);
-                getCursorPosition = () => currentPosition;
                 
                 node.AddText(rightOrigin.TextContent);
                 rightOrigin.Parent!.RemoveChild(rightOrigin);

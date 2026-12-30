@@ -1,6 +1,7 @@
 using DScratch.Interactions;
 using DScratch.Marks;
 using DScratch.Nodes;
+using DScratch.Transactions.Cursor;
 
 namespace DScratch.Transactions;
 
@@ -28,11 +29,9 @@ public interface ITransaction
     
     void UpdateAttributes(DNode node, Action update);
     
-    void AddCursorPosition(DNode node, int offset);
+    void AddCursorPosition(CursorTarget anchor);
     
-    void AddCursorPosition(CursorInfo cursorInfo);
-    
-    void AddCursorPosition(Func<CursorInfo> selectionInfo);
+    void AddCursorPosition(CursorTarget anchor, CursorTarget focus, SelectionDirection direction);
 
     IReadOnlyDictionary<MarkKey, string> CalculateMarks(IReadOnlyDictionary<MarkKey, string> activeMarks);
 }

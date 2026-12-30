@@ -36,44 +36,4 @@ public static class CleanUpHelper
                && node.LastId.IsContinuesTo(nextTextNode.Id)
                && nextTextNode.Marks.SequenceEqual(node.Marks);
     }
-    
-    public static CursorInfo? AdjustSelection(CursorInfo? selectionInfo, TextNode oldNode, TextNode targetNode)
-    {
-        if (selectionInfo is null) return null;
-        
-        if (selectionInfo.AnchorId == oldNode.Id.Value && selectionInfo.FocusId == oldNode.Id.Value)
-        {
-            return new CursorInfo
-            {
-                AnchorId = targetNode.Id.Value,
-                AnchorOffset = targetNode.Length + selectionInfo.AnchorOffset,
-                FocusId = targetNode.Id.Value,
-                FocusOffset = targetNode.Length + selectionInfo.AnchorOffset
-            };
-        }
-        
-        if (selectionInfo.AnchorId == oldNode.Id.Value && selectionInfo.FocusId != oldNode.Id.Value)
-        {
-            return new CursorInfo
-            {
-                AnchorId = targetNode.Id.Value,
-                AnchorOffset = targetNode.Length + selectionInfo.AnchorOffset,
-                FocusId = selectionInfo.FocusId,
-                FocusOffset = selectionInfo.FocusOffset
-            };
-        }
-        
-        if (selectionInfo.AnchorId != oldNode.Id.Value && selectionInfo.FocusId == oldNode.Id.Value)
-        {
-            return new CursorInfo
-            {
-                AnchorId = selectionInfo.AnchorId,
-                AnchorOffset = selectionInfo.AnchorOffset,
-                FocusId = targetNode.Id.Value,
-                FocusOffset = targetNode.Length + selectionInfo.AnchorOffset
-            };
-        }
-
-        return selectionInfo;
-    }
 }

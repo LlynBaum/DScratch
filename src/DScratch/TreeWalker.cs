@@ -2,7 +2,7 @@ using DScratch.Nodes;
 using DScratch.Nodes.NodeTypes;
 
 namespace DScratch;
-
+ 
 public class TreeWalker<TFilter>(DNode parent, bool includeDeleted = false) 
     : TreeWalkerBase(parent, includeDeleted) where TFilter : IDNode
 {
@@ -93,56 +93,6 @@ public class TreeWalker<TFilter>(DNode parent, bool includeDeleted = false)
             Node = node,
             Current = node
         };
-    }
-}
-
-public class TreeWalker<TFilter1, TFilter2>(DNode parent, bool includeDeleted = false) 
-    : TreeWalkerBase(parent, includeDeleted) where TFilter1 : IDNode where TFilter2 : IDNode
-{
-    public (TFilter1?, TFilter2?) NextNode(bool preventStepDown = false)
-    {
-        var next = Next(Current, preventStepDown);
-        while (next is not null)
-        {
-            switch (next)
-            {
-                case TFilter1 filter1:
-                    Current = next;
-                    return (filter1, default);
-                case TFilter2 filter2:
-                    Current = next;
-                    return (default, filter2);
-                default:
-                    next = Next(next, preventStepDown);
-                    break;
-            }
-        }
-
-        Current = null;
-        return default;
-    }
-    
-    public (TFilter1?, TFilter2?) NextSibling()
-    {
-        var next = Current?.NextSibling();
-        while (next is not null)
-        {
-            switch (next)
-            {
-                case TFilter1 filter1:
-                    Current = next;
-                    return (filter1, default);
-                case TFilter2 filter2:
-                    Current = next;
-                    return (default, filter2);
-                default:
-                    next = next.NextSibling();
-                    break;
-            }
-        }
-
-        Current = null;
-        return default;
     }
 }
 
