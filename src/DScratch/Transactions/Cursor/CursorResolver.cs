@@ -59,33 +59,38 @@ public static class CursorResolver
             
             return target.Edge switch
             {
-                CursorEdge.Start => GetPreviousActiveTarget(node) ?? (deletedRoot.NextActiveSibling() is { } nextActiveSibling
+                CursorEdge.Start => GetPreviousActiveTarget(deletedRoot) ?? (deletedRoot.NextActiveSibling() is { } nextActiveSibling
                     ? (nextActiveSibling.Id, 0)
                     : (deletedRoot.Parent?.Id ?? throw new InvalidOperationException("Could not find any element that is not deleted."), 0)),
                 // This Exception should only be possible when the Root Element itself got deleted. If we are at that point, everything is burning anyway, because the Root Element should never be deleted.
                 
                 CursorEdge.End => deletedRoot.NextActiveSibling() is { } nextActiveSibling
                     ? (nextActiveSibling.Id, 0)
-                    : GetPreviousActiveTarget(node)?? (deletedRoot.Parent?.Id ?? throw new InvalidOperationException("Could not find any element that is not deleted."), 0),
+                    : GetPreviousActiveTarget(deletedRoot)?? (deletedRoot.Parent?.Id ?? throw new InvalidOperationException("Could not find any element that is not deleted."), 0),
                 // This Exception should only be possible when the Root Element itself got deleted. If we are at that point, everything is burning anyway, because the Root Element should never be deleted.
                 
                 _ => throw new ArgumentOutOfRangeException(nameof(target), $"Unknown value {target.Edge} for Cursor Edge.")
             };
         }
 
-        if (target.Edge is CursorEdge.End)
+        if (node is not TextNode textNode)
         {
-            node = GetDeepestActiveNode(node);
+            if (target.Edge is CursorEdge.Start)
+            {
+                return (node.Id, 0);
+            }
+
+            var deepest = GetDeepestActiveNode(node);
+            return (deepest.Id, deepest is TextNode tn ? tn.Length : 0);
         }
-        
+
         var offset = target.Edge switch
         {
-            CursorEdge.Start => (int)(target.NodeId.Clock - node.Id.Clock),
-            CursorEdge.End => (int)(target.NodeId.Clock - node.Id.Clock + 1),
+            CursorEdge.Start => GraphemeHelper.CalculateOffsetBeforeGrapheme(textNode, target.NodeId.Clock - textNode.Id.Clock),
+            CursorEdge.End => GraphemeHelper.CalculateOffsetAfterGrapheme(textNode, target.NodeId.Clock - textNode.Id.Clock + 1),
             _ => throw new ArgumentOutOfRangeException(nameof(target), $"Unknown value {target.Edge} for Cursor Edge.")
         };
-
-        return (node.Id, offset);
+        return (textNode.Id, offset);
     }
 
     private static (NodeId id, int offset)? GetPreviousActiveTarget(DNode node)
@@ -93,39 +98,20 @@ public static class CursorResolver
         var previousActiveSibling = node.PreviousActiveSibling();
         if (previousActiveSibling is null) return null;
         var target = GetDeepestActiveNode(previousActiveSibling);
-        return (target.Id, (int)(target.LastId.Clock - target.Id.Clock));
+
+        var offset = target is TextNode tn ? tn.Length : 0;
+        return (target.Id, offset);
     }
 
     private static DNode GetDeepestActiveNode(DNode node)
     {
-        var current = node;
-
-        while (current is not null && !current.IsDeleted)
+        for (var child = node.ActiveChildNodes.LastOrDefault(); child is not null; child = child.PreviousActiveSibling())
         {
-            if (current.IsDeleted)
-            {
-                if (current == node)
-                {
-                    return node;
-                }
-                
-                var nextActiveNode = current.PreviousActiveSibling();
-                if (nextActiveNode is null)
-                {
-                    if (current.Parent == node)
-                    {
-                        return node;
-                    }
-                    
-                    nextActiveNode = current.Parent!.PreviousActiveSibling();
-                }
-                current = nextActiveNode;
-                continue;
-            }
-
-            current = current.LastChild;
+            if (child is TextNode) return child;
+            var deeper = GetDeepestActiveNode(child);
+            if (deeper is TextNode) return deeper;
         }
 
-        return current ?? node;
+        return node;
     }
 }

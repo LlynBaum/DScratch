@@ -101,12 +101,43 @@ internal class DTransaction(
 
     public void AddCursorPosition(CursorInfo cursorInfo)
     {
-        var anchorId = cursorInfo.AnchorNodeId;
-        var focusId = cursorInfo.FocusNodeId;
+        var anchor = Document.FindNode(cursorInfo.AnchorNodeId);
+
+        if (cursorInfo.Direction is SelectionDirection.None)
+        {
+            AddCursorPosition(ToTarget(anchor, cursorInfo.AnchorOffset, true));
+            return;
+        }
+        
+        var focus = Document.FindNode(cursorInfo.FocusNodeId);
+
+        // Prefer After on the left end and Before on the right end so deletion shrinks the selection
+        var isForward = cursorInfo.Direction is SelectionDirection.Forward;
         AddCursorPosition(
-            anchor: CursorTarget.StartOf(new NodeId(anchorId.Client, anchorId.Clock + cursorInfo.AnchorOffset)),
-            focus: CursorTarget.EndOf(new NodeId(focusId.Client, focusId.Clock + cursorInfo.FocusOffset)),
+            anchor: ToTarget(anchor, cursorInfo.AnchorOffset, isForward),
+            focus: ToTarget(focus, cursorInfo.FocusOffset, !isForward),
             direction: cursorInfo.Direction);
+        return;
+
+        static CursorTarget ToTarget(DNode node, int offset, bool preferAfter)
+        {
+            if (node is not TextNode textNode)
+            {
+                return CursorTarget.StartOf(node.Id);
+            }
+
+            if (preferAfter)
+            {
+                // -1 -> CursorEdge.Start does NodeId.Clock + 1, we revert this here with -1, because we only want to have the Edge.Start for the case when node is deleted but not actually change the NodeId itself
+                return offset > 0
+                    ? CursorTarget.After(new NodeId(node.Id.Client, node.Id.Clock + offset - 1))
+                    : CursorTarget.Before(textNode.Id);
+            }
+            
+            return offset < textNode.Length
+                ? CursorTarget.Before(new NodeId(textNode.Id.Client, textNode.Id.Clock + offset))
+                : CursorTarget.After(textNode.LastId);
+        }
     }
 
     public IReadOnlyDictionary<MarkKey, string> CalculateMarks(IReadOnlyDictionary<MarkKey, string> activeMarks)
