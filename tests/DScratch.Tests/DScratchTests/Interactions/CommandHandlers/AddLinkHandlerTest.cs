@@ -254,9 +254,9 @@ public class AddLinkHandlerTest
         
         AssertHelper.ThatCursorPositionEqualTo(result.CursorPosition, new CursorInfo
         {
-            AnchorId = linkNode.ChildNodes[1].Id.Value,
+            AnchorId = linkNode.LastChild!.Id.Value,
             AnchorOffset = 1,
-            FocusId = linkNode.ChildNodes[1].Id.Value,
+            FocusId = linkNode.LastChild!.Id.Value,
             FocusOffset = 1
         });
     }

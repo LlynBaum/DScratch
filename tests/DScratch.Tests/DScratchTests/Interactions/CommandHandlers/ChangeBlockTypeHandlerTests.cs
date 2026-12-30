@@ -78,9 +78,9 @@ public class ChangeBlockTypeHandlerTests
         {
             Direction = SelectionDirection.Forward,
             AnchorId = targetStart.Id.Value,
-            AnchorOffset = 2,
+            AnchorOffset = 0,
             FocusId = targetEnd.Id.Value,
-            FocusOffset = 3
+            FocusOffset = 1
         };
         
         // Act
@@ -96,6 +96,7 @@ public class ChangeBlockTypeHandlerTests
             Assert.That(builder.Root.ChildNodes[3], Is.TypeOf<ParagraphNode>());
             Assert.That(builder.Root.ChildNodes[4], Is.TypeOf<TestBlockElementNode>());
         }
+        
         AssertHelper.ThatCursorPositionEqualTo(result.CursorPosition, selection);
     }
     
@@ -115,9 +116,9 @@ public class ChangeBlockTypeHandlerTests
         {
             Direction = SelectionDirection.Backward,
             AnchorId = targetStart.Id.Value,
-            AnchorOffset = 3,
+            AnchorOffset = 0,
             FocusId = targetEnd.Id.Value,
-            FocusOffset = 2
+            FocusOffset = 1
         };
         
         // Act

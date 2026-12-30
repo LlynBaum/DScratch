@@ -126,7 +126,7 @@ public class AddLinkHandler(IDScratchService dScratchService) : CommandBase<AddL
         transaction.Insert(endLink, endBlock);
         transaction.MoveRange(null, rightAnchor.nodeId, endLink, null);
 
-        transaction.AddCursorPosition(CursorTarget.Before(rightAnchor.nodeId));
+        transaction.AddCursorPosition(CursorTarget.EndOf(endLink.Id));
     }
 
     private static void HandleSimpleSelection(
@@ -155,7 +155,7 @@ public class AddLinkHandler(IDScratchService dScratchService) : CommandBase<AddL
         transaction.Insert(linkNode, parent);
         transaction.MoveRange(anchor.nodeId, rightAnchor.nodeId, linkNode, null);
         
-        transaction.AddCursorPosition(CursorTarget.Before(rightAnchor.nodeId));
+        transaction.AddCursorPosition(CursorTarget.EndOf(linkNode.Id));
     }
     
     private static (DNode node, NodeId nodeId) GetAnchor(DNode node, int offset)
