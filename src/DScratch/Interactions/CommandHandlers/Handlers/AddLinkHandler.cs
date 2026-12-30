@@ -28,7 +28,6 @@ public class AddLinkHandler(IDScratchService dScratchService) : CommandBase<AddL
         }
     }
 
-    // TODO: fix inserts, to be like the others
     private static void InsertWithDisplayText(ITransaction transaction, CursorInfo cursorInfo, AddLinkCommand command)
     {
         if (string.IsNullOrEmpty(command.DisplayText))

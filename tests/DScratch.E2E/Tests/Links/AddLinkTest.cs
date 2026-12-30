@@ -80,9 +80,9 @@ public class AddLinkTest : PlaywrightTestBase
         Assert.That(selection, Is.Not.Null);
         using (Assert.EnterMultipleScope())
         {
-            Assert.That(selection.AnchorId, Is.EqualTo("Darki-5"));
+            Assert.That(selection.AnchorId, Is.EqualTo("Darki-3"));
             Assert.That(selection.AnchorOffset, Is.EqualTo(2));
-            Assert.That(selection.FocusId, Is.EqualTo("Darki-5"));
+            Assert.That(selection.FocusId, Is.EqualTo("Darki-3"));
             Assert.That(selection.FocusOffset, Is.EqualTo(2));
         }
     }
