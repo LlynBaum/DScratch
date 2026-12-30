@@ -1,5 +1,4 @@
 using DScratch.Interactions.EventHandlers.Common;
-using DScratch.Nodes;
 using DScratch.Transactions;
 using DScratch.Transactions.Cursor;
 
@@ -27,6 +26,13 @@ internal class DeleteContentBackwardHandler(IDScratchService dScratchService) : 
         if (!Context.HasAnchor)
         {
             if (parent.PreviousActiveSibling() is not { } prevParent) return;
+
+            if (!prevParent.ActiveChildNodes.Any())
+            {
+                transaction.Delete(prevParent.Id);
+                transaction.AddCursorPosition(CursorTarget.StartOf(parent.Id));
+                return;
+            }
             
             transaction.MoveRange(parent.FirstChild?.Id, null, prevParent, prevParent.LastChild?.LastId);
             transaction.Delete(parent.Id);

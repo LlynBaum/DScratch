@@ -28,6 +28,13 @@ internal class DeleteWordBackwardHandler(IDScratchService dScratchService) : Eve
         {
             if (parent.PreviousActiveSibling() is not { } prevParent) return;
             
+            if (!prevParent.ActiveChildNodes.Any())
+            {
+                transaction.Delete(prevParent.Id);
+                transaction.AddCursorPosition(CursorTarget.StartOf(parent.Id));
+                return;
+            }
+            
             transaction.MoveRange(parent.FirstChild?.Id, null, prevParent, prevParent.LastChild?.LastId);
             transaction.Delete(parent.Id);
             transaction.AddCursorPosition(prevParent.LastChild is { } lastChild

@@ -165,7 +165,7 @@ public class DeleteTextTests : PlaywrightTestBase
         Assert.That(selection, Is.Not.Null);
         using (Assert.EnterMultipleScope())
         {
-            Assert.That(selection.AnchorId, Is.EqualTo("Darki-2"));
+            Assert.That(selection.AnchorId, Is.EqualTo("Darki-1"));
             Assert.That(selection.AnchorOffset, Is.EqualTo(0));
         }
     }
