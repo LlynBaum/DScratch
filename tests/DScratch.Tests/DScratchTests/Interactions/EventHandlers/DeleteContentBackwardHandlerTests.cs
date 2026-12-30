@@ -155,7 +155,7 @@ public class DeleteContentBackwardHandlerTests
             
             // Assert
             Assert.That(textNode.IsDeleted, Is.True);
-            AssertHelper.ThatCursorPositionEqualTo(result.CursorPosition, parent.Id, 0);
+            AssertHelper.ThatCursorPositionEqualTo(result.CursorPosition, parent.LastChild!.Id, 0);
         }
         
         [Test]
