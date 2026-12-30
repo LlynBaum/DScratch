@@ -2,6 +2,7 @@ using DScratch.Interactions.CommandHandlers.Commands;
 using DScratch.Nodes;
 using DScratch.Nodes.NodeTypes;
 using DScratch.Transactions;
+using DScratch.Transactions.Cursor;
 
 namespace DScratch.Interactions.CommandHandlers.Handlers;
 
@@ -80,7 +81,7 @@ public class AddLinkHandler(IDScratchService dScratchService) : CommandBase<AddL
             var text = transaction.NodeFactory.String(command.DisplayText, null, null);
             transaction.Insert(linkNode, parent);
             transaction.Insert(text, linkNode);
-            transaction.AddCursorPosition(text, text.TextContent.Length);
+            transaction.AddCursorPosition(CursorTarget.After(text.LastId));
         }
     }
 
@@ -125,27 +126,7 @@ public class AddLinkHandler(IDScratchService dScratchService) : CommandBase<AddL
         transaction.Insert(endLink, endBlock);
         transaction.MoveRange(null, rightAnchor.nodeId, endLink, null);
 
-        transaction.AddCursorPosition(() =>
-        {
-            if (endLink.LastChild is null)
-            {
-                return new CursorInfo
-                {
-                    AnchorId = "",
-                    AnchorOffset = 0,
-                    FocusId = "",
-                    FocusOffset = 0
-                };
-            }
-            var offset = (int)(endLink.LastChild!.LastId.Clock - endLink.LastChild.Id.Clock + 1);
-            return new CursorInfo
-            {
-                AnchorId = endLink.LastChild!.Id.Value,
-                AnchorOffset = offset,
-                FocusId = endLink.LastChild!.Id.Value,
-                FocusOffset = offset
-            };
-        });
+        transaction.AddCursorPosition(CursorTarget.Before(rightAnchor.nodeId));
     }
 
     private static void HandleSimpleSelection(
@@ -174,17 +155,7 @@ public class AddLinkHandler(IDScratchService dScratchService) : CommandBase<AddL
         transaction.Insert(linkNode, parent);
         transaction.MoveRange(anchor.nodeId, rightAnchor.nodeId, linkNode, null);
         
-        transaction.AddCursorPosition(() =>
-        {
-            var offset = (int)(linkNode.LastChild!.LastId.Clock - linkNode.LastChild.Id.Clock + 1);
-            return new CursorInfo
-            {
-                AnchorId = linkNode.LastChild!.Id.Value,
-                AnchorOffset = offset,
-                FocusId = linkNode.LastChild!.Id.Value,
-                FocusOffset = offset
-            };
-        });
+        transaction.AddCursorPosition(CursorTarget.Before(rightAnchor.nodeId));
     }
     
     private static (DNode node, NodeId nodeId) GetAnchor(DNode node, int offset)

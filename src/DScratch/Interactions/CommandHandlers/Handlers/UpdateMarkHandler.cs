@@ -2,6 +2,7 @@ using DScratch.Interactions.UserStates;
 using DScratch.Marks;
 using DScratch.Nodes.NodeTypes;
 using DScratch.Transactions;
+using DScratch.Transactions.Cursor;
 
 namespace DScratch.Interactions.CommandHandlers.Handlers;
 
@@ -62,14 +63,6 @@ public class UpdateMarkHandler(IDScratchService dScratchService, IUserStateServi
             }
         }
         
-        var isBackward = cursorInfo.Direction == SelectionDirection.Backward;
-        transaction.AddCursorPosition(new CursorInfo
-        {
-            Direction = cursorInfo.Direction,
-            AnchorId = isBackward ? nodeSelection.EndId.Value : nodeSelection.StartId.Value,
-            AnchorOffset = isBackward ? nodeSelection.EndNode.TextContent.Length : 0,
-            FocusId = isBackward ? nodeSelection.StartId.Value : nodeSelection.EndId.Value,
-            FocusOffset = isBackward ? 0 : nodeSelection.EndNode.TextContent.Length,
-        });
+        transaction.AddCursorPosition(cursorInfo);
     }
 }

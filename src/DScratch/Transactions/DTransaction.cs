@@ -99,6 +99,16 @@ internal class DTransaction(
         selectionDirection = direction;
     }
 
+    public void AddCursorPosition(CursorInfo cursorInfo)
+    {
+        var anchorId = cursorInfo.AnchorNodeId;
+        var focusId = cursorInfo.FocusNodeId;
+        AddCursorPosition(
+            anchor: CursorTarget.StartOf(new NodeId(anchorId.Client, anchorId.Clock + cursorInfo.AnchorOffset)),
+            focus: CursorTarget.EndOf(new NodeId(focusId.Client, focusId.Clock + cursorInfo.FocusOffset)),
+            direction: cursorInfo.Direction);
+    }
+
     public IReadOnlyDictionary<MarkKey, string> CalculateMarks(IReadOnlyDictionary<MarkKey, string> activeMarks)
     {
         var pending = userStateService.PopPending();

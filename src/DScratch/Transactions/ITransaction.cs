@@ -33,5 +33,7 @@ public interface ITransaction
     
     void AddCursorPosition(CursorTarget anchor, CursorTarget focus, SelectionDirection direction);
 
+    void AddCursorPosition(CursorInfo cursorInfo);
+
     IReadOnlyDictionary<MarkKey, string> CalculateMarks(IReadOnlyDictionary<MarkKey, string> activeMarks);
 }

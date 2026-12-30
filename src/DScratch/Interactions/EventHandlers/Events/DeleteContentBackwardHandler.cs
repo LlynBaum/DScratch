@@ -1,6 +1,7 @@
 using DScratch.Interactions.EventHandlers.Common;
 using DScratch.Nodes;
 using DScratch.Transactions;
+using DScratch.Transactions.Cursor;
 
 namespace DScratch.Interactions.EventHandlers.Events;
 
@@ -13,17 +14,10 @@ internal class DeleteContentBackwardHandler(IDScratchService dScratchService) : 
         // Already handled by DeleteSelection
         if (keyPressInfo.CursorInfo!.Direction is not SelectionDirection.None)
         {
-            if (Context.HasAnchor)
-            {
-                transaction.AddCursorPosition(
-                    node: Context.AnchorNode,
-                    offset: (int)(Context.AnchorNodeId.Value.Clock - Context.AnchorNode.Id.Clock + 1));
-            }
-            else
-            {
-                transaction.AddCursorPosition(node: Context.GetParent(), offset: 0);
-            }
-            
+            transaction.AddCursorPosition(Context.HasAnchor
+                ? CursorTarget.EndOf(Context.AnchorNodeId.Value)
+                : CursorTarget.StartOf(Context.GetParent().Id));
+
             return;
         }
         
