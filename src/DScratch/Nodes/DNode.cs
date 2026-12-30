@@ -113,7 +113,7 @@ public abstract class DNode(NodeId id, NodeId? origin, NodeId? rightOrigin, List
         if (next is null) return null;
         return !next.IsDeleted 
             ? next 
-            : next.NextSibling();
+            : next.NextActiveSibling();
     }
 
     public DNode? PreviousSibling()

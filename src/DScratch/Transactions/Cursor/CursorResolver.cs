@@ -48,6 +48,7 @@ public static class CursorResolver
     {
         var node = document.FindNode(target.NodeId);
 
+        // Node is within a deleted Node, so we go on a tour through the document tree and find the nearest active node.
         if (!node.IsVisible)
         {
             var deletedRoot = node;
