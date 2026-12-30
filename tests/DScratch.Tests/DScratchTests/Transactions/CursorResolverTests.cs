@@ -80,11 +80,13 @@ public class CursorResolverTests
             Assert.That(result, Is.Not.Null);
             using (Assert.EnterMultipleScope())
             {
+                var expectedOffset = edge is CursorEdge.Start ? 0 : 4;
+                var expectedTargetNode = edge is CursorEdge.Start ? parent : parent.FirstChild!;
                 Assert.That(result.Direction, Is.EqualTo(SelectionDirection.None));
-                Assert.That(result.AnchorId, Is.EqualTo(parent.Id.Value));
-                Assert.That(result.AnchorOffset, Is.EqualTo(0));
-                Assert.That(result.FocusId, Is.EqualTo(parent.Id.Value));
-                Assert.That(result.FocusOffset, Is.EqualTo(0));
+                Assert.That(result.AnchorId, Is.EqualTo(expectedTargetNode.Id.Value));
+                Assert.That(result.AnchorOffset, Is.EqualTo(expectedOffset));
+                Assert.That(result.FocusId, Is.EqualTo(expectedTargetNode.Id.Value));
+                Assert.That(result.FocusOffset, Is.EqualTo(expectedOffset));
             }
         }
 
@@ -110,11 +112,17 @@ public class CursorResolverTests
             Assert.That(result, Is.Not.Null);
             using (Assert.EnterMultipleScope())
             {
+                var expectedAnchorOffset = anchorEdge == CursorEdge.Start ? 0 : 5;
+                var expectedAnchorNode = anchorEdge is CursorEdge.Start ? parent : parent.FirstChild!;
+                
+                var expectedFocusOffset = focusEdge == CursorEdge.Start ? 0 : 5;
+                var expectedFocusNode = focusEdge is CursorEdge.Start ? parent2 : parent2.FirstChild!;
+                
                 Assert.That(result.Direction, Is.EqualTo(direction));
-                Assert.That(result.AnchorId, Is.EqualTo(parent.Id.Value));
-                Assert.That(result.AnchorOffset, Is.EqualTo(0));
-                Assert.That(result.FocusId, Is.EqualTo(parent2.Id.Value));
-                Assert.That(result.FocusOffset, Is.EqualTo(0));
+                Assert.That(result.AnchorId, Is.EqualTo(expectedAnchorNode.Id.Value));
+                Assert.That(result.AnchorOffset, Is.EqualTo(expectedAnchorOffset));
+                Assert.That(result.FocusId, Is.EqualTo(expectedFocusNode.Id.Value));
+                Assert.That(result.FocusOffset, Is.EqualTo(expectedFocusOffset));
             }
         }
 

@@ -59,32 +59,73 @@ public static class CursorResolver
             
             return target.Edge switch
             {
-                CursorEdge.Start => deletedRoot.PreviousActiveSibling() is { } previousActiveSibling 
-                    ? (previousActiveSibling.Id, (int)(previousActiveSibling.LastId.Clock - previousActiveSibling.Id.Clock)) // TODO: look for the nearest TextNode there, and select it.
-                    : deletedRoot.NextActiveSibling() is { } nextActiveSibling
-                        ? (nextActiveSibling.Id, 0)
-                        : (deletedRoot.Parent?.Id ?? throw new InvalidOperationException("Could not find any element that is not deleted."), 0),
+                CursorEdge.Start => GetPreviousActiveTarget(node) ?? (deletedRoot.NextActiveSibling() is { } nextActiveSibling
+                    ? (nextActiveSibling.Id, 0)
+                    : (deletedRoot.Parent?.Id ?? throw new InvalidOperationException("Could not find any element that is not deleted."), 0)),
                 // This Exception should only be possible when the Root Element itself got deleted. If we are at that point, everything is burning anyway, because the Root Element should never be deleted.
                 
                 CursorEdge.End => deletedRoot.NextActiveSibling() is { } nextActiveSibling
                     ? (nextActiveSibling.Id, 0)
-                    : deletedRoot.PreviousActiveSibling() is { } previousActiveSibling 
-                        ? (previousActiveSibling.Id, (int)(previousActiveSibling.LastId.Clock - previousActiveSibling.Id.Clock))
-                        : (deletedRoot.Parent?.Id ?? throw new InvalidOperationException("Could not find any element that is not deleted."), 0),
+                    : GetPreviousActiveTarget(node)?? (deletedRoot.Parent?.Id ?? throw new InvalidOperationException("Could not find any element that is not deleted."), 0),
                 // This Exception should only be possible when the Root Element itself got deleted. If we are at that point, everything is burning anyway, because the Root Element should never be deleted.
                 
                 _ => throw new ArgumentOutOfRangeException(nameof(target), $"Unknown value {target.Edge} for Cursor Edge.")
             };
         }
 
+        if (target.Edge is CursorEdge.End)
+        {
+            node = GetDeepestActiveNode(node);
+        }
+        
         var offset = target.Edge switch
         {
-            _ when node is not TextNode => 0,
             CursorEdge.Start => (int)(target.NodeId.Clock - node.Id.Clock),
             CursorEdge.End => (int)(target.NodeId.Clock - node.Id.Clock + 1),
             _ => throw new ArgumentOutOfRangeException(nameof(target), $"Unknown value {target.Edge} for Cursor Edge.")
         };
 
         return (node.Id, offset);
+    }
+
+    private static (NodeId id, int offset)? GetPreviousActiveTarget(DNode node)
+    {
+        var previousActiveSibling = node.PreviousActiveSibling();
+        if (previousActiveSibling is null) return null;
+        var target = GetDeepestActiveNode(previousActiveSibling);
+        return (target.Id, (int)(target.LastId.Clock - target.Id.Clock));
+    }
+
+    private static DNode GetDeepestActiveNode(DNode node)
+    {
+        var current = node;
+
+        while (current is not null && !current.IsDeleted)
+        {
+            if (current.IsDeleted)
+            {
+                if (current == node)
+                {
+                    return node;
+                }
+                
+                var nextActiveNode = current.PreviousActiveSibling();
+                if (nextActiveNode is null)
+                {
+                    if (current.Parent == node)
+                    {
+                        return node;
+                    }
+                    
+                    nextActiveNode = current.Parent!.PreviousActiveSibling();
+                }
+                current = nextActiveNode;
+                continue;
+            }
+
+            current = current.LastChild;
+        }
+
+        return current ?? node;
     }
 }
