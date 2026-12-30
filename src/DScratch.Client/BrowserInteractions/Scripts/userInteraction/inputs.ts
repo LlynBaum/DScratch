@@ -14,7 +14,7 @@ async function handleInput(event: InputEvent) {
     const payload = {
         InputType: event.inputType,
         Data: event.data,
-        Selection: selectionInfo
+        CursorInfo: selectionInfo
     };
 
     if (selectionInfo) {

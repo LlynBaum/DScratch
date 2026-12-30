@@ -1,5 +1,6 @@
 using DScratch.Interactions.CommandHandlers.Commands;
 using DScratch.Nodes;
+using DScratch.Nodes.NodeTypes;
 using DScratch.Transactions;
 
 namespace DScratch.Interactions.CommandHandlers.Handlers;
@@ -43,9 +44,8 @@ public class ChangeBlockTypeHandler(IDScratchService dScratchService) : CommandB
     {
         if (cursorInfo.Direction is SelectionDirection.None)
         {
-            var node = document.FindNode(cursorInfo.AnchorNodeId).GetNearestBlock()
-                       ?? throw new ArgumentException($"Node {cursorInfo.AnchorId} is not in a Block.");
-            return [node];
+            var node = document.FindNode(cursorInfo.AnchorNodeId);
+            return [node is IBlockElement ? node : node.GetNearestBlock()];
         }
         
         var (originId, rightOriginId) = cursorInfo.GetConvertedNodeIds();
