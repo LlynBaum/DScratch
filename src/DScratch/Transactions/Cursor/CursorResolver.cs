@@ -60,19 +60,19 @@ public static class CursorResolver
             return target.Edge switch
             {
                 CursorEdge.Start => deletedRoot.PreviousActiveSibling() is { } previousActiveSibling 
-                    ? (previousActiveSibling.Id, (int)(previousActiveSibling.LastId.Clock - previousActiveSibling.Id.Clock))
+                    ? (previousActiveSibling.Id, (int)(previousActiveSibling.LastId.Clock - previousActiveSibling.Id.Clock)) // TODO: look for the nearest TextNode there, and select it.
                     : deletedRoot.NextActiveSibling() is { } nextActiveSibling
                         ? (nextActiveSibling.Id, 0)
                         : (deletedRoot.Parent?.Id ?? throw new InvalidOperationException("Could not find any element that is not deleted."), 0),
                 // This Exception should only be possible when the Root Element itself got deleted. If we are at that point, everything is burning anyway, because the Root Element should never be deleted.
-                    
+                
                 CursorEdge.End => deletedRoot.NextActiveSibling() is { } nextActiveSibling
                     ? (nextActiveSibling.Id, 0)
                     : deletedRoot.PreviousActiveSibling() is { } previousActiveSibling 
                         ? (previousActiveSibling.Id, (int)(previousActiveSibling.LastId.Clock - previousActiveSibling.Id.Clock))
                         : (deletedRoot.Parent?.Id ?? throw new InvalidOperationException("Could not find any element that is not deleted."), 0),
                 // This Exception should only be possible when the Root Element itself got deleted. If we are at that point, everything is burning anyway, because the Root Element should never be deleted.
-                    
+                
                 _ => throw new ArgumentOutOfRangeException(nameof(target), $"Unknown value {target.Edge} for Cursor Edge.")
             };
         }
