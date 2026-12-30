@@ -3,7 +3,7 @@ using DScratch.Nodes;
 using DScratch.Tests.Helpers;
 using DScratch.Transactions.Cursor;
 
-namespace DScratch.Tests.DScratchTests.Transactions;
+namespace DScratch.Tests.DScratchTests.Transactions.Cursor;
 
 [TestFixture]
 public class CursorResolverTests

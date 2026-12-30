@@ -2,6 +2,7 @@ using System.Collections.Frozen;
 using DScratch.Interactions.EventHandlers.Common;
 using DScratch.Marks;
 using DScratch.Transactions;
+using DScratch.Transactions.Cursor;
 
 namespace DScratch.Interactions.EventHandlers.Events;
 
@@ -13,6 +14,9 @@ internal class InsertTextHandler(IDScratchService dScratchService) : EventWithSe
     {
         if (string.IsNullOrEmpty(keyPressInfo.Data))
         {
+            transaction.AddCursorPosition(CursorTarget.StartOf(Context.HasAnchor 
+                ? Context.AnchorNodeId.Value 
+                : Context.GetParent().Id));
             return;
         }
         
@@ -23,7 +27,7 @@ internal class InsertTextHandler(IDScratchService dScratchService) : EventWithSe
             rightOrigin: Context.RightAnchorNodeId,
             initMarks: marks);
         transaction.Insert(textNode, Context.GetParent());
-        transaction.AddCursorPosition(textNode, textNode.Length);
+        transaction.AddCursorPosition(CursorTarget.After(textNode.LastId));
     }
 
     private IReadOnlyDictionary<MarkKey, string> GetMarks(ITransaction transaction)

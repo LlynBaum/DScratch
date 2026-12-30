@@ -1,6 +1,7 @@
 using DScratch.Interactions.EventHandlers.Common;
 using DScratch.Nodes;
 using DScratch.Transactions;
+using DScratch.Transactions.Cursor;
 
 namespace DScratch.Interactions.EventHandlers.Events;
 
@@ -13,17 +14,9 @@ internal class DeleteWordBackwardHandler(IDScratchService dScratchService) : Eve
         // Already handled by DeleteSelection
         if (keyPressInfo.CursorInfo!.Direction is not SelectionDirection.None)
         {
-            if (Context.HasAnchor)
-            {
-                transaction.AddCursorPosition(
-                    node: Context.AnchorNode,
-                    offset: (int)(Context.AnchorNodeId.Value.Clock - Context.AnchorNode.Id.Clock + 1));
-            }
-            else
-            {
-                transaction.AddCursorPosition(node: Context.GetParent(), offset: 0);
-            }
-            
+            transaction.AddCursorPosition(CursorTarget.StartOf(Context.HasAnchor 
+                ? Context.AnchorNodeId.Value 
+                : Context.GetParent().Id));
             return;
         }
         
@@ -36,51 +29,24 @@ internal class DeleteWordBackwardHandler(IDScratchService dScratchService) : Eve
             
             transaction.MoveRange(parent.FirstChild?.Id, null, prevParent, prevParent.LastChild?.LastId);
             transaction.Delete(parent.Id);
-            
-            if (SelectionHelper.NearestTextNode(prevParent) is { HasFoundNode: true } nodeInfo)
-            {
-                transaction.AddCursorPosition(nodeInfo.Node, nodeInfo.Offset);
-            }
-            else
-            {
-                transaction.AddCursorPosition(prevParent, 0);
-            }
+            transaction.AddCursorPosition(CursorTarget.EndOf(prevParent.Id));
             
             return;
         }
         
-        var (startNode, startNodeId) = GetDeleteEnd();
-        
+        var startNodeId = GetDeleteStart();
         transaction.DeleteRange(startNodeId, Context.RightAnchorNodeId);
-        
-        if (startNode.Id != startNodeId)
-        {
-            var targetId = new NodeId(startNodeId.Client, startNodeId.Clock - 1);
-            
-            transaction.AddCursorPosition(
-                node: startNode,
-                offset: (int)(targetId.Clock - startNode.Id.Clock + 1));
-        }
-        else if (startNode.PreviousActiveSibling() is { } previousActiveSibling)
-        {
-            transaction.AddCursorPosition(
-                node: previousActiveSibling,
-                offset: (int)(previousActiveSibling.LastId.Clock - previousActiveSibling.Id.Clock + 1));
-        }
-        else
-        {
-            transaction.AddCursorPosition(startNode.Parent!, 0);
-        }
+        transaction.AddCursorPosition(CursorTarget.Before(startNodeId));
     }
 
-    private (TextNode Node, NodeId nodeId) GetDeleteEnd()
+    private NodeId GetDeleteStart()
     {
         // TODO: I mean in theory we always get a TextNode at that point, but you never know, maybe it would be better to check that
         var walker = TreeWalker<TextNode>.StartFrom((TextNode)Context.AnchorNode!, Context.AnchorNode!.GetNearestBlock());
         return DeleteWord(walker, Context.AnchorNodeId ?? Context.RightAnchorNodeId ?? throw new InvalidOperationException("At least one Anchor must have an value."));
     }
 
-    private static (TextNode Node, NodeId nodeId) DeleteWord(TreeWalker<TextNode> walker, NodeId anchorNodeId)
+    private static NodeId DeleteWord(TreeWalker<TextNode> walker, NodeId anchorNodeId)
     {
         TextNode? prevNode = null;
         var characterOffset = (int)(anchorNodeId.Clock - walker.Node!.Id.Clock);
@@ -108,7 +74,7 @@ internal class DeleteWordBackwardHandler(IDScratchService dScratchService) : Eve
         }
 
         return walker.Node is not null
-            ? (walker.Node, new NodeId(walker.Node.Id.Client, walker.Node.Id.Clock + characterOffset + 1))
-            : (prevNode!, prevNode!.Id);
+            ? new NodeId(walker.Node.Id.Client, walker.Node.Id.Clock + characterOffset + 1)
+            : prevNode!.Id;
     }
 }

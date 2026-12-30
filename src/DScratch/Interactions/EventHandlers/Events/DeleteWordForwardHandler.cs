@@ -1,6 +1,7 @@
 using DScratch.Interactions.EventHandlers.Common;
 using DScratch.Nodes;
 using DScratch.Transactions;
+using DScratch.Transactions.Cursor;
 
 namespace DScratch.Interactions.EventHandlers.Events;
 
@@ -13,16 +14,9 @@ internal class DeleteWordForwardHandler(IDScratchService dScratchService) : Even
         // Already handled by DeleteSelection
         if (keyPressInfo.CursorInfo!.Direction is not SelectionDirection.None)
         {
-            if (Context.HasAnchor)
-            {
-                transaction.AddCursorPosition(
-                    node: Context.AnchorNode,
-                    offset: (int)(Context.AnchorNodeId.Value.Clock - Context.AnchorNode.Id.Clock + 1));
-            }
-            else
-            {
-                transaction.AddCursorPosition(node: Context.GetParent(), offset: 0);
-            }
+            transaction.AddCursorPosition(CursorTarget.StartOf(Context.HasAnchor 
+                ? Context.AnchorNodeId.Value 
+                : Context.GetParent().Id));
             
             return;
         }
@@ -36,32 +30,14 @@ internal class DeleteWordForwardHandler(IDScratchService dScratchService) : Even
             
             transaction.MoveRange(nextParent.FirstChild?.Id, null, parent, parent.LastChild?.LastId);
             transaction.Delete(nextParent.Id);
-            
-            if (SelectionHelper.NearestTextNode(parent) is { HasFoundNode: true } nodeInfo)
-            {
-                transaction.AddCursorPosition(nodeInfo.Node, nodeInfo.Offset);
-            }
-            else
-            {
-                transaction.AddCursorPosition(parent, 0);
-            }
+            transaction.AddCursorPosition(CursorTarget.StartOf(parent.LastChild?.LastId ?? parent.Id));
             
             return;
         }
         
         var endNodeId = GetDeleteEnd();
         transaction.DeleteRange(Context.RightAnchorNodeId, endNodeId);
-        
-        if (Context.HasAnchor)
-        {
-            transaction.AddCursorPosition(
-                node: Context.AnchorNode,
-                offset: (int)(Context.AnchorNodeId.Value.Clock - Context.AnchorNode.Id.Clock + 1));
-        }
-        else
-        {
-            transaction.AddCursorPosition(Context.RightAnchorNode.Parent!, 0);
-        }
+        transaction.AddCursorPosition(CursorTarget.Before(Context.RightAnchorNodeId ?? endNodeId));
     }
 
     private NodeId GetDeleteEnd()

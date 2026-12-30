@@ -19,7 +19,7 @@ public class DTransactionSpy : ITransaction, IRunningTransaction
     public List<(DNode Node, Func<DNode, DNode> CopyFactory)> ReplaceNodeCalls { get; } = [];
     public List<(NodeId? start, NodeId? end, MarkKey Key, string Value)> UpdateMarkCalls { get; } = [];
     public List<(DNode Node, Action update)> UpdateAttributesCalls { get; } = [];
-    public List<(CursorTarget, CursorTarget?, SelectionDirection?)> AddCursorPositionSelectionCalls { get; } = [];
+    public List<(CursorTarget?, CursorTarget?, SelectionDirection?, CursorInfo? cursorInfo)> AddCursorPositionSelectionCalls { get; } = [];
     public List<IReadOnlyDictionary<MarkKey, string>> CalculateMarksCalls { get; } = [];
     public List<DNode> NotifyNodeChangeCalls { get; } = [];
     public int CommitCallCount { get; private set; }
@@ -81,12 +81,17 @@ public class DTransactionSpy : ITransaction, IRunningTransaction
 
     public void AddCursorPosition(CursorTarget anchor)
     {
-        AddCursorPositionSelectionCalls.Add((anchor, null, null));
+        AddCursorPositionSelectionCalls.Add((anchor, null, null, null));
     }
 
     public void AddCursorPosition(CursorTarget anchor, CursorTarget focus, SelectionDirection direction)
     {
-        AddCursorPositionSelectionCalls.Add((anchor, focus, direction));
+        AddCursorPositionSelectionCalls.Add((anchor, focus, direction, null));
+    }
+
+    public void AddCursorPosition(CursorInfo cursorInfo)
+    {
+        AddCursorPositionSelectionCalls.Add((null, null, null, cursorInfo));
     }
 
     public IReadOnlyDictionary<MarkKey, string> CalculateMarks(IReadOnlyDictionary<MarkKey, string> activeMarks)

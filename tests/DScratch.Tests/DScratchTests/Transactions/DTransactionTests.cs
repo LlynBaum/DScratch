@@ -8,28 +8,29 @@ using DScratch.Transactions.Steps;
 
 namespace DScratch.Tests.DScratchTests.Transactions;
 
+[TestFixture]
 public class DTransactionTests
 {
-    private TreeBuilder TreeBuilder { get; set; }
-    private UserStateService UserStateService { get; set; }
-    private DTransaction Transaction { get; set; }
+    private TreeBuilder builder;
+    private UserStateService userStateService;
+    private DTransaction transaction;
 
     [SetUp]
     public void SetUp()
     {
-        TreeBuilder = new TreeBuilder();
-        UserStateService = new UserStateService();
-        Transaction = new DTransaction(TreeBuilder.Document, new DNodeFactory(TreeBuilder.IdGenerator), UserStateService, true);
+        builder = new TreeBuilder();
+        userStateService = new UserStateService();
+        transaction = new DTransaction(builder.Document, new DNodeFactory(builder.IdGenerator), userStateService, true);
     }
 
     [Test]
     public void Commit()
     {
         var testStep = new TestStep();
-        ((List<IStep>)Transaction.Steps).Add(testStep);
+        ((List<IStep>)transaction.Steps).Add(testStep);
         
         // Act
-        var result = Transaction.Commit();
+        var result = transaction.Commit();
         
         // Assert
         using (Assert.EnterMultipleScope())
@@ -38,7 +39,7 @@ public class DTransactionTests
             Assert.That(testStep.Executed, Is.True);
             Assert.That(testStep.Reverted, Is.False);
 
-            Assert.That(Transaction.Steps, Has.Count.EqualTo(1));
+            Assert.That(transaction.Steps, Has.Count.EqualTo(1));
         }
         
         Assert.That(result.Steps, Has.Count.EqualTo(1));
@@ -53,30 +54,30 @@ public class DTransactionTests
         var node = new ParagraphNode(nodeId, null, null);
         
         // Act
-        Transaction.Insert(node, TreeBuilder.Root);
+        transaction.Insert(node, builder.Root);
         
         // Assert
-        Assert.That(Transaction.Steps, Has.Count.EqualTo(1));
-        var step = Transaction.Steps.Single();
+        Assert.That(transaction.Steps, Has.Count.EqualTo(1));
+        var step = transaction.Steps.Single();
         Assert.That(step, Is.TypeOf<InsertStep>());
         
-        Transaction.Commit();
-        Assert.That(TreeBuilder.Document.FindNodeOrDefault(nodeId), Is.EqualTo(node));
+        transaction.Commit();
+        Assert.That(builder.Document.FindNodeOrDefault(nodeId), Is.EqualTo(node));
     }
     
     [Test]
     public void DeleteNode_AddsDeleteStep()
     {
         // Act
-        var node = TreeBuilder.TestInlineElementNode();
-        Transaction.Delete(node.Id);
+        var node = builder.TestInlineElementNode();
+        transaction.Delete(node.Id);
         
         // Assert
-        Assert.That(Transaction.Steps, Has.Count.EqualTo(1));
-        Assert.That(Transaction.Steps.Single(), Is.TypeOf<DeleteStep>());
+        Assert.That(transaction.Steps, Has.Count.EqualTo(1));
+        Assert.That(transaction.Steps.Single(), Is.TypeOf<DeleteStep>());
         
-        Transaction.Commit();
-        Assert.That(TreeBuilder.Document.FindNodeOrDefault(node.Id), Is.EqualTo(node));
+        transaction.Commit();
+        Assert.That(builder.Document.FindNodeOrDefault(node.Id), Is.EqualTo(node));
     }
     
     [Test]
@@ -86,77 +87,77 @@ public class DTransactionTests
         DNode node = null!;
         DNode node2 = null!;
 
-        TreeBuilder.Paragraph(t =>
+        builder.Paragraph(t =>
         {
             node = t.TestInlineElementNode();
             node2 = t.TestInlineElementNode();
         });
         
         
-        Transaction.DeleteRange(node.Id, node2.Id);
+        transaction.DeleteRange(node.Id, node2.Id);
         
         // Assert
-        Assert.That(Transaction.Steps, Has.Count.EqualTo(1));
-        Assert.That(Transaction.Steps.Single(), Is.TypeOf<DeleteRangeStep>());
+        Assert.That(transaction.Steps, Has.Count.EqualTo(1));
+        Assert.That(transaction.Steps.Single(), Is.TypeOf<DeleteRangeStep>());
         
-        Transaction.Commit();
-        Assert.That(TreeBuilder.Document.FindNodeOrDefault(node.Id), Is.EqualTo(node));
-        Assert.That(TreeBuilder.Document.FindNodeOrDefault(node2.Id), Is.EqualTo(node2));
+        transaction.Commit();
+        Assert.That(builder.Document.FindNodeOrDefault(node.Id), Is.EqualTo(node));
+        Assert.That(builder.Document.FindNodeOrDefault(node2.Id), Is.EqualTo(node2));
     }
     
     [Test]
     public void MoveRange_AddsMoveRangeStep()
     {
         // Act
-        Transaction.MoveRange(new NodeId(), new NodeId(), TestNode.Empty(), null);
+        transaction.MoveRange(new NodeId(), new NodeId(), TestNode.Empty(), null);
         
         // Assert
-        Assert.That(Transaction.Steps, Has.Count.EqualTo(1));
-        Assert.That(Transaction.Steps.Single(), Is.TypeOf<MoveRangeStep>());
+        Assert.That(transaction.Steps, Has.Count.EqualTo(1));
+        Assert.That(transaction.Steps.Single(), Is.TypeOf<MoveRangeStep>());
     }
     
     [Test]
     public void UpdateNodeType_AddsUpdateNodeTypeStep()
     {
         // Act
-        Transaction.ReplaceNode(TestNode.Empty(), node => node);
+        transaction.ReplaceNode(TestNode.Empty(), node => node);
         
         // Assert
-        Assert.That(Transaction.Steps, Has.Count.EqualTo(1));
-        Assert.That(Transaction.Steps.Single(), Is.TypeOf<ReplaceNodeStep>());
+        Assert.That(transaction.Steps, Has.Count.EqualTo(1));
+        Assert.That(transaction.Steps.Single(), Is.TypeOf<ReplaceNodeStep>());
     }
 
     [Test]
     public void UpdateMark_AddsUpdateMarkStep()
     {
         // Act
-        Transaction.UpdateMark(new NodeId("", 1), new NodeId("", 2), MarkKey.Color, "");
+        transaction.UpdateMark(new NodeId("", 1), new NodeId("", 2), MarkKey.Color, "");
 
         // Assert
-        Assert.That(Transaction.Steps, Has.Count.EqualTo(1));
-        Assert.That(Transaction.Steps.Single(), Is.TypeOf<UpdateMarkStep>());
+        Assert.That(transaction.Steps, Has.Count.EqualTo(1));
+        Assert.That(transaction.Steps.Single(), Is.TypeOf<UpdateMarkStep>());
     }
     
     [Test]
     public void UpdateAttributes_AddsUpdateAttributeStep()
     {
         // Act
-        Transaction.UpdateAttributes(new TextNode(new NodeId("", 1), null, null), () => {});
+        transaction.UpdateAttributes(new TextNode(new NodeId("", 1), null, null), () => {});
 
         // Assert
-        Assert.That(Transaction.Steps, Has.Count.EqualTo(1));
-        Assert.That(Transaction.Steps.Single(), Is.TypeOf<UpdateAttributeStep>());
+        Assert.That(transaction.Steps, Has.Count.EqualTo(1));
+        Assert.That(transaction.Steps.Single(), Is.TypeOf<UpdateAttributeStep>());
     }
 
     [Test]
     public void CalculateMarks_ReturnsExpectedMarks()
     {
         // Arrange
-        UserStateService.AddPendingMark(MarkKey.Color, "b");
-        UserStateService.AddPendingMark(MarkKey.FontStyle, "italic");
+        userStateService.AddPendingMark(MarkKey.Color, "b");
+        userStateService.AddPendingMark(MarkKey.FontStyle, "italic");
         
         // Act
-        var actual = Transaction.CalculateMarks(new Dictionary<MarkKey, string>
+        var actual = transaction.CalculateMarks(new Dictionary<MarkKey, string>
         {
             { MarkKey.Color, "a" },
             { MarkKey.FontWeight, "bold" }

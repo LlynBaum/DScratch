@@ -78,6 +78,11 @@ internal class TestTransactionFake : ITransaction, IRunningTransaction
         throw new NotImplementedException();
     }
 
+    public void AddCursorPosition(CursorInfo cursorInfo)
+    {
+        throw new NotImplementedException();
+    }
+
     public IReadOnlyDictionary<MarkKey, string> CalculateMarks(IReadOnlyDictionary<MarkKey, string> activeMarks)
     {
         throw new NotImplementedException();

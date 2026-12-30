@@ -1,6 +1,7 @@
 using DScratch.Interactions.EventHandlers.Common;
 using DScratch.Marks;
 using DScratch.Transactions;
+using DScratch.Transactions.Cursor;
 
 namespace DScratch.Interactions.EventHandlers.Events;
 
@@ -19,7 +20,7 @@ internal class InsertParagraphHandler(IDScratchService dScratchService) : EventW
             var previousSibling = currentParent.PreviousSibling();
             var newPreviousParagraph = transaction.NodeFactory.Paragraph(previousSibling, currentParent, marks);
             transaction.Insert(newPreviousParagraph, currentParent.Parent!);
-            transaction.AddCursorPosition(currentParent, 0);
+            transaction.AddCursorPosition(CursorTarget.StartOf(currentParent.Id));
             return;
         }
 
@@ -27,7 +28,7 @@ internal class InsertParagraphHandler(IDScratchService dScratchService) : EventW
         var newNextParagraph = transaction.NodeFactory.Paragraph(currentParent, nextSibling, marks);
         transaction.Insert(newNextParagraph, currentParent.Parent!);
         transaction.MoveRange(Context.RightAnchorNodeId, null, newNextParagraph, null);
-        transaction.AddCursorPosition(newNextParagraph, 0);
+        transaction.AddCursorPosition(CursorTarget.StartOf(newNextParagraph.Id));
     }
     
     private IReadOnlyDictionary<MarkKey, string> GetMarksForParagraph()
