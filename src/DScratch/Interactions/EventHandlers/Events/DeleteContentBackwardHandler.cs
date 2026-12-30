@@ -14,9 +14,10 @@ internal class DeleteContentBackwardHandler(IDScratchService dScratchService) : 
         // Already handled by DeleteSelection
         if (keyPressInfo.CursorInfo!.Direction is not SelectionDirection.None)
         {
-            transaction.AddCursorPosition(CursorTarget.StartOf(Context.HasAnchor 
-                ? Context.AnchorNodeId.Value 
-                : Context.GetParent().Id));
+            transaction.AddCursorPosition(Context.HasAnchor
+                ? CursorTarget.After(Context.AnchorNodeId.Value)
+                : CursorTarget.StartOf(Context.GetParent().Id));
+            
             return;
         }
         
@@ -29,7 +30,10 @@ internal class DeleteContentBackwardHandler(IDScratchService dScratchService) : 
             
             transaction.MoveRange(parent.FirstChild?.Id, null, prevParent, prevParent.LastChild?.LastId);
             transaction.Delete(parent.Id);
-            transaction.AddCursorPosition(CursorTarget.EndOf(prevParent.Id));
+            transaction.AddCursorPosition(prevParent.LastChild is { } lastChild
+                ? CursorTarget.After(lastChild.LastId) 
+                : CursorTarget.StartOf(prevParent.Id));
+            
             return;
         }
         

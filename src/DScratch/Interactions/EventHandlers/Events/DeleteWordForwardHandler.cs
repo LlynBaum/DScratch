@@ -14,9 +14,9 @@ internal class DeleteWordForwardHandler(IDScratchService dScratchService) : Even
         // Already handled by DeleteSelection
         if (keyPressInfo.CursorInfo!.Direction is not SelectionDirection.None)
         {
-            transaction.AddCursorPosition(CursorTarget.StartOf(Context.HasAnchor 
-                ? Context.AnchorNodeId.Value 
-                : Context.GetParent().Id));
+            transaction.AddCursorPosition(Context.HasAnchor
+                ? CursorTarget.After(Context.AnchorNodeId.Value)
+                : CursorTarget.StartOf(Context.GetParent().Id));
             
             return;
         }
@@ -30,7 +30,9 @@ internal class DeleteWordForwardHandler(IDScratchService dScratchService) : Even
             
             transaction.MoveRange(nextParent.FirstChild?.Id, null, parent, parent.LastChild?.LastId);
             transaction.Delete(nextParent.Id);
-            transaction.AddCursorPosition(CursorTarget.StartOf(parent.LastChild?.LastId ?? parent.Id));
+            transaction.AddCursorPosition(parent.LastChild is { } lastChild
+                ? CursorTarget.After(lastChild.LastId) 
+                : CursorTarget.StartOf(parent.Id));
             
             return;
         }
