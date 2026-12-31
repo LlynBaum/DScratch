@@ -13,21 +13,21 @@ internal class MoveRangeStep(NodeId? start, NodeId? end, DNode targetParent, Nod
 
         var existingFirstChild = targetOriginId is null ? targetParent.FirstChild : null;
         var targetOrigin = GetNodeOrDefault(targetOriginId);
-        if (targetOrigin is TextNode targetOriginTextNode)
+        if (targetOrigin is TextBaseNode targetOriginTextNode)
         {
             (targetOrigin, var stepDiffs) = GetLeftSplitPart(transaction, document, targetOriginTextNode, targetOriginId!.Value);
             steps.AddRange(stepDiffs);
         }
         
         var startNode = GetNodeOrDefault(start);
-        if (startNode is TextNode startTextNode)
+        if (startNode is TextBaseNode startTextNode)
         {
             (startNode, var stepDiffs) = GetRightSplitPart(transaction, document, startTextNode, start!.Value);
             steps.AddRange(stepDiffs);
         }
         
         var endNode = GetNodeOrDefault(end);
-        if (endNode is TextNode endTextNode)
+        if (endNode is TextBaseNode endTextNode)
         {
             (endNode, var stepDiffs) = GetRightSplitPart(transaction, document, endTextNode, end!.Value);
             steps.AddRange(stepDiffs);
@@ -115,7 +115,7 @@ internal class MoveRangeStep(NodeId? start, NodeId? end, DNode targetParent, Nod
         steps.AddRange(current.ToMoveStep());
     }
     
-    private static (DNode Node, IReadOnlyList<StepDiff?> StepDiffs) GetRightSplitPart(IRunningTransaction transaction, DScratchDocument document, TextNode textNode, NodeId nodeId)
+    private static (DNode Node, IReadOnlyList<StepDiff?> StepDiffs) GetRightSplitPart(IRunningTransaction transaction, DScratchDocument document, TextBaseNode textNode, NodeId nodeId)
     {
         if (textNode.Length == 1)
         {
@@ -134,7 +134,7 @@ internal class MoveRangeStep(NodeId? start, NodeId? end, DNode targetParent, Nod
         return (splitNode, steps);
     }
     
-    private static (DNode Node, IReadOnlyList<StepDiff?> StepDiffs) GetLeftSplitPart(IRunningTransaction transaction, DScratchDocument document, TextNode textNode, NodeId nodeId)
+    private static (DNode Node, IReadOnlyList<StepDiff?> StepDiffs) GetLeftSplitPart(IRunningTransaction transaction, DScratchDocument document, TextBaseNode textNode, NodeId nodeId)
     {
         if (textNode.Length == 1 || textNode.LastId == nodeId)
         {

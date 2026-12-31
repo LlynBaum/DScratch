@@ -13,14 +13,14 @@ internal class UpdateMarkStep(NodeId? start, NodeId? end, MarkKey key, string va
         var steps = new List<StepDiff?>();
         
         var startNode = GetNodeOrDefault(start);
-        if (startNode is TextNode startTextNode)
+        if (startNode is TextBaseNode startTextNode)
         {
             (startNode, var stepDiffs) = GetRightSplitPart(transaction, document, startTextNode, start!.Value);
             steps.AddRange(stepDiffs);
         }
         
         var endNode = GetNodeOrDefault(end);
-        if (endNode is TextNode endTextNode)
+        if (endNode is TextBaseNode endTextNode)
         {
             (endNode, var stepDiffs) = GetRightSplitPart(transaction, document, endTextNode, end!.Value);
             steps.AddRange(stepDiffs);
@@ -75,7 +75,7 @@ internal class UpdateMarkStep(NodeId? start, NodeId? end, MarkKey key, string va
         }
     }
     
-    private static (DNode Node, IReadOnlyList<StepDiff?> StepDiffs) GetRightSplitPart(IRunningTransaction transaction, DScratchDocument document, TextNode textNode, NodeId nodeId)
+    private static (DNode Node, IReadOnlyList<StepDiff?> StepDiffs) GetRightSplitPart(IRunningTransaction transaction, DScratchDocument document, TextBaseNode textNode, NodeId nodeId)
     {
         if (textNode.Length == 1)
         {

@@ -232,7 +232,7 @@ public class DNodeTests
         var builder = new TreeBuilder();
         var block = builder.TestBlockElementNode(t =>
         {
-            var inline = t.TestInlineElementNode(tt =>
+            var inline = t.TestNode(tt =>
             {
                 node = tt.Text("a");
                 node.SetMark(MarkKey.FontWeight, "400");

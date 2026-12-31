@@ -43,15 +43,14 @@ public class TreeBuilder : TreeBuilder.ITextTreeBuilder
     
     public TextNode Text(string value)
     {
-        var text = factory.String(value, previousChild?.LastId, null);
+        var text = factory.String(previousChild?.LastId, null, value);
         Append(text);
         return text;
     }
 
-    public LinkNode Link(string href, string target = "_self", Action<ITextTreeBuilder>? configureChildNodes = null)
+    public LinkNode Link(string value, string href, string target = "_self")
     {
-        var link = factory.LinkNode(previousChild?.LastId, null, href, target);
-        configureChildNodes?.Invoke(GetChildTreeBuilder(link));
+        var link = factory.LinkNode(previousChild?.LastId, null, value, href, target);
         Append(link);
         return link;
     }
@@ -75,14 +74,6 @@ public class TreeBuilder : TreeBuilder.ITextTreeBuilder
     public TestNode TestNode(Action<TreeBuilder>? configureChildNodes = null)
     {
         var testNode = new TestNode(IdGenerator.GetNextId(), previousChild?.Id, null);
-        configureChildNodes?.Invoke(GetChildTreeBuilder(testNode));
-        Append(testNode);
-        return testNode;
-    }
-    
-    public TestInlineElementNode TestInlineElementNode(Action<TreeBuilder>? configureChildNodes = null)
-    {
-        var testNode = new TestInlineElementNode(IdGenerator.GetNextId(), previousChild?.Id, null);
         configureChildNodes?.Invoke(GetChildTreeBuilder(testNode));
         Append(testNode);
         return testNode;
@@ -120,8 +111,8 @@ public class TreeBuilder : TreeBuilder.ITextTreeBuilder
     {
         TextNode Text(string value);
 
-        LinkNode Link(string href, string target = "_self", Action<ITextTreeBuilder>? configureChildNodes = null);
+        LinkNode Link(string value, string href, string target = "_self");
 
-        TestInlineElementNode TestInlineElementNode(Action<TreeBuilder>? configureChildNodes = null);
+        TestNode TestNode(Action<TreeBuilder>? configureChildNodes = null);
     }
 }

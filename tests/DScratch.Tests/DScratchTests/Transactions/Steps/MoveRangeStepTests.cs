@@ -31,7 +31,7 @@ public class MoveRangeStepTests
         TextNode sibling2 = null!;
             
         // 0: Parent Element
-        var parent = builder.TestInlineElementNode(t =>
+        var parent = builder.Paragraph(t =>
         {
             text1 = t.Text("a");
             text2 = t.Text("b");
@@ -40,7 +40,7 @@ public class MoveRangeStepTests
             text5 = t.Text("e");
         });
         
-        var newParent = builder.TestInlineElementNode(t =>
+        var newParent = builder.Paragraph(t =>
         {
             newSibling = t.Text("1");
             sibling2 = t.Text("2");
@@ -111,7 +111,7 @@ public class MoveRangeStepTests
         TextNode sibling2 = null!;
             
         // 0: Parent Element
-        var parent = builder.TestInlineElementNode(t =>
+        var parent = builder.Paragraph(t =>
         {
             text1 = t.Text("a");
             text2 = t.Text("b");
@@ -120,7 +120,7 @@ public class MoveRangeStepTests
             text5 = t.Text("e"); 
         });
         
-        var newParent = builder.TestInlineElementNode(t =>
+        var newParent = builder.Paragraph(t =>
         {
             newSibling = t.Text("1");
             sibling2 = t.Text("2");
@@ -191,7 +191,7 @@ public class MoveRangeStepTests
         TextNode sibling2 = null!;
             
         // 0: Parent Element
-        var parent = builder.TestInlineElementNode(t =>
+        var parent = builder.Paragraph(t =>
         {
             text1 = t.Text("a");
             text2 = t.Text("b");
@@ -200,7 +200,7 @@ public class MoveRangeStepTests
             text5 = t.Text("e"); 
         });
         
-        var newParent = builder.TestInlineElementNode(t =>
+        var newParent = builder.Paragraph(t =>
         {
             newSibling = t.Text("1");
             sibling2 = t.Text("2");
@@ -271,7 +271,7 @@ public class MoveRangeStepTests
         TextNode sibling2 = null!;
             
         // 0: Parent Element
-        var parent = builder.TestInlineElementNode(t =>
+        var parent = builder.Paragraph(t =>
         {
             text1 = t.Text("a");
             text2 = t.Text("b");
@@ -280,7 +280,7 @@ public class MoveRangeStepTests
             text5 = t.Text("e"); 
         });
         
-        var newParent = builder.TestInlineElementNode(t =>
+        var newParent = builder.Paragraph(t =>
         {
             sibling1 = t.Text("1");
             sibling2 = t.Text("2");
@@ -351,7 +351,7 @@ public class MoveRangeStepTests
         TextNode sibling2 = null!;
             
         // 0: Parent Element
-        var parent = builder.TestInlineElementNode(t =>
+        var parent = builder.Paragraph(t =>
         {
             text1 = t.Text("a");
             text2 = t.Text("b");
@@ -361,7 +361,7 @@ public class MoveRangeStepTests
             text5 = t.Text("e"); 
         });
         
-        var newParent = builder.TestInlineElementNode(t =>
+        var newParent = builder.Paragraph(t =>
         {
             sibling1 = t.Text("1");
             sibling2 = t.Text("2");
@@ -425,7 +425,7 @@ public class MoveRangeStepTests
         TextNode sibling2 = null!;
             
         // 0: Parent Element
-        var parent = builder.TestInlineElementNode(t =>
+        var parent = builder.Paragraph(t =>
         {
             text1 = t.Text("a");
             text2 = t.Text("b");
@@ -435,7 +435,7 @@ public class MoveRangeStepTests
             text5 = t.Text("e"); 
         });
         
-        var newParent = builder.TestInlineElementNode(t =>
+        var newParent = builder.Paragraph(t =>
         {
             sibling1 = t.Text("1");
             sibling2 = t.Text("2");
@@ -498,7 +498,7 @@ public class MoveRangeStepTests
         TextNode sibling1 = null!;
         TextNode sibling2 = null!;
         
-        var parent = builder.TestInlineElementNode(t =>
+        var parent = builder.Paragraph(t =>
         {
             text1 = t.Text("a");
             text2 = t.Text("b");
@@ -508,7 +508,7 @@ public class MoveRangeStepTests
             text5 = t.Text("e"); 
         });
         
-        var newParent = builder.TestInlineElementNode(t =>
+        var newParent = builder.Paragraph(t =>
         {
             sibling1 = t.Text("1");
             sibling2 = t.Text("2");
@@ -566,12 +566,12 @@ public class MoveRangeStepTests
         TextNode text = null!;
         TextNode sibling = null!;
         
-        var parent = builder.TestInlineElementNode(t =>
+        var parent = builder.Paragraph(t =>
         {
             text = t.Text("abcd");
         });
         
-        var newParent = builder.TestInlineElementNode(t =>
+        var newParent = builder.Paragraph(t =>
         {
             sibling = t.Text("12");
         });
@@ -636,14 +636,14 @@ public class MoveRangeStepTests
         TextNode text3 = null!;
         TextNode sibling = null!;
         
-        var parent = builder.TestInlineElementNode(t =>
+        var parent = builder.Paragraph(t =>
         {
             text1 = t.Text("ab");
             t.Text("cd");
             text3 = t.Text("ef");
         });
         
-        var newParent = builder.TestInlineElementNode(t =>
+        var newParent = builder.Paragraph(t =>
         {
             sibling = t.Text("12");
         });

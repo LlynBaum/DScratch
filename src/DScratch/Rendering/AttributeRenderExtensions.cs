@@ -9,8 +9,15 @@ public static class AttributeRenderExtensions
     {
         public StepDiff? ToAttributeUpdate()
         {
-            var attributes = node.GetAttributes();
-            return attributes is null ? null : new StepDiff.UpdateAttributesDiff(node.Id.Value, attributes);
+            return node switch
+            {
+                LinkNode linkNode => new StepDiff.UpdateAttributesDiff(node.Id.Value, new Dictionary<string, string>
+                {
+                    { "href", linkNode.Href },
+                    { "target", linkNode.Target },
+                }),
+                _ => null,
+            };
         }
     }
 }

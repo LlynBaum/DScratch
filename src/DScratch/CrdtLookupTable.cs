@@ -8,11 +8,11 @@ public class CrdtLookupTable
     private readonly Dictionary<NodeId, DNode> structuralNodes = new Dictionary<NodeId, DNode>();
      
     // O(log N) Lookup for characters inside text runs, segmented by client
-    private readonly Dictionary<string, List<TextNode>> nodesByClient = new Dictionary<string, List<TextNode>>();
+    private readonly Dictionary<string, List<TextBaseNode>> nodesByClient = new Dictionary<string, List<TextBaseNode>>();
 
     public void Add(DNode node)
     {
-        if (node is not TextNode textNode)
+        if (node is not TextBaseNode textNode)
         {
             structuralNodes[node.Id] = node;
             return;
@@ -75,7 +75,7 @@ public class CrdtLookupTable
 
     public void Remove(DNode node)
     {
-        if (node is not TextNode textNode)
+        if (node is not TextBaseNode textNode)
         {
             structuralNodes.Remove(node.Id);
             return;

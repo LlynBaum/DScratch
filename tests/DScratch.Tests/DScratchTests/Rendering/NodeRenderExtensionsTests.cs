@@ -61,7 +61,7 @@ public class NodeRenderExtensionsTests
             ParagraphNode paragraph = null!;
 
             // 0: Parent Element
-            builder.TestInlineElementNode(t =>
+            builder.TestBlockElementNode(t =>
             {
                 t.TestNode(); // 1: Empty node sibling
                 
@@ -123,7 +123,7 @@ public class NodeRenderExtensionsTests
             ParagraphNode paragraph = null!;
 
             // 0: Parent Element
-            builder.TestInlineElementNode(t =>
+            builder.TestBlockElementNode(t =>
             {
                 t.TestNode(); // 1: Empty node sibling
                 
@@ -133,11 +133,8 @@ public class NodeRenderExtensionsTests
                     p.Text("a"); // 3: TextNode
                     
                     // 4: TestInlineElementNode
-                    p.Link("", "",  te =>
-                    {
-                        te.Text("b"); // 5: TextNode
-                        te.Text("f").Delete();
-                    });
+                    p.Link("b", "", "");
+                    p.Link("f", "", "").Delete();
                     
                     p.Text("c"); // 7: TextNode
                 });
@@ -256,12 +253,12 @@ public class NodeRenderExtensionsTests
         {
             // Arrange
             var builder = new TreeBuilder();
-            TestInlineElementNode testElement = null!;
+            TestBlockElementNode testElement = null!;
             
             // 0: Parent Element
-            builder.TestInlineElementNode(t =>
+            builder.TestBlockElementNode(t =>
             {
-                testElement = t.TestInlineElementNode(); // 1: Target Element
+                testElement = t.TestBlockElementNode(); // 1: Target Element
             });
             
             // Act

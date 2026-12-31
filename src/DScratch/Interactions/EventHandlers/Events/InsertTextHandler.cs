@@ -21,10 +21,10 @@ internal class InsertTextHandler(IDScratchService dScratchService) : EventWithSe
         }
         
         var marks = GetMarks(transaction);
-        var textNode = transaction.NodeFactory.String(
-            value: keyPressInfo.Data,
+        var textNode = transaction.NodeFactory.String( // TODO: Check if within a LinkNode then create a Link as well
             origin: Context.AnchorNodeId,
             rightOrigin: Context.RightAnchorNodeId,
+            value: keyPressInfo.Data,
             initMarks: marks);
         transaction.Insert(textNode, Context.GetParent());
         transaction.AddCursorPosition(CursorTarget.After(textNode.LastId));

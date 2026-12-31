@@ -8,8 +8,8 @@ internal static class SplitTextHelper
     internal static IReadOnlyList<StepDiff?> GenerateSplitSteps(
         IRunningTransaction transaction,
         DScratchDocument document,
-        TextNode node,
-        TextNode splitNode,
+        TextBaseNode node,
+        TextBaseNode splitNode,
         int offset)
     {
         if (splitNode.IsDeleted)

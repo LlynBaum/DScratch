@@ -14,7 +14,7 @@ public class RemoveLinkHandler(IDScratchService dScratchService) : CommandBase<R
         }
         
         var anchor = transaction.Document.FindNodeOrDefault(cursorInfo.AnchorNodeId);
-        var linkNode = FindLinkNode(anchor);
+        var linkNode = FindLinkNode(anchor); // TODO: Link Nodes can now be fragmented, so we have to check left and right for them as well
         if (linkNode is null)
         {
             return;

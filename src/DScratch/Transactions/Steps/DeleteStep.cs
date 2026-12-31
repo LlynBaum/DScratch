@@ -10,7 +10,7 @@ internal class DeleteStep(NodeId nodeId) : IStep
         var node = document.FindNodeOrDefault(nodeId) ?? throw new ArgumentException($"Could not find node {nodeId}");
 
         var stepDiffs = new List<StepDiff?>();
-        if (node is TextNode textNode)
+        if (node is TextBaseNode textNode)
         {
             var result = SplitTextNode(transaction, document, textNode, nodeId);
             node = result.Node;
@@ -23,7 +23,7 @@ internal class DeleteStep(NodeId nodeId) : IStep
         return stepDiffs;
     }
 
-    private static (DNode Node, IReadOnlyList<StepDiff?> StepDiffs) SplitTextNode(IRunningTransaction transaction, DScratchDocument document, TextNode textNode, NodeId nodeId)
+    private static (DNode Node, IReadOnlyList<StepDiff?> StepDiffs) SplitTextNode(IRunningTransaction transaction, DScratchDocument document, TextBaseNode textNode, NodeId nodeId)
     {
         if (textNode.Length == 1)
         {

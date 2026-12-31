@@ -30,7 +30,7 @@ internal class DeleteRangeStep(NodeId? start, NodeId? end) : IStep
         var nearestBlock = nearestBlockStart ?? nearestBlockEnd!;
 
         DNode firstNodeToDelete;
-        if (startNode is TextNode startTextNode)
+        if (startNode is TextBaseNode startTextNode)
         {
             var (node, stepDiffs) = SplitTextNode(transaction, document, startTextNode, start!.Value);
             steps.AddRange(stepDiffs);
@@ -47,7 +47,7 @@ internal class DeleteRangeStep(NodeId? start, NodeId? end) : IStep
         }
 
         DNode? lastNodeToDelete;
-        if (endNode is TextNode endTextNode)
+        if (endNode is TextBaseNode endTextNode)
         {
             var (node, stepDiffs) = SplitTextNode(transaction, document, endTextNode, end!.Value);
             steps.AddRange(stepDiffs);
@@ -101,7 +101,7 @@ internal class DeleteRangeStep(NodeId? start, NodeId? end) : IStep
         return current;
     }
     
-    private static (DNode Node, IReadOnlyList<StepDiff?> StepDiffs) SplitTextNode(IRunningTransaction transaction, DScratchDocument document, TextNode textNode, NodeId nodeId)
+    private static (DNode Node, IReadOnlyList<StepDiff?> StepDiffs) SplitTextNode(IRunningTransaction transaction, DScratchDocument document, TextBaseNode textNode, NodeId nodeId)
     {
         if (textNode.Length == 1)
         {

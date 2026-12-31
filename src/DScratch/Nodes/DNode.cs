@@ -23,7 +23,7 @@ public abstract class DNode(NodeId id, NodeId? origin, NodeId? rightOrigin, List
 
     public DNode? Parent { get; private set; }
 
-    public DNode? ParentElement => Parent is IElement or null ? Parent : Parent.ParentElement;
+    public DNode? ParentBlock => Parent is IBlockElement or null ? Parent : Parent.ParentBlock;
     
     public IReadOnlyList<DNode> ChildNodes => allChildNodes;
     
@@ -54,7 +54,7 @@ public abstract class DNode(NodeId id, NodeId? origin, NodeId? rightOrigin, List
         RightOrigin = rightOrigin;
     }
     
-    public void InsertAt(int index, TextNode node)
+    public void InsertAt(int index, DNode node)
     {
         node.Parent = this;
         allChildNodes.Insert(index, node);
@@ -187,10 +187,10 @@ public abstract class DNode(NodeId id, NodeId? origin, NodeId? rightOrigin, List
 
     public DNode GetNearestBlock()
     {
-        var current = ParentElement;
+        var current = ParentBlock;
         while (current is not null and not IBlockElement)
         {
-            current = current.ParentElement;
+            current = current.ParentBlock;
         }
 
         return current ?? throw new InvalidOperationException("Node does not have a Block Parent.");
@@ -231,6 +231,4 @@ public abstract class DNode(NodeId id, NodeId? origin, NodeId? rightOrigin, List
             childNode.Parent = this;
         }
     }
-
-    public virtual Dictionary<string, string>? GetAttributes() => null;
 }

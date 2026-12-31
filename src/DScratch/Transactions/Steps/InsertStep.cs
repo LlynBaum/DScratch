@@ -31,7 +31,7 @@ internal class InsertStep(DNode node, DNode parent) : IStep
                 throw new InvalidOperationException($"Origin {originNode.Id} has Parent {originNode.Parent?.Id} but expected {parent.Id}");
             }
             
-            if (originNode.LastId != node.Origin && originNode is TextNode textNode)
+            if (originNode.LastId != node.Origin && originNode is TextBaseNode textNode)
             {
                 var offset = (int)(node.Origin.Value.Clock - textNode.Id.Clock + 1);
                 if (textNode.Length != offset)
@@ -53,7 +53,7 @@ internal class InsertStep(DNode node, DNode parent) : IStep
                 throw new InvalidOperationException($"Right Origin {rightOriginNode.Id} has Parent {rightOriginNode.Parent?.Id} but expected {parent.Id}");
             }
             
-            if (rightOriginNode.Id != node.RightOrigin && rightOriginNode is TextNode textNode)
+            if (rightOriginNode.Id != node.RightOrigin && rightOriginNode is TextBaseNode textNode)
             {
                 var offset = (int)(node.RightOrigin.Value.Clock - textNode.Id.Clock);
                 if (textNode.Length != offset)

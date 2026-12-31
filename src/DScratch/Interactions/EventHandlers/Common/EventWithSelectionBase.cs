@@ -21,7 +21,7 @@ internal abstract class EventWithSelectionBase(IDScratchService dScratchService)
 
         if (keyPressInfo.CursorInfo.Direction is SelectionDirection.None)
         {
-            if (targetNode is TextNode targetTextNode)
+            if (targetNode is TextBaseNode targetTextNode)
             {
                 if (keyPressInfo.CursorInfo.FocusOffset > 0)
                 {
@@ -73,9 +73,9 @@ internal abstract class EventWithSelectionBase(IDScratchService dScratchService)
         return dScratchService.Apply(transaction);
     }
 
-    private static (TextNode? Node, int Offset) SearchTextNode(DNode targetNode, CursorInfo cursor)
+    private static (TextBaseNode? Node, int Offset) SearchTextNode(DNode targetNode, CursorInfo cursor)
     {
-        var walker = new TreeWalker<TextNode>(targetNode);
+        var walker = new TreeWalker<TextBaseNode>(targetNode);
 
         var node = walker.NextNode();
         var offset = 0;

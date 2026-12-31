@@ -15,7 +15,7 @@ public interface INodeFactory
 
     HeadingNode HeadingFrom(DNode node, HeadingLevel headingLevel);
 
-    LinkNode LinkNode(NodeId? origin, NodeId? rightOrigin, string href, string target, IReadOnlyDictionary<MarkKey, string>? initMarks = null);
+    LinkNode LinkNode(NodeId? origin, NodeId? rightOrigin, string value, string href, string target, IReadOnlyDictionary<MarkKey, string>? initMarks = null);
     
-    TextNode String(string value, NodeId? origin, NodeId? rightOrigin, IReadOnlyDictionary<MarkKey, string>? initMarks = null);
+    TextNode String(NodeId? origin, NodeId? rightOrigin, string value, IReadOnlyDictionary<MarkKey, string>? initMarks = null);
 }

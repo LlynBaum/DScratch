@@ -1,11 +1,10 @@
-using DScratch.Interactions;
 using DScratch.Nodes;
 
 namespace DScratch.Transactions;
 
 public static class CleanUpHelper
 {
-    public static bool CanMergeWithPrevious(TextNode node, out TextNode origin)
+    public static bool CanMergeWithPrevious(TextNode node, out TextNode origin) // TODO: use TextBaseNode and check links having same values
     {
         if (node.PreviousSibling() is not TextNode previousTextNode)
         {

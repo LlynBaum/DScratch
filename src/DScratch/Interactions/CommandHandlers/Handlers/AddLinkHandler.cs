@@ -61,11 +61,9 @@ public class AddLinkHandler(IDScratchService dScratchService) : CommandBase<AddL
 
         void CreateLink(NodeId? origin, NodeId? rightOrigin, DNode parent)
         {
-            var linkNode = transaction.NodeFactory.LinkNode(origin, rightOrigin, command.Href, command.Target);
-            var text = transaction.NodeFactory.String(command.DisplayText, null, null);
+            var linkNode = transaction.NodeFactory.LinkNode(origin, rightOrigin, command.DisplayText, command.Href, command.Target);
             transaction.Insert(linkNode, parent);
-            transaction.Insert(text, linkNode);
-            transaction.AddCursorPosition(CursorTarget.After(text.LastId));
+            transaction.AddCursorPosition(CursorTarget.After(linkNode.LastId));
         }
     }
 

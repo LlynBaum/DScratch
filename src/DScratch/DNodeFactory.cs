@@ -31,14 +31,21 @@ internal class DNodeFactory(INodeIdGenerator nodeIdGenerator) : INodeFactory
         return new HeadingNode(headingLevel, node.Id, node.Origin, node.RightOrigin, [..node.ChildNodes]);
     }
 
-    public LinkNode LinkNode(NodeId? origin, NodeId? rightOrigin, string href, string target, IReadOnlyDictionary<MarkKey, string>? initMarks = null)
+    public LinkNode LinkNode(NodeId? origin, NodeId? rightOrigin, string value, string href, string target, IReadOnlyDictionary<MarkKey, string>? initMarks = null)
     {
-        var node = new LinkNode(nodeIdGenerator.GetNextId(), origin, rightOrigin, href, target);
-        if(initMarks is not null) node.CopyMarks(initMarks);
-        return node;
+        if (value.Length == 0)
+        {
+            throw new InvalidOperationException("A TextNode must have at least 1 character.");
+        }
+        
+        var nodeId = nodeIdGenerator.TakeIds(value.Length);
+        var linkNode = new LinkNode(nodeId, origin, rightOrigin, href, target);
+        linkNode.AddText(value);
+        if(initMarks is not null) linkNode.CopyMarks(initMarks);
+        return linkNode;
     }
 
-    public TextNode String(string value, NodeId? origin, NodeId? rightOrigin, IReadOnlyDictionary<MarkKey, string>? initMarks = null)
+    public TextNode String(NodeId? origin, NodeId? rightOrigin, string value, IReadOnlyDictionary<MarkKey, string>? initMarks = null)
     {
         if (value.Length == 0)
         {

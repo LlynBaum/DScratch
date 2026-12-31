@@ -1,6 +1,7 @@
 using DScratch.Interactions;
 using DScratch.Nodes;
 using DScratch.Tests.Helpers;
+using DScratch.Tests.Helpers.TestNodes;
 using DScratch.Transactions.Cursor;
 
 namespace DScratch.Tests.DScratchTests.Transactions.Cursor;
@@ -271,14 +272,14 @@ public class CursorResolverTests
             [Values(true, false)] bool deleteTarget)
         {
             // Arrange
-            LinkNode deletedLink = null!;
+            TestNode deletedLink = null!;
             TextNode targetText = null!;
             
             var previousParent = builder.Paragraph();
             var deletedParent = builder.Paragraph(p =>
             {
                 p.Text("active-before-link");
-                deletedLink = p.Link("https://example.com", configureChildNodes: l =>
+                deletedLink = p.TestNode(configureChildNodes: l =>
                 {
                     l.Text("active-before-target");
                     targetText = l.Text("target");

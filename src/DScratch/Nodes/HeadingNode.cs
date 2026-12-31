@@ -7,11 +7,9 @@ public class HeadingNode(HeadingLevel headingLevel, NodeId id, NodeId? origin, N
 {
     public HeadingLevel HeadingLevel { get; } = headingLevel;
     
-    public int GetTextLength() => DNodeHelper.GetTextLength(this);
-    
     internal override void InsertChild(DNode node)
     {
-        if (!node.IsTextOrInline())
+        if (node is not TextBaseNode)
         {
             throw new InvalidOperationException("Can only insert text or inline elements into block node.");
         }

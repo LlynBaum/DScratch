@@ -24,7 +24,7 @@ public class DeleteStepTests
         DNode node3 = null!;
         builder.TestNode(t =>
         {
-            node3 = t.TestInlineElementNode();
+            node3 = t.TestNode();
             t.TestNode();
             t.TestNode();
         });
@@ -48,7 +48,7 @@ public class DeleteStepTests
         builder.TestNode();
         
         TextNode textNode = null!;
-        var parent = builder.TestInlineElementNode(t =>
+        var parent = builder.Paragraph(t =>
         {
             textNode = t.Text("abc");
             t.Text("d");
@@ -86,7 +86,7 @@ public class DeleteStepTests
         builder.TestNode();
         
         TextNode textNode = null!;
-        var parent = builder.TestInlineElementNode(t =>
+        var parent = builder.Paragraph(t =>
         {
             textNode = t.Text("abc");
             t.Text("d");
@@ -122,7 +122,7 @@ public class DeleteStepTests
         builder.TestNode();
         
         TextNode textNode = null!;
-        var parent = builder.TestInlineElementNode(t =>
+        var parent = builder.Paragraph(t =>
         {
             textNode = t.Text("abc");
             t.Text("d");

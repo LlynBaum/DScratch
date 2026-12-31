@@ -46,7 +46,7 @@ public class UpdateMarkStepTest
         TextNode text3 = null!;
         TextNode text4 = null!;
         TextNode text5 = null!;
-        var parent = builder.TestInlineElementNode(t =>
+        var parent = builder.Paragraph(t =>
         {
             text1 = t.Text("a");
             text2 = t.Text("b");
@@ -82,7 +82,7 @@ public class UpdateMarkStepTest
         TextNode text3 = null!;
         TextNode text4 = null!;
         TextNode text5 = null!;
-        var parent = builder.TestInlineElementNode(t =>
+        var parent = builder.Paragraph(t =>
         {
             text1 = t.Text("a");
             text2 = t.Text("b");
@@ -118,7 +118,7 @@ public class UpdateMarkStepTest
         TextNode text3 = null!;
         TextNode text4 = null!;
         TextNode text5 = null!;
-        var parent = builder.TestInlineElementNode(t =>
+        var parent = builder.Paragraph(t =>
         {
             text1 = t.Text("a");
             text2 = t.Text("b");
@@ -150,12 +150,11 @@ public class UpdateMarkStepTest
     {
         // Arrange
         TextNode text1 = null!;
-        TextNode text2 = null!;
         TextNode text3 = null!;
-        var parent = builder.TestInlineElementNode(t =>
+        var parent = builder.Paragraph(t =>
         {
             text1 = t.Text("ab");
-            text2 = t.Text("cd");
+            t.Text("cd");
             text3 = t.Text("ef");
         });
         

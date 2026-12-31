@@ -36,14 +36,11 @@ public class UpdateLinkHandlerTest
         LinkNode node = null!;
         builder.Paragraph(t =>
         {
-            node = t.Link("dscratch.darki.dev", "_blank", tt =>
-            {
-                tt.Text("abc");
-            });
+            node = t.Link("abc", "dscratch.darki.dev", "_blank");
         });
         
         // Act
-        var keyPressInfo = KeyPressInfoHelper.GetKeyPressInfo(node.FirstChild!.Id, 1, node.FirstChild!.Id, 2);
+        var keyPressInfo = KeyPressInfoHelper.GetKeyPressInfo(node.Id, 1, node.Id, 2);
         var result = handler.Execute(keyPressInfo.CursorInfo!, new UpdateLinkCommand("www.google.com","_self"));
 
         // Assert
@@ -62,18 +59,15 @@ public class UpdateLinkHandlerTest
         LinkNode node = null!;
         builder.Paragraph(t =>
         {
-            node = t.Link("dscratch.darki.dev", "_blank", tt =>
-            {
-                tt.Text("abc");
-            });
+            node = t.Link("abc", "dscratch.darki.dev", "_blank");
         });
         
         // Act
         var result = handler.Execute(new CursorInfo
         {
-            AnchorId = node.FirstChild!.Id.Value,
+            AnchorId = node.Id.Value,
             AnchorOffset = 0,
-            FocusId = node.FirstChild!.Id.Value,
+            FocusId = node.Id.Value,
             FocusOffset = 0
         }, new UpdateLinkCommand("www.google.com","_self"));
 

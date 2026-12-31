@@ -1,23 +1,11 @@
-using DScratch.Nodes.NodeTypes;
-
 namespace DScratch.Nodes;
 
-public class LinkNode(NodeId id, NodeId? origin, NodeId? rightOrigin, string href, string target, List<DNode>? childNodes = null) 
-    : DNode(id, origin, rightOrigin, childNodes), IInlineElement
+public class LinkNode(NodeId id, NodeId? origin, NodeId? rightOrigin, string href, string target, string content = "") 
+    : TextBaseNode(id, origin, rightOrigin, content)
 {
     public string Href { get; private set; } = href;
 
     public string Target { get; private set; } = target;
-    
-    internal override void InsertChild(DNode node)
-    {
-        if (!node.IsTextOrInline())
-        {
-            throw new InvalidOperationException("Can only insert text or inline elements into block node.");
-        }
-        
-        base.InsertChild(node);
-    }
 
     public Action CreateUpdate(string? commandHref, string? commandTarget)
     {
@@ -27,13 +15,9 @@ public class LinkNode(NodeId id, NodeId? origin, NodeId? rightOrigin, string hre
             Target = commandTarget ?? Target;
         };
     }
-
-    public override Dictionary<string, string> GetAttributes()
+    
+    protected override TextBaseNode CreateCopy(NodeId id, NodeId? origin, NodeId? rightOrigin, string content)
     {
-        return new Dictionary<string, string>
-        {
-            { "href", Href },
-            { "target", Target }
-        };
+        return new LinkNode(id, origin, rightOrigin, Href, Target, content);
     }
 }

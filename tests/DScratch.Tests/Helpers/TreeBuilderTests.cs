@@ -29,19 +29,19 @@ public class TreeBuilderTests
             text3P2 = t.Text("t3");
         });
         
-        TestInlineElementNode inlineElement = null!;
-        TextNode textInlineElement = null!;
         ParagraphNode paragraph3 = null!;
+        TextNode textInlineElement = null!;
+        ParagraphNode paragraph4 = null!;
         TextNode textP3 = null!;
         var blockElement = treeBuilder.TestBlockElementNode(t =>
         {
             Assert.That(t.Root, Is.EqualTo(treeBuilder.Root));
-            inlineElement = t.TestInlineElementNode(t2 =>
+            paragraph3 = t.Paragraph(t2 =>
             {
                 Assert.That(t2.Root, Is.EqualTo(treeBuilder.Root));
                 textInlineElement = t2.Text("inline text");
             });
-            paragraph3 = t.Paragraph(t2 =>
+            paragraph4 = t.Paragraph(t2 =>
             {
                 Assert.That(t2.Root, Is.EqualTo(treeBuilder.Root));
                 textP3 = t2.Text("abc");
@@ -100,21 +100,21 @@ public class TreeBuilderTests
             Assert.That(blockElement.RightOrigin, Is.Null);
             
             Assert.That(blockElement.ChildNodes, Has.Count.EqualTo(2));
-            Assert.That(blockElement.ChildNodes, Is.EquivalentTo([(DNode)inlineElement, paragraph3]));
+            Assert.That(blockElement.ChildNodes, Is.EquivalentTo([(DNode)paragraph3, paragraph4]));
             
-            Assert.That(inlineElement.ChildNodes, Has.Count.EqualTo(1));
-            Assert.That(inlineElement.ChildNodes, Is.EquivalentTo([textInlineElement]));
-            Assert.That(inlineElement.Origin, Is.Null);
-            Assert.That(inlineElement.RightOrigin, Is.Null);
-            Assert.That(textInlineElement.Parent, Is.EqualTo(inlineElement));
+            Assert.That(paragraph3.ChildNodes, Has.Count.EqualTo(1));
+            Assert.That(paragraph3.ChildNodes, Is.EquivalentTo([textInlineElement]));
+            Assert.That(paragraph3.Origin, Is.Null);
+            Assert.That(paragraph3.RightOrigin, Is.Null);
+            Assert.That(textInlineElement.Parent, Is.EqualTo(paragraph3));
             Assert.That(textInlineElement.TextContent, Is.EqualTo("inline text"));
             
             
-            Assert.That(paragraph3.ChildNodes, Has.Count.EqualTo(1));
-            Assert.That(paragraph3.ChildNodes, Is.EquivalentTo([textP3]));
-            Assert.That(paragraph3.Origin, Is.EqualTo(inlineElement.Id));
-            Assert.That(paragraph3.RightOrigin, Is.Null);
-            Assert.That(textP3.Parent, Is.EqualTo(paragraph3));
+            Assert.That(paragraph4.ChildNodes, Has.Count.EqualTo(1));
+            Assert.That(paragraph4.ChildNodes, Is.EquivalentTo([textP3]));
+            Assert.That(paragraph4.Origin, Is.EqualTo(paragraph3.Id));
+            Assert.That(paragraph4.RightOrigin, Is.Null);
+            Assert.That(textP3.Parent, Is.EqualTo(paragraph4));
             Assert.That(textP3.TextContent, Is.EqualTo("abc"));
         }
         

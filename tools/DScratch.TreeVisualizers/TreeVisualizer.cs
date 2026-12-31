@@ -35,7 +35,7 @@ public class TreeVisualizer(DNode root)
                 Console.WriteLine($"{IndentationChars}{node.GetType().Name}(ID: {node.Id}{deletedChar}) [{originId} - {rightOriginId}] --- \"{textNode.TextContent}\"");
                 break;
             case LinkNode linkNode:
-                Console.WriteLine($"{IndentationChars}{node.GetType().Name}(ID: {node.Id}{deletedChar}) [{originId} - {rightOriginId}] --- Href: \"{linkNode.Href}\"");
+                Console.WriteLine($"{IndentationChars}{node.GetType().Name}(ID: {node.Id}{deletedChar}) [{originId} - {rightOriginId}] --- Href: \"{linkNode.Href}\" | \"{linkNode.TextContent}\"");
                 break;
             default:
                 Console.WriteLine($"{IndentationChars}{node.GetType().Name}(ID: {node.Id}{deletedChar}) [{originId} - {rightOriginId}]");

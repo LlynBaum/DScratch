@@ -101,7 +101,7 @@ public class DNodeFactoryTests
         var nodeIdGen = new TestNodeIdGenerator();
         var factory = new DNodeFactory(nodeIdGen);
 
-        var result = factory.String("abc", testNode.Id, testNode2.Id);
+        var result = factory.String(testNode.Id, testNode2.Id, "abc");
         
         using (Assert.EnterMultipleScope())
         {
@@ -126,7 +126,7 @@ public class DNodeFactoryTests
         Assert.Throws<InvalidOperationException>(Act);
         return;
         
-        void Act() => factory.String("", testNode.Id, testNode2.Id);
+        void Act() => factory.String(testNode.Id, testNode2.Id, "");
     }
 
     [Test]
@@ -138,15 +138,31 @@ public class DNodeFactoryTests
         var nodeIdGen = new TestNodeIdGenerator();
         var factory = new DNodeFactory(nodeIdGen);
         
-        var result = factory.LinkNode(testNode.Id, testNode2.LastId, "www.ggogle.com", "_blank");
+        var result = factory.LinkNode(testNode.Id, testNode2.LastId, "Google", "www.ggogle.com", "_blank");
         
         using (Assert.EnterMultipleScope())
         {
             Assert.That(result.Id.Clock, Is.EqualTo(0));
+            Assert.That(result.TextContent, Is.EqualTo("Google"));
             Assert.That(result.Href, Is.EqualTo("www.ggogle.com"));
             Assert.That(result.Target, Is.EqualTo("_blank"));
             Assert.That(result.Origin, Is.EqualTo(testNode.Id));
             Assert.That(result.RightOrigin, Is.EqualTo(testNode2.Id));
         }
+    }
+    
+    [Test]
+    public void Link_ThrowsInvalidOperationException_WhenEmptyStringForContent()
+    {
+        var testNode = new TestNode(new NodeId(), null, null);
+        var testNode2 = new TestNode(new NodeId(), null, null);
+
+        var nodeIdGen = new TestNodeIdGenerator();
+        var factory = new DNodeFactory(nodeIdGen);
+
+        Assert.Throws<InvalidOperationException>(Act);
+        return;
+        
+        void Act() => factory.LinkNode(testNode.Id, testNode2.Id, "", "www.ggogle.com", "_blank");
     }
 }

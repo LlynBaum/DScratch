@@ -69,7 +69,7 @@ public class DTransactionTests
     public void DeleteNode_AddsDeleteStep()
     {
         // Act
-        var node = builder.TestInlineElementNode();
+        var node = builder.TestNode();
         transaction.Delete(node.Id);
         
         // Assert
@@ -89,8 +89,8 @@ public class DTransactionTests
 
         builder.Paragraph(t =>
         {
-            node = t.TestInlineElementNode();
-            node2 = t.TestInlineElementNode();
+            node = t.TestNode();
+            node2 = t.TestNode();
         });
         
         

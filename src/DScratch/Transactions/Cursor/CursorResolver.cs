@@ -73,7 +73,7 @@ public static class CursorResolver
             };
         }
 
-        if (node is not TextNode textNode)
+        if (node is not TextBaseNode textNode)
         {
             if (target.Edge is CursorEdge.Start)
             {
@@ -81,7 +81,7 @@ public static class CursorResolver
             }
 
             var deepest = GetDeepestActiveNode(node);
-            return (deepest.Id, deepest is TextNode tn ? tn.Length : 0);
+            return (deepest.Id, deepest is TextBaseNode tn ? tn.Length : 0);
         }
 
         var offset = target.Edge switch
@@ -99,7 +99,7 @@ public static class CursorResolver
         if (previousActiveSibling is null) return null;
         var target = GetDeepestActiveNode(previousActiveSibling);
 
-        var offset = target is TextNode tn ? tn.Length : 0;
+        var offset = target is TextBaseNode tn ? tn.Length : 0;
         return (target.Id, offset);
     }
 
@@ -107,9 +107,9 @@ public static class CursorResolver
     {
         for (var child = node.ActiveChildNodes.LastOrDefault(); child is not null; child = child.PreviousActiveSibling())
         {
-            if (child is TextNode) return child;
+            if (child is TextBaseNode) return child;
             var deeper = GetDeepestActiveNode(child);
-            if (deeper is TextNode) return deeper;
+            if (deeper is TextBaseNode) return deeper;
         }
 
         return node;

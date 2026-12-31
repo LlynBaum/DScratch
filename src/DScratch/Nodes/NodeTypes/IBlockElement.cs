@@ -1,3 +1,3 @@
 namespace DScratch.Nodes.NodeTypes;
 
-public interface IBlockElement : IElement;
+public interface IBlockElement : IDNode;

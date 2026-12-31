@@ -22,7 +22,7 @@ public class InsertStepTests
         builder.TestNode(); // ID "0"
         TextNode node3 = null!;
         TextNode node4 = null!;
-        var node2 = builder.TestInlineElementNode(t => // ID "1"
+        var node2 = builder.Paragraph(t => // ID "1"
         {
             node3 = t.Text("a"); // ID "2"
             node4 = t.Text("a"); // ID "3"
@@ -56,7 +56,7 @@ public class InsertStepTests
         var builder = new TreeBuilder();
         builder.TestNode(); // ID "0"
         TextNode node4 = null!;
-        var node2 = builder.TestInlineElementNode(t => // ID "1"
+        var node2 = builder.Paragraph(t => // ID "1"
         {
             t.Text("a"); // ID "2"
             node4 = t.Text("a"); // ID "3"
@@ -119,7 +119,7 @@ public class InsertStepTests
         // Arrange
         var builder = new TreeBuilder();
         TextNode node4 = null!;
-        var node2 = builder.TestInlineElementNode(t => // ID "0"
+        var node2 = builder.Paragraph(t => // ID "0"
         {
             node4 = t.Text("ab"); // ID "1"
         });
@@ -149,7 +149,7 @@ public class InsertStepTests
         // Arrange
         var builder = new TreeBuilder();
         TextNode node4 = null!;
-        var node2 = builder.TestInlineElementNode(t => // ID "0"
+        var node2 = builder.Paragraph(t => // ID "0"
         {
             node4 = t.Text("ab"); // ID "1"
         });
@@ -179,7 +179,7 @@ public class InsertStepTests
         // Arrange
         var builder = new TreeBuilder();
         TextNode node4 = null!;
-        var node2 = builder.TestInlineElementNode(t => // ID "0"
+        var node2 = builder.Paragraph(t => // ID "0"
         {
             node4 = t.Text("ab"); // ID "1"
         });

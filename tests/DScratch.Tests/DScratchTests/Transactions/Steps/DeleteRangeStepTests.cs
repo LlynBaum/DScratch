@@ -38,11 +38,11 @@ public class DeleteRangeStepTests
         DNode node5 = null!;
         builder.Paragraph(t =>
         {
-            node1 = t.TestInlineElementNode();
-            node2 = t.TestInlineElementNode();
-            node3 = t.TestInlineElementNode();
-            node4 = t.TestInlineElementNode();
-            node5 = t.TestInlineElementNode();
+            node1 = t.TestNode();
+            node2 = t.TestNode();
+            node3 = t.TestNode();
+            node4 = t.TestNode();
+            node5 = t.TestNode();
         });
         
         // Act
@@ -74,11 +74,11 @@ public class DeleteRangeStepTests
         DNode node5 = null!;
         builder.Paragraph(t =>
         {
-            node1 = t.TestInlineElementNode();
-            node2 = t.TestInlineElementNode();
-            node3 = t.TestInlineElementNode();
-            node4 = t.TestInlineElementNode();
-            node5 = t.TestInlineElementNode();
+            node1 = t.TestNode();
+            node2 = t.TestNode();
+            node3 = t.TestNode();
+            node4 = t.TestNode();
+            node5 = t.TestNode();
         });
         
         // Act
@@ -110,11 +110,11 @@ public class DeleteRangeStepTests
         DNode node5 = null!;
         builder.Paragraph(t =>
         {
-            node1 = t.TestInlineElementNode();
-            node2 = t.TestInlineElementNode();
-            node3 = t.TestInlineElementNode();
-            node4 = t.TestInlineElementNode();
-            node5 = t.TestInlineElementNode();
+            node1 = t.TestNode();
+            node2 = t.TestNode();
+            node3 = t.TestNode();
+            node4 = t.TestNode();
+            node5 = t.TestNode();
         });
         
         // Act
@@ -200,11 +200,11 @@ public class DeleteRangeStepTests
         DNode node5 = null!;
         var parent = builder.Paragraph(t =>
         {
-            node1 = t.TestInlineElementNode();
-            node2 = t.TestInlineElementNode();
-            node3 = t.TestInlineElementNode();
-            node4 = t.TestInlineElementNode();
-            node5 = t.TestInlineElementNode();
+            node1 = t.TestNode();
+            node2 = t.TestNode();
+            node3 = t.TestNode();
+            node4 = t.TestNode();
+            node5 = t.TestNode();
         });
         
         // Act
@@ -235,11 +235,11 @@ public class DeleteRangeStepTests
         DNode node5 = null!;
         var parent = builder.Paragraph(t =>
         {
-            node1 = t.TestInlineElementNode();
-            node2 = t.TestInlineElementNode();
-            node3 = t.TestInlineElementNode();
-            node4 = t.TestInlineElementNode();
-            node5 = t.TestInlineElementNode();
+            node1 = t.TestNode();
+            node2 = t.TestNode();
+            node3 = t.TestNode();
+            node4 = t.TestNode();
+            node5 = t.TestNode();
         });
         
         // Act

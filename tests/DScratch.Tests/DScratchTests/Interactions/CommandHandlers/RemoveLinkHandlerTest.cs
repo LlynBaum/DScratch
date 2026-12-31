@@ -31,11 +31,11 @@ public class RemoveLinkHandlerTest
         // Arrange
         var parent = builder.Paragraph(t =>
         {
-            t.Link("", configureChildNodes: tt => tt.Text("abc"));
+            t.Link("abc", "");
         });
         
         // Act
-        var keyPressInfo = KeyPressInfoHelper.GetKeyPressInfo(parent.FirstChild!.FirstChild!.Id, 1, 2);
+        var keyPressInfo = KeyPressInfoHelper.GetKeyPressInfo(parent.FirstChild!.Id, 1, 2);
         var result = handler.Execute(keyPressInfo.CursorInfo!, new RemoveLinkCommand());
         
         // Assert
@@ -66,15 +66,11 @@ public class RemoveLinkHandlerTest
         // Arrange
         var parent = builder.Paragraph(t =>
         {
-            t.Link("dscratch.darki.dev", configureChildNodes: tt =>
-            {
-                tt.Text("abc");
-                tt.Text("def");
-            });
+            t.Link("abcdef", "dscratch.darki.dev");
         });
         
         // Act
-        var keyPressInfo = KeyPressInfoHelper.GetKeyPressInfoDirectionNone(parent.FirstChild!.FirstChild!.Id, 1);
+        var keyPressInfo = KeyPressInfoHelper.GetKeyPressInfoDirectionNone(parent.FirstChild!.Id, 1);
         var result = handler.Execute(keyPressInfo.CursorInfo!, new RemoveLinkCommand());
         
         // Assert

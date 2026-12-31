@@ -25,7 +25,6 @@ public class DTransactionSpy : ITransaction, IRunningTransaction
     public int CommitCallCount { get; private set; }
 
     public Func<TransactionResult>? OnCommit { get; set; }
-    public Func<TextNode, int, TextNode?>? OnSplitText { get; set; }
     public Func<IReadOnlyDictionary<MarkKey, string>, IReadOnlyDictionary<MarkKey, string>>? OnCalculateMarks { get; set; }
 
     public DTransactionSpy(
