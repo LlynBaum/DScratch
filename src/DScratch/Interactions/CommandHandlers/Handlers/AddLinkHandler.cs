@@ -42,35 +42,21 @@ public class AddLinkHandler(IDScratchService dScratchService) : CommandBase<AddL
             return;
         }
         
-        var linkOrigin = GetLinkAnchor(target, cursorInfo.AnchorOffset - 1);
-        var linkRightOrigin = GetLinkRightAnchor(target, cursorInfo.AnchorOffset);
+        var (linkOrigin, linkRightOrigin) = GetOrigins(target, cursorInfo.AnchorOffset);
         CreateLink(linkOrigin, linkRightOrigin, target.Parent!);
         return;
         
-        static NodeId? GetLinkAnchor(DNode node, int offset)
-        {
-            var targetId = new NodeId(node.Id.Client, node.Id.Clock + offset);
-            if (targetId.Clock >= node.Id.Clock)
-            {
-                return targetId;
-            }
-            
-            return node.PreviousSibling() is { } previousSibling
-                ? previousSibling.LastId
-                : null;
-        }
-        
-        static NodeId? GetLinkRightAnchor(DNode node, int offset)
+        static (NodeId?, NodeId?) GetOrigins(DNode node, int offset)
         {
             var targetId = new NodeId(node.Id.Client, node.Id.Clock + offset);
             if (targetId.Clock <= node.LastId.Clock)
             {
-                return targetId;
+                return (node.GetPreviousNodeId(targetId), targetId);
             }
 
             return node.NextSibling() is { } nextSibling
-                ? nextSibling.Id
-                : null;
+                ? (node.LastId, nextSibling.Id)
+                : (node.LastId, null);
         }
 
         void CreateLink(NodeId? origin, NodeId? rightOrigin, DNode parent)
