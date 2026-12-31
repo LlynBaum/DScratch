@@ -1,6 +1,7 @@
 using DScratch.Client.Services;
 using DScratch.Marks;
 using DScratch.Nodes;
+using DScratch.Nodes.NodeTypes;
 
 namespace DScratch.Client.Pages.Editor.Debugging;
 
@@ -97,10 +98,10 @@ public partial class DebugTreePanel(IEditorDebugService debugService, IDScratchS
                 Marks = current.Marks.OrderBy(m => m.Key).ToList()
             });
             
-            if (current.ChildNodes.Count > 0)
+            if (current is BlockNode { ChildNodes.Count: > 0 } blockNode)
             {
                 indent += 1;
-                current = current.ChildNodes[0];
+                current = blockNode.ChildNodes[0];
             }
             else
             {

@@ -1,6 +1,7 @@
 using DScratch.Interactions;
 using DScratch.Marks;
 using DScratch.Nodes;
+using DScratch.Nodes.NodeTypes;
 using DScratch.Transactions.Cursor;
 
 namespace DScratch.Transactions;
@@ -15,15 +16,15 @@ public interface ITransaction
 
     internal TransactionResult Commit();
 
-    void Insert(DNode node, DNode parent);
+    void Insert(DNode node, BlockNode parent);
 
     void Delete(NodeId nodeId);
     
     void DeleteRange(NodeId? start, NodeId? end);
     
-    void MoveRange(NodeId? start, NodeId? end, DNode targetParent, NodeId? targetOrigin);
+    void MoveRange(NodeId? start, NodeId? end, BlockNode targetParent, NodeId? targetOrigin);
 
-    void ReplaceNode(DNode node, Func<DNode, DNode> copyFactory);
+    void ReplaceNode(DNode node, Func<DNode, DNode> copyFactory); // TODO: remove, will be fully replace by range. Even BlockTypeSwitch can be done with range
     
     void ReplaceNodeRange(NodeId? start, NodeId? end, Func<DNode, DNode> copyFactory);
     

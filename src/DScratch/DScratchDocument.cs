@@ -6,7 +6,7 @@ public class DScratchDocument
 {
     private readonly CrdtLookupTable nodeLookup = new CrdtLookupTable();
     
-    public DNode Root { get; }
+    public RootNode Root { get; }
 
     internal DScratchDocument(NodeId initId)
     {
@@ -19,7 +19,7 @@ public class DScratchDocument
         AddNode(paragraph);
     }
     
-    internal DScratchDocument(DNode root)
+    internal DScratchDocument(RootNode root)
     {
         Root = root;
         AddNode(Root);

@@ -1,5 +1,6 @@
 using DScratch.Interactions;
 using DScratch.Nodes;
+using DScratch.Nodes.NodeTypes;
 
 namespace DScratch.Transactions.Cursor;
 

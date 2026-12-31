@@ -3,17 +3,7 @@ using DScratch.Nodes.NodeTypes;
 namespace DScratch.Nodes;
 
 public class HeadingNode(HeadingLevel headingLevel, NodeId id, NodeId? origin, NodeId? rightOrigin, List<DNode>? childNodes = null) 
-    : DNode(id, origin, rightOrigin, childNodes), IBlockElement
+    : BlockNode(id, origin, rightOrigin, childNodes)
 {
     public HeadingLevel HeadingLevel { get; } = headingLevel;
-    
-    internal override void InsertChild(DNode node)
-    {
-        if (node is not TextLeaf)
-        {
-            throw new InvalidOperationException("Can only insert Text Leaf Nodes into block node.");
-        }
-        
-        base.InsertChild(node);
-    }
 }

@@ -69,7 +69,7 @@ public class TreeWalker<TFilter>(DNode parent, bool includeDeleted = false)
 
     public TFilter? FirstChild()
     {
-        var next = Current?.FirstChild;
+        var next = Current is BlockNode blockNode ? blockNode.FirstChild : null;
         while (next is not null)
         {
             if (next is TFilter filteredNode)
@@ -172,11 +172,13 @@ public abstract class TreeWalkerBase(DNode parent, bool includeDeleted = false)
 
     private DNode? FirstChildOrDefault(DNode? node)
     {
-        return includeDeleted ? node?.FirstChild : node?.ActiveChildNodes.FirstOrDefault();
+        if (node is not BlockNode blockNode) return null;
+        return includeDeleted ? blockNode.FirstChild : blockNode.ActiveChildNodes.FirstOrDefault();
     }
     
     private DNode? LastChildOrDefault(DNode? node)
     {
-        return includeDeleted ? node?.LastChild : node?.ActiveChildNodes.LastOrDefault();
+        if (node is not BlockNode blockNode) return null;
+        return includeDeleted ? blockNode.LastChild : blockNode.ActiveChildNodes.LastOrDefault();
     }
 }

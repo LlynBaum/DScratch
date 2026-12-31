@@ -10,11 +10,11 @@ internal static class NodeRenderExtensions
     {
         public StepDiff[] ToInsertSteps()
         {
-            var parentId = node.ParentBlock?.Id ?? NodeId.Root;
+            var parentId = node.Parent?.Id ?? NodeId.Root;
             
             return node switch
             {
-                RootNode => [..node.ActiveChildNodes.SelectMany(c => c.ToInsertSteps())],
+                RootNode rootNode => [..rootNode.ActiveChildNodes.SelectMany(c => c.ToInsertSteps())],
                 TextNode textNode => InsertTextNode(textNode, parentId),
                 LinkNode linkNode => [ // TODO: render Links the new way
                     new StepDiff.InsertElementDiff(
@@ -26,11 +26,11 @@ internal static class NodeRenderExtensions
                     node.ToMarkUpdate(),
                     ..node.ActiveChildNodes.SelectMany(c => c.ToInsertSteps())
                 ],
-                IBlockElement =>
+                BlockNode blockNode =>
                 [
-                    new StepDiff.InsertElementDiff(parentId.Value, node.PreviousActiveSibling()?.Id.Value, NodeHtmlLookup.GetHtmlTag(node), node.Id.Value),
-                    node.ToMarkUpdate(),
-                    ..node.ActiveChildNodes.SelectMany(c => c.ToInsertSteps())
+                    new StepDiff.InsertElementDiff(parentId.Value, blockNode.PreviousActiveSibling()?.Id.Value, NodeHtmlLookup.GetHtmlTag(blockNode), blockNode.Id.Value),
+                    blockNode.ToMarkUpdate(),
+                    ..blockNode.ActiveChildNodes.SelectMany(c => c.ToInsertSteps())
                 ],
                 _ => throw new ArgumentException("Node type is not an element, text or char node.")
             };
@@ -52,7 +52,7 @@ internal static class NodeRenderExtensions
                 RootNode => null,
                 _ => new StepDiff.MoveDiff(
                     TargetNodeId: node.Id.Value,
-                    TargetParentId: node.ParentBlock!.Id.Value,
+                    TargetParentId: node.Parent!.Id.Value,
                     PreviousSiblingId: node.PreviousActiveSibling()?.Id.Value)
             };
         }

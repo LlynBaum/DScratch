@@ -1,9 +1,10 @@
 using DScratch.Nodes;
+using DScratch.Nodes.NodeTypes;
 using DScratch.Rendering;
 
 namespace DScratch.Transactions.Steps;
 
-internal class InsertStep(DNode node, DNode parent) : IStep
+internal class InsertStep(DNode node, BlockNode parent) : IStep
 {
     public IReadOnlyList<StepDiff?> Execute(IRunningTransaction transaction, DScratchDocument document)
     {

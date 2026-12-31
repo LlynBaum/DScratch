@@ -2,6 +2,7 @@ using DScratch.Interactions;
 using DScratch.Interactions.UserStates;
 using DScratch.Marks;
 using DScratch.Nodes;
+using DScratch.Nodes.NodeTypes;
 using DScratch.Rendering;
 using DScratch.Transactions.Cursor;
 using DScratch.Transactions.Steps;
@@ -50,7 +51,7 @@ internal class DTransaction(
         }
     }
     
-    public void Insert(DNode node, DNode parent)
+    public void Insert(DNode node, BlockNode parent)
     {
         steps.Add(new InsertStep(node, parent));
     }
@@ -65,7 +66,7 @@ internal class DTransaction(
         steps.Add(new DeleteRangeStep(start, end));
     }
     
-    public void MoveRange(NodeId? start, NodeId? end, DNode targetParent, NodeId? targetOrigin)
+    public void MoveRange(NodeId? start, NodeId? end, BlockNode targetParent, NodeId? targetOrigin)
     {
         steps.Add(new MoveRangeStep(start, end, targetParent, targetOrigin));
     }

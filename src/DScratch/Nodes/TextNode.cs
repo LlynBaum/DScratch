@@ -1,3 +1,5 @@
+using DScratch.Nodes.NodeTypes;
+
 namespace DScratch.Nodes;
 
 public class TextNode(NodeId id, NodeId? origin, NodeId? rightOrigin, string content = "") 

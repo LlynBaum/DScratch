@@ -1,4 +1,5 @@
 using DScratch.Nodes;
+using DScratch.Nodes.NodeTypes;
 
 namespace DScratch;
 

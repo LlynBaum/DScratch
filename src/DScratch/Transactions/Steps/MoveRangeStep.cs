@@ -1,9 +1,10 @@
 using DScratch.Nodes;
+using DScratch.Nodes.NodeTypes;
 using DScratch.Rendering;
 
 namespace DScratch.Transactions.Steps;
 
-internal class MoveRangeStep(NodeId? start, NodeId? end, DNode targetParent, NodeId? targetOriginId) : IStep
+internal class MoveRangeStep(NodeId? start, NodeId? end, BlockNode targetParent, NodeId? targetOriginId) : IStep
 {
     public IReadOnlyList<StepDiff?> Execute(IRunningTransaction transaction, DScratchDocument document)
     {

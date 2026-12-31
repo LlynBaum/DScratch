@@ -1,5 +1,6 @@
 using DScratch.Interactions;
 using DScratch.Nodes;
+using DScratch.Nodes.NodeTypes;
 
 namespace DScratch.Transactions.Cursor;
 
@@ -73,15 +74,20 @@ public static class CursorResolver
             };
         }
 
-        if (node is not TextLeaf textLeaf)
+        if (node is BlockNode blockNode)
         {
             if (target.Edge is CursorEdge.Start)
             {
                 return (node.Id, 0);
             }
 
-            var deepest = GetDeepestActiveNode(node);
+            var deepest = blockNode.ActiveChildNodes.LastOrDefault(node);
             return (deepest.Id, deepest is TextLeaf tl ? tl.Length : 0);
+        }
+
+        if (node is not TextLeaf textLeaf)
+        {
+            throw new InvalidOperationException("Unknown type of node. Can only handle 'TextLeaf' inside a 'BlockNode'. You might need to update this code.");
         }
 
         var offset = target.Edge switch
@@ -97,21 +103,9 @@ public static class CursorResolver
     {
         var previousActiveSibling = node.PreviousActiveSibling();
         if (previousActiveSibling is null) return null;
-        var target = GetDeepestActiveNode(previousActiveSibling);
+        var target = node is BlockNode blockNode ? blockNode.ActiveChildNodes.LastOrDefault(node) : node;
 
         var offset = target is TextLeaf tl ? tl.Length : 0;
         return (target.Id, offset);
-    }
-
-    private static DNode GetDeepestActiveNode(DNode node)
-    {
-        for (var child = node.ActiveChildNodes.LastOrDefault(); child is not null; child = child.PreviousActiveSibling())
-        {
-            if (child is TextLeaf) return child;
-            var deeper = GetDeepestActiveNode(child);
-            if (deeper is TextLeaf) return deeper;
-        }
-
-        return node;
     }
 }

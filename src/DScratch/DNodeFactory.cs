@@ -1,5 +1,6 @@
 using DScratch.Marks;
 using DScratch.Nodes;
+using DScratch.Nodes.NodeTypes;
 
 namespace DScratch;
 
@@ -16,7 +17,7 @@ internal class DNodeFactory(INodeIdGenerator nodeIdGenerator) : INodeFactory
     
     public ParagraphNode ParagraphFrom(DNode node)
     {
-        return new ParagraphNode(node.Id, node.Origin, node.RightOrigin, [..node.ChildNodes]);
+        return new ParagraphNode(node.Id, node.Origin, node.RightOrigin, node is BlockNode blockNode ? [.. blockNode.ChildNodes] : null);
     }
     
     public HeadingNode Heading(HeadingLevel headingLevel, DNode? origin, DNode? rightOrigin, IReadOnlyDictionary<MarkKey, string>? initMarks = null)
@@ -28,7 +29,7 @@ internal class DNodeFactory(INodeIdGenerator nodeIdGenerator) : INodeFactory
 
     public HeadingNode HeadingFrom(DNode node, HeadingLevel headingLevel)
     {
-        return new HeadingNode(headingLevel, node.Id, node.Origin, node.RightOrigin, [..node.ChildNodes]);
+        return new HeadingNode(headingLevel, node.Id, node.Origin, node.RightOrigin, node is BlockNode blockNode ? [.. blockNode.ChildNodes] : null);
     }
 
     public LinkNode LinkNode(NodeId? origin, NodeId? rightOrigin, string value, string href, string target, IReadOnlyDictionary<MarkKey, string>? initMarks = null)

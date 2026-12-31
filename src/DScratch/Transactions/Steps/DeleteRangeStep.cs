@@ -19,8 +19,8 @@ internal class DeleteRangeStep(NodeId? start, NodeId? end) : IStep
         if (startNode?.Parent == endNode) endNode = null;
         if (endNode?.Parent == startNode) startNode = null;
 
-        var nearestBlockStart = startNode is IBlockElement ? startNode : startNode?.GetNearestBlock();
-        var nearestBlockEnd = endNode is IBlockElement ? endNode : endNode?.GetNearestBlock();
+        var nearestBlockStart = startNode as BlockNode ?? startNode?.Parent;
+        var nearestBlockEnd = endNode as BlockNode ?? endNode?.Parent;
 
         if (nearestBlockStart is not null && nearestBlockEnd is not null && nearestBlockStart != nearestBlockEnd)
         {

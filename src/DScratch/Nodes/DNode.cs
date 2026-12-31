@@ -3,10 +3,8 @@ using DScratch.Nodes.NodeTypes;
 
 namespace DScratch.Nodes;
 
-public abstract class DNode(NodeId id, NodeId? origin, NodeId? rightOrigin, List<DNode>? childNodes = null) : IDNode
+public abstract class DNode(NodeId id, NodeId? origin, NodeId? rightOrigin) : IDNode
 {
-    private readonly List<DNode> allChildNodes = childNodes ?? [];
-    
     private readonly Dictionary<MarkKey, string> marks = new Dictionary<MarkKey, string>();
     
     public NodeId Id { get; } = id;
@@ -21,29 +19,18 @@ public abstract class DNode(NodeId id, NodeId? origin, NodeId? rightOrigin, List
 
     public bool IsVisible => !IsDeleted && (Parent?.IsVisible ?? true);
 
-    public DNode? Parent { get; private set; }
-
-    public DNode? ParentBlock => Parent is IBlockElement or null ? Parent : Parent.ParentBlock;
-    
-    public IReadOnlyList<DNode> ChildNodes => allChildNodes;
-    
-    public IEnumerable<DNode> ActiveChildNodes => allChildNodes.Where(c => !c.IsDeleted);
-
-    public DNode? FirstChild => allChildNodes.FirstOrDefault();
-
-    public DNode? LastChild => allChildNodes.LastOrDefault();
+    public BlockNode? Parent { get; private set; }
 
     public IReadOnlyDictionary<MarkKey, string> Marks => marks;
-    
-    internal void RemoveChild(DNode node)
-    {
-        var index = allChildNodes.FindIndex(n => n.Id == node.Id);
-        allChildNodes.RemoveAt(index);
-    }
 
     internal void Delete()
     {
         IsDeleted = true;
+    }
+
+    protected static void ClaimChild(DNode child, BlockNode parent)
+    {
+        child.Parent = parent;
     }
     
     public void Relink(NodeId? origin, NodeId? rightOrigin)
@@ -53,58 +40,12 @@ public abstract class DNode(NodeId id, NodeId? origin, NodeId? rightOrigin, List
         Origin = origin;
         RightOrigin = rightOrigin;
     }
-    
-    public void InsertAt(int index, DNode node)
-    {
-        node.Parent = this;
-        allChildNodes.Insert(index, node);
-    }
-
-    internal virtual void InsertChild(DNode node)
-    {
-        node.Parent = this;
-
-        var originIdx = node.Origin is not null ? allChildNodes.FindIndex(n => n.LastId == node.Origin) : -1;
-        var rightOriginIdx = node.RightOrigin is not null ? allChildNodes.FindIndex(n => n.Id == node.RightOrigin) : allChildNodes.Count;
-
-        if (rightOriginIdx == -1)
-        {
-            // RightOrigin was moved, so we treat it like RightOrigin is null
-            rightOriginIdx = allChildNodes.Count;
-        }
-
-        var index = originIdx + 1;
-        while (index < rightOriginIdx)
-        {
-            var currentNode = allChildNodes[index];
-            var currentOriginIdx = currentNode.Origin is not null ? allChildNodes.FindIndex(n => n.LastId == currentNode.Origin) : -1;
-
-            if (currentOriginIdx < originIdx)
-            {
-                allChildNodes.Insert(index, node);
-                return;
-            }
-            
-            if (currentOriginIdx == originIdx)
-            {
-                if (node.Id.IsBefore(currentNode.Id))
-                {
-                    allChildNodes.Insert(index, node);
-                    return;
-                }
-            }
-            
-            index++;
-        }
-        
-        allChildNodes.Insert(index, node);
-    }
 
     public DNode? NextSibling()
     {
         if (Parent is null) return null;
-        var idx = Parent.allChildNodes.FindIndex(n => n.Id == Id);
-        return idx + 1 < Parent.allChildNodes.Count ? Parent.allChildNodes[idx + 1] : null;
+        var idx = Parent.ChildNodes.Index().First(n => n.Item.Id == Id).Index;
+        return idx + 1 < Parent.ChildNodes.Count ? Parent.ChildNodes[idx + 1] : null;
     }
     
     public DNode? NextActiveSibling()
@@ -133,8 +74,8 @@ public abstract class DNode(NodeId id, NodeId? origin, NodeId? rightOrigin, List
 
     public DNode? PreviousSibling()
     {
-        var idx = Parent!.allChildNodes.FindIndex(n => n.Id == Id);
-        return idx > 0 ? Parent.allChildNodes[idx - 1] : null;
+        var idx = Parent!.ChildNodes.Index().First(n => n.Item.Id == Id).Index;
+        return idx > 0 ? Parent.ChildNodes[idx - 1] : null;
     }
     
     public DNode? PreviousActiveSibling()
@@ -185,17 +126,6 @@ public abstract class DNode(NodeId id, NodeId? origin, NodeId? rightOrigin, List
         return $"[{Id}] - {GetType().Name}";
     }
 
-    public DNode GetNearestBlock()
-    {
-        var current = ParentBlock;
-        while (current is not null and not IBlockElement)
-        {
-            current = current.ParentBlock;
-        }
-
-        return current ?? throw new InvalidOperationException("Node does not have a Block Parent.");
-    }
-
     public IReadOnlyDictionary<MarkKey, string> GetComputedMarks()
     {
         var result = marks.ToDictionary();
@@ -215,20 +145,5 @@ public abstract class DNode(NodeId id, NodeId? origin, NodeId? rightOrigin, List
         }
 
         return result;
-    }
-    
-    public void ReplaceChild(DNode node, DNode newNode)
-    {
-        var index = allChildNodes.FindIndex(n => n.Id == node.Id);
-        allChildNodes[index] = newNode;
-        newNode.Parent = this;
-    }
-
-    public void ClaimChildNodes()
-    {
-        foreach (var childNode in ChildNodes)
-        {
-            childNode.Parent = this;
-        }
     }
 }

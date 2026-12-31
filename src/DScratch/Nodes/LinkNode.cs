@@ -1,3 +1,5 @@
+using DScratch.Nodes.NodeTypes;
+
 namespace DScratch.Nodes;
 
 public class LinkNode(NodeId id, NodeId? origin, NodeId? rightOrigin, string href, string target, string content = "") 

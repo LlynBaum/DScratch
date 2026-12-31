@@ -1,4 +1,4 @@
-namespace DScratch.Nodes;
+namespace DScratch.Nodes.NodeTypes;
 
 public abstract class TextLeaf(NodeId id, NodeId? origin, NodeId? rightOrigin, string content = "") 
     : DNode(id, origin, rightOrigin)
@@ -8,11 +8,6 @@ public abstract class TextLeaf(NodeId id, NodeId? origin, NodeId? rightOrigin, s
     public string TextContent { get; private set; } = content;
     
     public override NodeId LastId => Length > 0 ? new NodeId(Id.Client, Id.Clock + Length - 1) : Id;
-    
-    internal override void InsertChild(DNode node)
-    {
-        throw new InvalidOperationException("TextNodes do not have child nodes.");
-    }
     
     internal void AddText(string value)
     {

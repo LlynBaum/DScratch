@@ -1,4 +1,5 @@
 using DScratch.Nodes;
+using DScratch.Nodes.NodeTypes;
 
 namespace DScratch.TreeVisualizers;
 
@@ -45,10 +46,10 @@ public class TreeVisualizer(DNode root)
     
     private DNode? Next(DNode? current)
     {
-        if (current?.ChildNodes.Count > 0)
+        if (current is BlockNode { ChildNodes.Count: > 0 } blockNode)
         {
             indentation += IndentationIncrease;
-            return current.ChildNodes[0];
+            return blockNode.ChildNodes[0];
         }
 
         var node = current;
