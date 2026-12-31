@@ -36,14 +36,14 @@ public class AddLinkHandler(IDScratchService dScratchService) : CommandBase<AddL
         }
         
         var target = transaction.Document.FindNode(cursorInfo.AnchorNodeId);
-        if (target is IBlockElement)
+        if (target is BlockNode blockNode)
         {
-            CreateLink(null, null, target);
+            CreateLink(null, null, blockNode);
             return;
         }
         
         var (linkOrigin, linkRightOrigin) = GetOrigins(target, cursorInfo.AnchorOffset);
-        CreateLink(linkOrigin, linkRightOrigin, target.Parent!);
+        CreateLink(linkOrigin, linkRightOrigin, target.Parent);
         return;
         
         static (NodeId?, NodeId?) GetOrigins(DNode node, int offset)
@@ -59,7 +59,7 @@ public class AddLinkHandler(IDScratchService dScratchService) : CommandBase<AddL
                 : (node.LastId, null);
         }
 
-        void CreateLink(NodeId? origin, NodeId? rightOrigin, DNode parent)
+        void CreateLink(NodeId? origin, NodeId? rightOrigin, BlockNode parent)
         {
             var linkNode = transaction.NodeFactory.LinkNode(origin, rightOrigin, command.DisplayText, command.Href, command.Target);
             transaction.Insert(linkNode, parent);
@@ -71,7 +71,7 @@ public class AddLinkHandler(IDScratchService dScratchService) : CommandBase<AddL
     {
         DNode? lastLink = null;
         
-        if (context.StartNode is not IBlockElement)
+        if (context.StartNode is not BlockNode)
         {
             var startLink = transaction.NodeFactory.LinkNode(context.StartNode.GetPreviousNodeId(context.StartId), context.StartId, command.Href, command.Target);
             transaction.Insert(startLink, context.StartNodeParentBlock);
@@ -89,7 +89,7 @@ public class AddLinkHandler(IDScratchService dScratchService) : CommandBase<AddL
             lastLink = link;
         }
 
-        if (context.EndNode is not IBlockElement)
+        if (context.EndNode is not BlockNode)
         {
             var moveStart = context.EndNodeParentBlock.FirstChild?.Id;
             var endLink = transaction.NodeFactory.LinkNode(null, moveStart, command.Href, command.Target);

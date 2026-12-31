@@ -1,5 +1,6 @@
 using DScratch.Interactions.EventHandlers.Common;
 using DScratch.Nodes;
+using DScratch.Nodes.NodeTypes;
 using DScratch.Transactions;
 using DScratch.Transactions.Cursor;
 
@@ -27,9 +28,10 @@ internal class DeleteContentForwardHandler(IDScratchService dScratchService) : E
         if (!Context.HasRightAnchor)
         {
             if (parent.NextActiveSibling() is not { } nextParent) return;
+            if (nextParent is not BlockNode nextBlockNode) throw new InvalidOperationException("Expected next parent to be a 'BlockNode'.");
             
-            transaction.MoveRange(nextParent.FirstChild?.Id, null, parent, parent.LastChild?.LastId);
-            transaction.Delete(nextParent.Id);
+            transaction.MoveRange(nextBlockNode.FirstChild?.Id, null, parent, parent.LastChild?.LastId);
+            transaction.Delete(nextBlockNode.Id);
             transaction.AddCursorPosition(parent.LastChild is { } lastChild
                 ? CursorTarget.After(lastChild.LastId) 
                 : CursorTarget.StartOf(parent.Id));

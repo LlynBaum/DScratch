@@ -14,7 +14,7 @@ internal class ReplaceNodeStep(DNode node, Func<DNode, DNode> copyFactory) : ISt
             blockNode.ClaimChildNodes();
         }
 
-        node.Parent!.ReplaceChild(node, newNode);
+        node.Parent.ReplaceChild(node, newNode);
         
         document.RemoveNode(node);
         document.AddNode(newNode);

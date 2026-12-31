@@ -6,6 +6,8 @@ namespace DScratch.Nodes;
 public abstract class DNode(NodeId id, NodeId? origin, NodeId? rightOrigin) : IDNode
 {
     private readonly Dictionary<MarkKey, string> marks = new Dictionary<MarkKey, string>();
+
+    private BlockNode? parent;
     
     public NodeId Id { get; } = id;
 
@@ -19,7 +21,7 @@ public abstract class DNode(NodeId id, NodeId? origin, NodeId? rightOrigin) : ID
 
     public bool IsVisible => !IsDeleted && (Parent?.IsVisible ?? true);
 
-    public BlockNode? Parent { get; private set; }
+    public BlockNode Parent => parent ?? throw new InvalidOperationException("Node did not have a Parent. This might be the case if you tried to access the Parent of the 'Root' Node.");
 
     public IReadOnlyDictionary<MarkKey, string> Marks => marks;
 
@@ -30,20 +32,20 @@ public abstract class DNode(NodeId id, NodeId? origin, NodeId? rightOrigin) : ID
 
     protected static void ClaimChild(DNode child, BlockNode parent)
     {
-        child.Parent = parent;
+        child.parent = parent;
     }
     
     public void Relink(NodeId? origin, NodeId? rightOrigin)
     {
-        Parent?.RemoveChild(this);
-        Parent = null;
+        parent?.RemoveChild(this);
+        parent = null;
         Origin = origin;
         RightOrigin = rightOrigin;
     }
 
     public DNode? NextSibling()
     {
-        if (Parent is null) return null;
+        if (parent is null) return null;
         var idx = Parent.ChildNodes.Index().First(n => n.Item.Id == Id).Index;
         return idx + 1 < Parent.ChildNodes.Count ? Parent.ChildNodes[idx + 1] : null;
     }
@@ -74,7 +76,7 @@ public abstract class DNode(NodeId id, NodeId? origin, NodeId? rightOrigin) : ID
 
     public DNode? PreviousSibling()
     {
-        var idx = Parent!.ChildNodes.Index().First(n => n.Item.Id == Id).Index;
+        var idx = Parent.ChildNodes.Index().First(n => n.Item.Id == Id).Index;
         return idx > 0 ? Parent.ChildNodes[idx - 1] : null;
     }
     
@@ -130,7 +132,7 @@ public abstract class DNode(NodeId id, NodeId? origin, NodeId? rightOrigin) : ID
     {
         var result = marks.ToDictionary();
         
-        var current = Parent;
+        var current = parent;
         while (current is not null)
         {
             foreach (var m in current.Marks)

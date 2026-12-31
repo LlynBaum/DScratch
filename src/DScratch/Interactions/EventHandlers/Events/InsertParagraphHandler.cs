@@ -19,14 +19,14 @@ internal class InsertParagraphHandler(IDScratchService dScratchService) : EventW
         {
             var previousSibling = currentParent.PreviousSibling();
             var newPreviousParagraph = transaction.NodeFactory.Paragraph(previousSibling, currentParent, marks);
-            transaction.Insert(newPreviousParagraph, currentParent.Parent!);
+            transaction.Insert(newPreviousParagraph, currentParent.Parent);
             transaction.AddCursorPosition(CursorTarget.StartOf(currentParent.Id));
             return;
         }
 
         var nextSibling = currentParent.NextSibling();
         var newNextParagraph = transaction.NodeFactory.Paragraph(currentParent, nextSibling, marks);
-        transaction.Insert(newNextParagraph, currentParent.Parent!);
+        transaction.Insert(newNextParagraph, currentParent.Parent);
         transaction.MoveRange(Context.RightAnchorNodeId, null, newNextParagraph, null);
         transaction.AddCursorPosition(CursorTarget.StartOf(newNextParagraph.Id));
     }

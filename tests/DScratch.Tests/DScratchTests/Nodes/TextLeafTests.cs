@@ -1,11 +1,10 @@
 using DScratch.Marks;
 using DScratch.Nodes;
 using DScratch.Tests.Helpers;
-using DScratch.Tests.Helpers.TestNodes;
 
 namespace DScratch.Tests.DScratchTests.Nodes;
 
-public class TextNodeTests
+public class TextLeafTests
 {
     [Test]
     public void Length_ReturnsLengthCombines_FromNotDeletedChildNodes()
@@ -142,20 +141,5 @@ public class TextNodeTests
             Assert.That(result, Is.Null);
             Assert.That(textNode.TextContent, Is.EqualTo("abc"));
         }
-    }
-    
-    [Test]
-    public void InsertChild_ThrowsInvalidOperationException_WhenNodeIsNotCharNode()
-    {
-        // Arrange
-        var testNode = new TextNode(new NodeId("Test", 1), null, null);
-        var node = new TestNode(new NodeId("Test", 2), null, null);
-
-        // Assert
-        Assert.Throws<InvalidOperationException>(Act);
-        return;
-
-        // Act
-        void Act() => testNode.InsertChild(node);
     }
 }

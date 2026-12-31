@@ -62,17 +62,14 @@ public class AddLinkHandlerTest
         using (Assert.EnterMultipleScope())
         {
             Assert.That(linkNode.Href, Is.EqualTo(Href));
-            Assert.That(linkNode.ChildNodes, Has.Count.EqualTo(1));
+            Assert.That(linkNode.TextContent, Is.EqualTo(displayText));
         }
-        
-        Assert.That(linkNode.ChildNodes[0], Is.TypeOf<TextNode>());
-        Assert.That(((TextNode)linkNode.ChildNodes[0]).TextContent, Is.EqualTo(displayText));
         
         AssertHelper.ThatCursorPositionEqualTo(result.CursorPosition, new CursorInfo
         {
-            AnchorId = linkNode.ChildNodes[0].Id.Value,
+            AnchorId = linkNode.Id.Value,
             AnchorOffset = displayText.Length,
-            FocusId = linkNode.ChildNodes[0].Id.Value,
+            FocusId = linkNode.Id.Value,
             FocusOffset = displayText.Length
         });
     }
@@ -106,17 +103,14 @@ public class AddLinkHandlerTest
         using (Assert.EnterMultipleScope())
         {
             Assert.That(linkNode.Href, Is.EqualTo(Href));
-            Assert.That(linkNode.ChildNodes, Has.Count.EqualTo(1));
+            Assert.That(linkNode.TextContent, Is.EqualTo(displayText));
         }
-        
-        Assert.That(linkNode.ChildNodes[0], Is.TypeOf<TextNode>());
-        Assert.That(((TextNode)linkNode.ChildNodes[0]).TextContent, Is.EqualTo(displayText));
         
         AssertHelper.ThatCursorPositionEqualTo(result.CursorPosition, new CursorInfo
         {
-            AnchorId = linkNode.ChildNodes[0].Id.Value,
+            AnchorId = linkNode.Id.Value,
             AnchorOffset = displayText.Length,
-            FocusId = linkNode.ChildNodes[0].Id.Value,
+            FocusId = linkNode.Id.Value,
             FocusOffset = displayText.Length
         });
     }
@@ -144,17 +138,14 @@ public class AddLinkHandlerTest
         using (Assert.EnterMultipleScope())
         {
             Assert.That(linkNode.Href, Is.EqualTo(Href));
-            Assert.That(linkNode.ChildNodes, Has.Count.EqualTo(1));
+            Assert.That(linkNode.TextContent, Is.EqualTo(displayText));
         }
-        
-        Assert.That(linkNode.ChildNodes[0], Is.TypeOf<TextNode>());
-        Assert.That(((TextNode)linkNode.ChildNodes[0]).TextContent, Is.EqualTo(displayText));
         
         AssertHelper.ThatCursorPositionEqualTo(result.CursorPosition, new CursorInfo
         {
-            AnchorId = linkNode.ChildNodes[0].Id.Value,
+            AnchorId = linkNode.Id.Value,
             AnchorOffset = displayText.Length,
-            FocusId = linkNode.ChildNodes[0].Id.Value,
+            FocusId = linkNode.Id.Value,
             FocusOffset = displayText.Length
         });
     }
@@ -188,17 +179,14 @@ public class AddLinkHandlerTest
         using (Assert.EnterMultipleScope())
         {
             Assert.That(linkNode.Href, Is.EqualTo(Href));
-            Assert.That(linkNode.ChildNodes, Has.Count.EqualTo(1));
+            Assert.That(linkNode.TextContent, Is.EqualTo(displayText));
         }
-        
-        Assert.That(linkNode.ChildNodes[0], Is.TypeOf<TextNode>());
-        Assert.That(((TextNode)linkNode.ChildNodes[0]).TextContent, Is.EqualTo(displayText));
         
         AssertHelper.ThatCursorPositionEqualTo(result.CursorPosition, new CursorInfo
         {
-            AnchorId = linkNode.ChildNodes[0].Id.Value,
+            AnchorId = linkNode.Id.Value,
             AnchorOffset = displayText.Length,
-            FocusId = linkNode.ChildNodes[0].Id.Value,
+            FocusId = linkNode.Id.Value,
             FocusOffset = displayText.Length
         });
     }
@@ -228,8 +216,9 @@ public class AddLinkHandlerTest
             Assert.That(parent.ChildNodes[0], Is.TypeOf<TextNode>());
             Assert.That(parent.ChildNodes[1], Is.TypeOf<TextNode>());
             Assert.That(parent.ChildNodes[2], Is.TypeOf<LinkNode>());
-            Assert.That(parent.ChildNodes[3], Is.TypeOf<TextNode>());
+            Assert.That(parent.ChildNodes[3], Is.TypeOf<LinkNode>());
             Assert.That(parent.ChildNodes[4], Is.TypeOf<TextNode>());
+            Assert.That(parent.ChildNodes[5], Is.TypeOf<TextNode>());
         }
 
         using (Assert.EnterMultipleScope())
@@ -241,22 +230,20 @@ public class AddLinkHandlerTest
         }
 
         var linkNode = (LinkNode)parent.ChildNodes[2];
+        var linkNode2 = (LinkNode)parent.ChildNodes[3];
         using (Assert.EnterMultipleScope())
         {
             Assert.That(linkNode.Href, Is.EqualTo(Href));
-            Assert.That(linkNode.ChildNodes, Has.Count.EqualTo(2));
+            Assert.That(linkNode2.Href, Is.EqualTo(Href));
+            Assert.That(linkNode.TextContent, Is.EqualTo("d"));
+            Assert.That(linkNode2.TextContent, Is.EqualTo("e"));
         }
-        
-        Assert.That(linkNode.ChildNodes[0], Is.TypeOf<TextNode>());
-        Assert.That(linkNode.ChildNodes[1], Is.TypeOf<TextNode>());
-        Assert.That(((TextNode)linkNode.ChildNodes[0]).TextContent, Is.EqualTo("d"));
-        Assert.That(((TextNode)linkNode.ChildNodes[1]).TextContent, Is.EqualTo("e"));
         
         AssertHelper.ThatCursorPositionEqualTo(result.CursorPosition, new CursorInfo
         {
-            AnchorId = linkNode.LastChild!.Id.Value,
+            AnchorId = linkNode2.Id.Value,
             AnchorOffset = 1,
-            FocusId = linkNode.LastChild!.Id.Value,
+            FocusId = linkNode2.Id.Value,
             FocusOffset = 1
         });
     }
@@ -305,30 +292,18 @@ public class AddLinkHandlerTest
         using (Assert.EnterMultipleScope())
         {
             Assert.That(linkNode1.Href, Is.EqualTo(Href));
-            Assert.That(linkNode1.ChildNodes, Has.Count.EqualTo(1));
+            Assert.That(linkNode1.TextContent, Is.EqualTo("b"));
             Assert.That(linkNode2.Href, Is.EqualTo(Href));
-            Assert.That(linkNode2.ChildNodes, Has.Count.EqualTo(1));
+            Assert.That(linkNode2.TextContent, Is.EqualTo("cd"));
             Assert.That(linkNode3.Href, Is.EqualTo(Href));
-            Assert.That(linkNode3.ChildNodes, Has.Count.EqualTo(1));
-        }
-
-        using (Assert.EnterMultipleScope())
-        {
-            Assert.That(linkNode1.ChildNodes[0], Is.TypeOf<TextNode>());
-            Assert.That(((TextNode)linkNode1.ChildNodes[0]).TextContent, Is.EqualTo("b"));
-            
-            Assert.That(linkNode2.ChildNodes[0], Is.TypeOf<TextNode>());
-            Assert.That(((TextNode)linkNode2.ChildNodes[0]).TextContent, Is.EqualTo("cd"));
-            
-            Assert.That(linkNode3.ChildNodes[0], Is.TypeOf<TextNode>());
-            Assert.That(((TextNode)linkNode3.ChildNodes[0]).TextContent, Is.EqualTo("e"));
+            Assert.That(linkNode3.TextContent, Is.EqualTo("e"));
         }
 
         AssertHelper.ThatCursorPositionEqualTo(result.CursorPosition, new CursorInfo
         {
-            AnchorId = linkNode3.ChildNodes[0].Id.Value,
+            AnchorId = linkNode3.Id.Value,
             AnchorOffset = 1,
-            FocusId = linkNode3.ChildNodes[0].Id.Value,
+            FocusId = linkNode3.Id.Value,
             FocusOffset = 1
         });
     }

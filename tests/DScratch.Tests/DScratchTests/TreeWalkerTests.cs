@@ -15,23 +15,23 @@ public class TreeWalkerTests
         public void MoveNext_FiltersExpectedNodes()
         {
             // Arrange
-            TestNode testNode1 = null!;
-            TestNode child = null!;
-            TestNode testNode3 = null!;
+            TestBlockElementNode testNode1 = null!;
+            TestBlockElementNode child = null!;
+            TestBlockElementNode testNode3 = null!;
 
             var paragraph = treeBuilder.Paragraph(p =>
             {
-                testNode1 = p.TestNode(t =>
+                testNode1 = p.TestBlockElementNode(t =>
                 {
-                    child = t.TestNode(t2 => t2.Text("a"));
+                    child = t.TestBlockElementNode(t2 => t2.Text("a"));
                 });
-                testNode3 = p.TestNode();
+                testNode3 = p.TestBlockElementNode();
                 p.Text("a"); 
-                p.TestNode().Delete();
+                p.TestBlockElementNode().Delete();
             });
             
             // Act & Assert
-            var walker = new TreeWalker<TestNode>(paragraph);
+            var walker = new TreeWalker<TestBlockElementNode>(paragraph);
             
             Assert.That(walker.NextNode(), Is.EqualTo(testNode1));
             Assert.That(walker.Current, Is.Not.Null);
@@ -53,25 +53,25 @@ public class TreeWalkerTests
         public void MoveNext_FiltersExpectedNodes_IncludesDeleted()
         {
             // Arrange
-            TestNode testNode1 = null!;
-            TestNode child = null!;
-            TestNode testNode3 = null!;
-            TestNode testNode4 = null!;
+            TestBlockElementNode testNode1 = null!;
+            TestBlockElementNode child = null!;
+            TestBlockElementNode testNode3 = null!;
+            TestBlockElementNode testNode4 = null!;
 
             var paragraph = treeBuilder.Paragraph(p =>
             {
-                testNode1 = p.TestNode(t =>
+                testNode1 = p.TestBlockElementNode(t =>
                 {
-                    child = t.TestNode(t2 => t2.Text("a"));
+                    child = t.TestBlockElementNode(t2 => t2.Text("a"));
                 });
                 p.Text("a");
-                testNode3 = p.TestNode();
-                testNode4 = p.TestNode();
+                testNode3 = p.TestBlockElementNode();
+                testNode4 = p.TestBlockElementNode();
                 testNode4.Delete();
             });
             
             // Act & Assert
-            var walker = new TreeWalker<TestNode>(paragraph, true);
+            var walker = new TreeWalker<TestBlockElementNode>(paragraph, true);
             
             Assert.That(walker.NextNode(), Is.EqualTo(testNode1));
             Assert.That(walker.Current, Is.EqualTo(testNode1));
@@ -118,24 +118,24 @@ public class TreeWalkerTests
         public void MovePrevious_FiltersExpectedNodes()
         {
             // Arrange
-            TestNode testNode1 = null!;
-            TestNode child = null!;
-            TestNode testNode3 = null!;
-            TestNode testNode4 = null!;
+            TestBlockElementNode testNode1 = null!;
+            TestBlockElementNode child = null!;
+            TestBlockElementNode testNode3 = null!;
+            TestBlockElementNode testNode4 = null!;
 
             var paragraph = treeBuilder.Paragraph(p =>
             {
-                testNode1 = p.TestNode(t =>
+                testNode1 = p.TestBlockElementNode(t =>
                 {
-                    child = t.TestNode(t2 => t2.Text("a"));
+                    child = t.TestBlockElementNode(t2 => t2.Text("a"));
                 });
                 p.Text("a");
-                testNode3 = p.TestNode();
-                testNode4 = p.TestNode();
+                testNode3 = p.TestBlockElementNode();
+                testNode4 = p.TestBlockElementNode();
             });
             
             // Act & Assert
-            var walker = new TreeWalker<TestNode>(paragraph);
+            var walker = new TreeWalker<TestBlockElementNode>(paragraph);
             
             Assert.That(walker.NextNode(), Is.EqualTo(testNode1));
             Assert.That(walker.Current, Is.Not.Null);
@@ -170,25 +170,25 @@ public class TreeWalkerTests
         public void MovePrevious_FiltersExpectedNodes_IncludesDeleted()
         {
             // Arrange
-            TestNode testNode1 = null!;
-            TestNode child = null!;
-            TestNode testNode3 = null!;
-            TestNode testNode4 = null!;
+            TestBlockElementNode testNode1 = null!;
+            TestBlockElementNode child = null!;
+            TestBlockElementNode testNode3 = null!;
+            TestBlockElementNode testNode4 = null!;
 
             var paragraph = treeBuilder.Paragraph(p =>
             {
-                testNode1 = p.TestNode(t =>
+                testNode1 = p.TestBlockElementNode(t =>
                 {
-                    child = t.TestNode(t2 => t2.Text("a"));
+                    child = t.TestBlockElementNode(t2 => t2.Text("a"));
                 });
                 p.Text("a");
-                testNode3 = p.TestNode();
-                testNode4 = p.TestNode();
+                testNode3 = p.TestBlockElementNode();
+                testNode4 = p.TestBlockElementNode();
                 testNode4.Delete();
             });
             
             // Act & Assert
-            var walker = new TreeWalker<TestNode>(paragraph, true);
+            var walker = new TreeWalker<TestBlockElementNode>(paragraph, true);
             
             Assert.That(walker.NextNode(), Is.EqualTo(testNode1));
             Assert.That(walker.Current, Is.EqualTo(testNode1));
@@ -218,7 +218,7 @@ public class TreeWalkerTests
             TextNode textNode1 = null!;
             TextNode textNode2 = null!;
             TextNode textNode3 = null!;
-            var parent = treeBuilder.TestNode(t => 
+            var parent = treeBuilder.TestBlockElementNode(t => 
             {
                 t.Paragraph(txt =>
                 {

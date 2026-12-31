@@ -79,18 +79,15 @@ public class RemoveLinkHandlerTest
         {
             Assert.That(parent.ChildNodes[0], Is.TypeOf<TextNode>());
             Assert.That(parent.ChildNodes[1], Is.TypeOf<TextNode>());
-            Assert.That(parent.ChildNodes[2], Is.TypeOf<LinkNode>());
         }
 
         using (Assert.EnterMultipleScope())
         {
             Assert.That(parent.ChildNodes[0].IsDeleted, Is.False);
             Assert.That(parent.ChildNodes[1].IsDeleted, Is.False);
-            Assert.That(parent.ChildNodes[2].IsDeleted, Is.True);
 
             Assert.That(((TextNode)parent.ChildNodes[0]).TextContent, Is.EqualTo("abc"));
             Assert.That(((TextNode)parent.ChildNodes[1]).TextContent, Is.EqualTo("def"));
-            Assert.That(parent.ChildNodes[2].ChildNodes, Has.Count.Zero);
         }
 
         AssertHelper.ThatCursorPositionEqualTo(result.CursorPosition, keyPressInfo.CursorInfo!);

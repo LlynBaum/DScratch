@@ -12,7 +12,7 @@ public class DNodeTests
     {
         // Arrange
         var builder = new TreeBuilder();
-        builder.TestNode(t =>
+        var parent = builder.TestBlockElementNode(t =>
         {
             t.TestNode();
             t.TestNode().Delete();
@@ -20,7 +20,7 @@ public class DNodeTests
         });
         
         // Act
-        var activeChildNodes = builder.FirstChild.ActiveChildNodes.Select(c => c.Id.Value).ToList();
+        var activeChildNodes = parent.ActiveChildNodes.Select(c => c.Id.Value).ToList();
         
         // Assert
         Assert.That(activeChildNodes, Is.EquivalentTo(["Test-1", "Test-3"]));
@@ -31,7 +31,7 @@ public class DNodeTests
     {
         // Arrange
         var builder = new TreeBuilder();
-        builder.TestNode(t =>
+        var parent = builder.TestBlockElementNode(t =>
         {
             t.TestNode();
             t.TestNode();
@@ -39,8 +39,8 @@ public class DNodeTests
         });
         
         // Act
-        var first = builder.FirstChild.FirstChild;
-        var last = builder.FirstChild.LastChild;
+        var first = parent.FirstChild;
+        var last = parent.LastChild;
         
         // Assert
         Assert.Multiple(() =>
@@ -55,7 +55,7 @@ public class DNodeTests
     {
         // Arrange
         var builder = new TreeBuilder();
-        builder.TestNode(t =>
+        var parent = builder.TestBlockElementNode(t =>
         {
             t.TestNode().Delete();
             t.TestNode();
@@ -63,7 +63,7 @@ public class DNodeTests
         });
         
         // Act
-        var first = builder.FirstChild.FirstChild;
+        var first = parent.FirstChild;
         
         // Assert
         Assert.That(first?.Id.Clock, Is.EqualTo(1));
@@ -74,7 +74,7 @@ public class DNodeTests
     {
         // Arrange
         var builder = new TreeBuilder();
-        builder.TestNode(t =>
+        var parent = builder.TestBlockElementNode(t =>
         {
             t.TestNode();
             t.TestNode();
@@ -82,7 +82,7 @@ public class DNodeTests
         });
         
         // Act
-        var last = builder.FirstChild.LastChild;
+        var last = parent.LastChild;
         
         // Assert
         Assert.That(last?.Id.Clock, Is.EqualTo(3));
@@ -94,9 +94,9 @@ public class DNodeTests
         // Arrange
         var builder = new TreeBuilder();
         var nodes = new DNode[3];
-        nodes[0] = builder.TestNode(t =>
+        nodes[0] = builder.TestBlockElementNode(t =>
         {
-            nodes[1] = t.TestNode(t2 =>
+            nodes[1] = t.TestBlockElementNode(t2 =>
             {
                 nodes[2] = t2.TestNode();
             });
@@ -121,7 +121,7 @@ public class DNodeTests
         var builder = new TreeBuilder();
         DNode node = null!;
         DNode node2 = null!;
-        var parent = builder.TestNode(t =>
+        var parent = builder.TestBlockElementNode(t =>
         {
             node = t.TestNode();
             node2 = t.TestNode();
@@ -146,7 +146,7 @@ public class DNodeTests
         var builder = new TreeBuilder();
         DNode node = null!;
         DNode node2 = null!;
-        var parent = builder.TestNode(t =>
+        var parent = builder.TestBlockElementNode(t =>
         {
             node = t.TestNode();
             node2 = t.TestNode();
@@ -232,7 +232,7 @@ public class DNodeTests
         var builder = new TreeBuilder();
         var block = builder.TestBlockElementNode(t =>
         {
-            var inline = t.TestNode(tt =>
+            var inline = t.TestBlockElementNode(tt =>
             {
                 node = tt.Text("a");
                 node.SetMark(MarkKey.FontWeight, "400");

@@ -272,14 +272,14 @@ public class CursorResolverTests
             [Values(true, false)] bool deleteTarget)
         {
             // Arrange
-            TestNode deletedLink = null!;
+            TestBlockElementNode deletedBlock = null!;
             TextNode targetText = null!;
             
             var previousParent = builder.Paragraph();
             var deletedParent = builder.Paragraph(p =>
             {
                 p.Text("active-before-link");
-                deletedLink = p.TestNode(configureChildNodes: l =>
+                deletedBlock = p.TestBlockElementNode(configureChildNodes: l =>
                 {
                     l.Text("active-before-target");
                     targetText = l.Text("target");
@@ -290,7 +290,7 @@ public class CursorResolverTests
             var nextParent = builder.Paragraph();
 
             deletedParent.Delete();
-            deletedLink.Delete();
+            deletedBlock.Delete();
             if (deleteTarget)
             {
                 targetText.Delete();

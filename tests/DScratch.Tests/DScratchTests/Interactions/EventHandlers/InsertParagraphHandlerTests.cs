@@ -3,6 +3,7 @@ using DScratch.Interactions.EventHandlers.Events;
 using DScratch.Interactions.UserStates;
 using DScratch.Marks;
 using DScratch.Nodes;
+using DScratch.Nodes.NodeTypes;
 using DScratch.Tests.DScratchTests.Interactions.Helpers;
 using DScratch.Tests.Helpers;
 
@@ -49,7 +50,7 @@ public class InsertParagraphHandlerTests
 
                 Assert.That(builder.Root.ChildNodes[1].Origin, Is.Null);
                 Assert.That(builder.Root.ChildNodes[0].RightOrigin, Is.EqualTo(parent.Id));
-                Assert.That(builder.Root.ChildNodes[0].ChildNodes, Has.Count.Zero);
+                Assert.That(((BlockNode)builder.Root.ChildNodes[0]).ChildNodes, Has.Count.Zero);
             }
 
             AssertHelper.ThatCursorPositionEqualTo(result.CursorPosition, parent.Id, 0);
@@ -76,7 +77,7 @@ public class InsertParagraphHandlerTests
                 
                 Assert.That(builder.Root.ChildNodes[1].Origin, Is.EqualTo(parent.Id));
                 Assert.That(builder.Root.ChildNodes[1].RightOrigin, Is.Null);
-                Assert.That(builder.Root.ChildNodes[1].ChildNodes, Has.Count.Zero);
+                Assert.That(((BlockNode)builder.Root.ChildNodes[1]).ChildNodes, Has.Count.Zero);
             }
 
             AssertHelper.ThatCursorPositionEqualTo(result.CursorPosition, builder.Root.ChildNodes[1].Id, 0);
@@ -96,7 +97,7 @@ public class InsertParagraphHandlerTests
             Assert.That(builder.Root.ChildNodes, Has.Count.EqualTo(2));
             Assert.That(builder.Root.ChildNodes[0], Is.EqualTo(parent));
             
-            var newParagraph = builder.Root.ChildNodes[1];
+            var newParagraph = (BlockNode)builder.Root.ChildNodes[1];
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(parent.ChildNodes, Has.Count.EqualTo(1));
@@ -131,7 +132,7 @@ public class InsertParagraphHandlerTests
             Assert.That(builder.Root.ChildNodes, Has.Count.EqualTo(2));
             Assert.That(builder.Root.ChildNodes[0], Is.EqualTo(parent));
             
-            var newParagraph = builder.Root.ChildNodes[1];
+            var newParagraph = (BlockNode)builder.Root.ChildNodes[1];
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(parent.ChildNodes, Has.Count.EqualTo(1));
@@ -269,14 +270,14 @@ public class InsertParagraphHandlerTests
                 Assert.That(parent.Origin, Is.Null);
                 Assert.That(parent.RightOrigin, Is.Null);
 
-                var parent2 = builder.Root.ChildNodes[1];
+                var parent2 = (BlockNode)builder.Root.ChildNodes[1];
                 Assert.That(parent2.Origin, Is.EqualTo(parent.Id));
                 Assert.That(parent2.RightOrigin, Is.Null);
 
                 Assert.That(parent2.ChildNodes, Has.Count.EqualTo(1));
                 Assert.That(((TextNode)parent2.ChildNodes[0]).TextContent, Is.EqualTo("b"));
 
-                var parent3 = builder.Root.ChildNodes[2];
+                var parent3 = (BlockNode)builder.Root.ChildNodes[2];
                 Assert.That(parent3.Origin, Is.EqualTo(parent2.Id));
                 Assert.That(parent3.RightOrigin, Is.Null);
                 
@@ -309,7 +310,7 @@ public class InsertParagraphHandlerTests
                 Assert.That(parent.ChildNodes[1].IsDeleted, Is.True);
                 Assert.That(((TextNode)parent.ChildNodes[1]).TextContent, Is.EqualTo("bcd"));
 
-                var newParagraph = builder.Root.ChildNodes[1];
+                var newParagraph = (BlockNode)builder.Root.ChildNodes[1];
                 Assert.That(newParagraph.Origin, Is.EqualTo(parent.Id));
                 Assert.That(newParagraph.RightOrigin, Is.Null);
                 Assert.That(newParagraph.ChildNodes, Has.Count.EqualTo(1));
@@ -373,7 +374,7 @@ public class InsertParagraphHandlerTests
                 Assert.That(parent.ChildNodes[1].IsDeleted, Is.True);
                 Assert.That(((TextNode)parent.ChildNodes[1]).TextContent, Is.EqualTo("c"));
 
-                var newParagraph = builder.Root.ChildNodes[1];
+                var newParagraph = (BlockNode)builder.Root.ChildNodes[1];
                 Assert.That(newParagraph.Origin, Is.EqualTo(parent.Id));
                 Assert.That(newParagraph.ChildNodes, Has.Count.EqualTo(1));
                 Assert.That(((TextNode)newParagraph.ChildNodes[0]).TextContent, Is.EqualTo("ef"));
@@ -433,7 +434,7 @@ public class InsertParagraphHandlerTests
                 Assert.That(parent.ChildNodes[1].IsDeleted, Is.True);
                 Assert.That(((TextNode)parent.ChildNodes[1]).TextContent, Is.EqualTo("c"));
 
-                var newParagraph = builder.Root.ChildNodes[1];
+                var newParagraph = (BlockNode)builder.Root.ChildNodes[1];
                 Assert.That(newParagraph.Origin, Is.EqualTo(parent.Id));
                 Assert.That(newParagraph.ChildNodes, Has.Count.EqualTo(1));
                 Assert.That(((TextNode)newParagraph.ChildNodes[0]).TextContent, Is.EqualTo("ef"));
@@ -476,7 +477,7 @@ public class InsertParagraphHandlerTests
             Assert.That(builder.Root.ChildNodes[2], Is.EqualTo(parent2));
             Assert.That(builder.Root.ChildNodes[3], Is.EqualTo(parent3));
 
-            var newParent = builder.Root.ChildNodes[1];
+            var newParent = (BlockNode)builder.Root.ChildNodes[1];
 
             using (Assert.EnterMultipleScope())
             {
@@ -552,7 +553,7 @@ public class InsertParagraphHandlerTests
             Assert.That(builder.Root.ChildNodes[2], Is.EqualTo(parent2));
             Assert.That(builder.Root.ChildNodes[3], Is.EqualTo(parent3));
 
-            var newParent = builder.Root.ChildNodes[1];
+            var newParent = (BlockNode)builder.Root.ChildNodes[1];
 
             using (Assert.EnterMultipleScope())
             {

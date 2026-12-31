@@ -145,7 +145,7 @@ internal class DTransaction(
                 }
 
                 origin.AddText(node.TextContent);
-                node.Parent!.RemoveChild(node);
+                node.Parent.RemoveChild(node);
                 document.RemoveNode(node);
             }
             else if (CleanUpHelper.CanMergeWithNext(node, out var rightOrigin))
@@ -162,7 +162,7 @@ internal class DTransaction(
                 }
                 
                 node.AddText(rightOrigin.TextContent);
-                rightOrigin.Parent!.RemoveChild(rightOrigin);
+                rightOrigin.Parent.RemoveChild(rightOrigin);
                 document.RemoveNode(rightOrigin);
             }
         }

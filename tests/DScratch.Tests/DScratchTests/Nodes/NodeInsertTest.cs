@@ -11,7 +11,7 @@ public class NodeInsertTest
     {
         // Arrange
         var builder = new TreeBuilder();
-        var parent = builder.TestNode();
+        var parent = builder.TestBlockElementNode();
         
         var insert = new TestNode(new NodeId(), null, null);
         
@@ -28,7 +28,7 @@ public class NodeInsertTest
     {
         // Arrange
         var builder = new TreeBuilder();
-        var parent = builder.TestNode();
+        var parent = builder.TestBlockElementNode();
         
         var insert = new TestNode(new NodeId(), null, null);
         
@@ -46,7 +46,7 @@ public class NodeInsertTest
         // Arrange
         var builder = new TreeBuilder();
         DNode node = null!;
-        var parent = builder.TestNode(t =>
+        var parent = builder.TestBlockElementNode(t =>
         {
             node = t.TestNode();
         });
@@ -67,7 +67,7 @@ public class NodeInsertTest
         // Arrange
         var builder = new TreeBuilder();
         DNode node = null!;
-        var parent = builder.TestNode(t =>
+        var parent = builder.TestBlockElementNode(t =>
         {
             node = t.TestNode();
         });
@@ -93,7 +93,7 @@ public class NodeInsertTest
         var builder = new TreeBuilder();
         DNode node = null!;
         DNode node2 = null!;
-        var parent = builder.TestNode(t =>
+        var parent = builder.TestBlockElementNode(t =>
         {
             node = t.TestNode();
             node2 = t.TestNode();

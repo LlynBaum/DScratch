@@ -1,5 +1,6 @@
 using DScratch.Nodes;
 using DScratch.Tests.Helpers;
+using DScratch.Tests.Helpers.TestNodes;
 using DScratch.Transactions.Steps;
 
 namespace DScratch.Tests.DScratchTests.Transactions.Steps;
@@ -87,12 +88,12 @@ public class InsertStepTests
         // Arrange
         var builder = new TreeBuilder();
         builder.TestNode(); // ID "0"
-        LinkNode node5 = null!;
+        TestBlockElementNode node5 = null!;
         builder.Paragraph(t => // ID "1"
         {
             t.Text(" "); // ID "2"
             t.Text(" "); // ID "3"
-            node5 = t.Link("", ""); // ID "4"
+            node5 = t.TestBlockElementNode(); // ID "4"
         });
         
         var node = new TextNode(new NodeId("Test", -1), null, null, " ");

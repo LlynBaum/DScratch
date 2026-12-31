@@ -61,8 +61,15 @@ internal abstract class EventWithSelectionBase(IDScratchService dScratchService)
             else
             {
                 // In case FirstChild is null, we need to set the parent manually
-                Context.SetCustomParent(targetNode);
-                Context.SetRightAnchor(targetNode.FirstChild);
+                if (targetNode is BlockNode blockNode)
+                {
+                    Context.SetCustomParent(blockNode);
+                    Context.SetRightAnchor(blockNode.FirstChild);
+                }
+                else
+                {
+                    throw new InvalidOperationException($"Anchor Node {targetNode.Id} what not a 'TextLeaf' nor 'BlockNode'.");
+                }
             }
         }
         else

@@ -95,7 +95,7 @@ internal class DeleteRangeStep(NodeId? start, NodeId? end) : IStep
         var current = lastNodeToDelete;
         while (current.Parent != nearestBlock)
         {
-            current = current.Parent!;
+            current = current.Parent;
         }
 
         return current;

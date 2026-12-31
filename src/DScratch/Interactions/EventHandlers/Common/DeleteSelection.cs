@@ -23,7 +23,7 @@ internal static class DeleteSelection
 
     private static void DeleteAndMerge(NodeSelectionContext nodeSelection, ITransaction transaction)
     {
-        if (nodeSelection.StartNode is not IBlockElement)
+        if (nodeSelection.StartNode is not BlockNode)
         {
             transaction.DeleteRange(nodeSelection.StartId, null);
         }
@@ -33,7 +33,7 @@ internal static class DeleteSelection
             transaction.Delete(node.Id);
         }
         
-        if (nodeSelection.EndNode is not IBlockElement)
+        if (nodeSelection.EndNode is not BlockNode)
         {
             transaction.DeleteRange(null, nodeSelection.EndId);
             transaction.MoveRange(nodeSelection.EndId, null, nodeSelection.StartNodeParentBlock, nodeSelection.StartNodeParentBlock.LastChild?.LastId);
@@ -44,7 +44,7 @@ internal static class DeleteSelection
     
     private static void SetContextAnchors(EventHandlerContext context, NodeSelectionContext nodeSelection)
     {
-        if (nodeSelection.StartNode is IBlockElement && nodeSelection.StartNode.LastChild is { } lastChild)
+        if (nodeSelection.StartNode is BlockNode { LastChild: { } lastChild })
         {
             var contextAnchorId = new NodeId(lastChild.Id.Client, lastChild.LastId.Clock);
             context.SetAnchors(lastChild, contextAnchorId);

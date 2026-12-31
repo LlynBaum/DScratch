@@ -1,4 +1,5 @@
 using DScratch.Nodes;
+using DScratch.Nodes.NodeTypes;
 using DScratch.Tests.Helpers.TestNodes;
 using DScratch.TreeVisualizers;
 
@@ -12,7 +13,7 @@ public class TreeBuilder : TreeBuilder.ITextTreeBuilder
     
     public DNode FirstChild => Root.FirstChild!;
 
-    private readonly DNode parent;
+    private readonly BlockNode parent;
     private DNode? previousChild;
 
     public readonly TestNodeIdGenerator IdGenerator;
@@ -27,7 +28,7 @@ public class TreeBuilder : TreeBuilder.ITextTreeBuilder
         Document = new DScratchDocument(Root);
     }
     
-    private TreeBuilder(DNode parent, TestNodeIdGenerator idGenerator, RootNode rootNode, DScratchDocument document)
+    private TreeBuilder(BlockNode parent, TestNodeIdGenerator idGenerator, RootNode rootNode, DScratchDocument document)
     {
         Root = rootNode;
         this.parent = parent;
@@ -71,10 +72,9 @@ public class TreeBuilder : TreeBuilder.ITextTreeBuilder
         return heading; 
     }
 
-    public TestNode TestNode(Action<TreeBuilder>? configureChildNodes = null)
+    public TestNode TestNode()
     {
         var testNode = new TestNode(IdGenerator.GetNextId(), previousChild?.Id, null);
-        configureChildNodes?.Invoke(GetChildTreeBuilder(testNode));
         Append(testNode);
         return testNode;
     }
@@ -94,7 +94,7 @@ public class TreeBuilder : TreeBuilder.ITextTreeBuilder
         Document.AddNode(node);
     }
 
-    private TreeBuilder GetChildTreeBuilder(DNode parentNode)
+    private TreeBuilder GetChildTreeBuilder(BlockNode parentNode)
     {
         var builder = new TreeBuilder(parentNode, IdGenerator, Root, Document);
         return builder;
@@ -113,6 +113,8 @@ public class TreeBuilder : TreeBuilder.ITextTreeBuilder
 
         LinkNode Link(string value, string href, string target = "_self");
 
-        TestNode TestNode(Action<TreeBuilder>? configureChildNodes = null);
+        TestNode TestNode();
+
+        TestBlockElementNode TestBlockElementNode(Action<TreeBuilder>? configureChildNodes = null);
     }
 }

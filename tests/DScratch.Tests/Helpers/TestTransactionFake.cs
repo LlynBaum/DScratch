@@ -1,6 +1,7 @@
 using DScratch.Interactions;
 using DScratch.Marks;
 using DScratch.Nodes;
+using DScratch.Nodes.NodeTypes;
 using DScratch.Transactions;
 using DScratch.Transactions.Cursor;
 
@@ -33,6 +34,11 @@ internal class TestTransactionFake : ITransaction, IRunningTransaction
         throw new NotImplementedException();
     }
 
+    public void Insert(DNode node, BlockNode parent)
+    {
+        throw new NotImplementedException();
+    }
+
     public void Insert(DNode node, DNode parent)
     {
         throw new NotImplementedException();
@@ -44,6 +50,11 @@ internal class TestTransactionFake : ITransaction, IRunningTransaction
     }
 
     public void DeleteRange(NodeId? start, NodeId? end)
+    {
+        throw new NotImplementedException();
+    }
+
+    public void MoveRange(NodeId? start, NodeId? end, BlockNode targetParent, NodeId? targetOrigin)
     {
         throw new NotImplementedException();
     }

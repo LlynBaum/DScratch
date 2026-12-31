@@ -109,7 +109,7 @@ public class DTransactionTests
     public void MoveRange_AddsMoveRangeStep()
     {
         // Act
-        transaction.MoveRange(new NodeId(), new NodeId(), TestNode.Empty(), null);
+        transaction.MoveRange(new NodeId(), new NodeId(), TestBlockElementNode.Empty(), null);
         
         // Assert
         Assert.That(transaction.Steps, Has.Count.EqualTo(1));

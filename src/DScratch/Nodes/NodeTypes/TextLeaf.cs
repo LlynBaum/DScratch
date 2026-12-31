@@ -33,7 +33,7 @@ public abstract class TextLeaf(NodeId id, NodeId? origin, NodeId? rightOrigin, s
 
         RightOrigin = newNode.Id;
         
-        var index = Parent!.ChildNodes
+        var index = Parent.ChildNodes
             .Index()
             .FirstOrDefault(n => n.Item.Id == Id)
             .Index;

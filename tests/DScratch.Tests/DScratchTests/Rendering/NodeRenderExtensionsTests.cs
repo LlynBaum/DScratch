@@ -234,7 +234,7 @@ public class NodeRenderExtensionsTests
         public void UnknownNodes_ThrowArgumentException()
         {
             // Arrange - Single node setup
-            var testNode = TestNode.Empty();
+            var testNode = TestBlockElementNode.Empty();
             testNode.InsertChild(TestNode.Empty());
             
             // Assert

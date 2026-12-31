@@ -45,13 +45,13 @@ public class ChangeBlockTypeHandler(IDScratchService dScratchService) : CommandB
         if (cursorInfo.Direction is SelectionDirection.None)
         {
             var node = document.FindNode(cursorInfo.AnchorNodeId);
-            return [node is IBlockElement ? node : node.GetNearestBlock()];
+            return [node is BlockNode ? node : node.Parent];
         }
         
         var (originId, rightOriginId) = cursorInfo.GetConvertedNodeIds();
         
-        var origin = document.FindNode(originId).GetNearestBlock();
-        var rightOrigin = document.FindNode(rightOriginId).GetNearestBlock();
+        var origin = document.FindNode(originId).Parent;
+        var rightOrigin = document.FindNode(rightOriginId).Parent;
         
         if (origin is null || rightOrigin is null)
         {
@@ -64,7 +64,7 @@ public class ChangeBlockTypeHandler(IDScratchService dScratchService) : CommandB
         }
 
         List<DNode> result = [];
-        var current = origin;
+        DNode? current = origin;
 
         while (current is not null && current.Id != rightOrigin.Id)
         {

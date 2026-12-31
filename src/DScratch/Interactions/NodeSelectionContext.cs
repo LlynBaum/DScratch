@@ -13,20 +13,20 @@ internal class NodeSelectionContext
         
     public required DNode EndNode { get; init; }
 
-    public DNode StartNodeParentBlock
+    public BlockNode StartNodeParentBlock
     {
         get
         {
-            field ??= StartNode is IBlockElement ? StartNode : StartNode.GetNearestBlock();
+            field ??= StartNode as BlockNode ?? StartNode.Parent;
             return field;
         }
     }
     
-    public DNode EndNodeParentBlock
+    public BlockNode EndNodeParentBlock
     {
         get
         {
-            field ??= EndNode is IBlockElement ? EndNode : EndNode.GetNearestBlock();
+            field ??= EndNode as BlockNode ?? EndNode.Parent;
             return field;
         }
     }
@@ -36,13 +36,13 @@ internal class NodeSelectionContext
         return StartNodeParentBlock == EndNodeParentBlock;
     }
 
-    public IEnumerable<DNode> GetBlocksInBetween()
+    public IEnumerable<BlockNode> GetBlocksInBetween()
     {
         var current = StartNodeParentBlock.NextSibling();
         var endParent = EndNodeParentBlock;
         while (current is not null && current != endParent)
         {
-            yield return current;
+            yield return current as BlockNode ?? throw new InvalidOperationException("Expected next node to be a 'BlockNode'.");
             current = current.NextSibling();
         }
     }
@@ -75,7 +75,7 @@ internal class NodeSelectionContext
             {
                 return node.NextSibling() is { } nextSibling
                     ? (nextSibling, nextSibling.Id)
-                    : (node.Parent!, node.Parent!.Id);
+                    : (node.Parent, node.Parent.Id);
             }
             
             return (node, targetId);
@@ -92,7 +92,7 @@ internal class NodeSelectionContext
             // if we don't have a next sibling, this means include the whole Parent node. We mark this by setting the node as the Parent (which is usually a Block Element)
             return node.NextSibling() is { } nextSibling
                 ? (nextSibling, nextSibling.Id)
-                : (node.Parent!, node.Parent!.Id);
+                : (node.Parent, node.Parent!.Id);
         }
     }
 }

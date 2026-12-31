@@ -28,9 +28,10 @@ internal class DeleteWordForwardHandler(IDScratchService dScratchService) : Even
         if (!Context.HasRightAnchor)
         {
             if (parent.NextActiveSibling() is not { } nextParent) return;
+            if (nextParent is not BlockNode nextBlockNode) throw new InvalidOperationException("Expected next parent to be a 'BlockNode'.");
             
-            transaction.MoveRange(nextParent.FirstChild?.Id, null, parent, parent.LastChild?.LastId);
-            transaction.Delete(nextParent.Id);
+            transaction.MoveRange(nextBlockNode.FirstChild?.Id, null, parent, parent.LastChild?.LastId);
+            transaction.Delete(nextBlockNode.Id);
             transaction.AddCursorPosition(parent.LastChild is { } lastChild
                 ? CursorTarget.After(lastChild.LastId) 
                 : CursorTarget.StartOf(parent.Id));
@@ -46,7 +47,7 @@ internal class DeleteWordForwardHandler(IDScratchService dScratchService) : Even
     private NodeId GetDeleteEnd()
     {
         // TODO: I mean in theory we always get a TextNode at that point, but you never know, maybe it would be better to check that
-        var walker = TreeWalker<TextLeaf>.StartFrom((TextLeaf)Context.RightAnchorNode!, Context.RightAnchorNode!.GetNearestBlock());
+        var walker = TreeWalker<TextLeaf>.StartFrom((TextLeaf)Context.RightAnchorNode!, Context.RightAnchorNode!.Parent);
         return DeleteWord(walker, Context.AnchorNodeId ?? Context.RightAnchorNodeId ?? throw new InvalidOperationException("At least one Anchor must have an value."));
     }
 
@@ -79,14 +80,14 @@ internal class DeleteWordForwardHandler(IDScratchService dScratchService) : Even
 
         if (walker.Node is null)
         {
-            return prevNode!.Parent!.LastId;
+            return prevNode!.Parent.LastId;
         }
         
         if (walker.Node.Length == characterOffset)
         {
             prevNode = walker.Node;
             var nextNode = walker.NextNode();
-            return nextNode?.Id ?? prevNode.Parent!.LastId;
+            return nextNode?.Id ?? prevNode.Parent.LastId;
         }
 
         return new NodeId(walker.Node.Id.Client, walker.Node.Id.Clock + characterOffset);

@@ -288,7 +288,7 @@ public class CleanUpHelperTest
 
     private static void CreateParent(params DNode[] nodes)
     {
-        var parent = TestNode.Empty();
+        var parent = TestBlockElementNode.Empty();
         ((List<DNode>)parent.ChildNodes).AddRange(nodes);
         parent.ClaimChildNodes();
     }

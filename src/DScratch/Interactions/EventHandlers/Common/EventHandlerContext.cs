@@ -1,5 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 using DScratch.Nodes;
+using DScratch.Nodes.NodeTypes;
 
 namespace DScratch.Interactions.EventHandlers.Common;
 
@@ -19,9 +20,9 @@ internal class EventHandlerContext
     [MemberNotNullWhen(true, nameof(RightAnchorNode), nameof(RightAnchorNodeId))]
     public bool HasRightAnchor => RightAnchorNode is not null;
 
-    private DNode? parentNode;
+    private BlockNode? parentNode;
 
-    public DNode GetParent()
+    public BlockNode GetParent()
     {
         return parentNode
                ?? AnchorNode?.Parent
@@ -29,7 +30,7 @@ internal class EventHandlerContext
                ?? throw new InvalidOperationException("Expected to have a parent node.");
     }
 
-    public void SetCustomParent(DNode parent)
+    public void SetCustomParent(BlockNode parent)
     {
         parentNode = parent;
     }

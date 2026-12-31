@@ -38,14 +38,14 @@ internal class MoveRangeStep(NodeId? start, NodeId? end, BlockNode targetParent,
         if (startNode?.Parent == endNode) endNode = null;
         if (endNode?.Parent == startNode) startNode = null;
 
-        startNode ??= endNode?.Parent?.FirstChild;
+        startNode ??= endNode?.Parent.FirstChild;
         
         if (startNode is null)
         {
             throw new ArgumentException($"Could not infer a start node for move step: Start: '{start}' - End: '{end}'");
         }
         
-        if (endNode is not null && startNode.Parent!.Id != endNode.Parent!.Id)
+        if (endNode is not null && startNode.Parent.Id != endNode.Parent.Id)
         {
             throw new ArgumentException("Start and End node must be of the same parent.");
         }

@@ -1,6 +1,7 @@
 using DScratch.Interactions;
 using DScratch.Marks;
 using DScratch.Nodes;
+using DScratch.Nodes.NodeTypes;
 using DScratch.Transactions;
 using DScratch.Transactions.Cursor;
 
@@ -12,10 +13,10 @@ public class DTransactionSpy : ITransaction, IRunningTransaction
     public DNode Root { get; set; } = null!;
     public INodeFactory NodeFactory { get; set; } = null!;
 
-    public List<(DNode Node, DNode Parent)> InsertCalls { get; } = [];
+    public List<(DNode Node, BlockNode Parent)> InsertCalls { get; } = [];
     public List<NodeId> DeleteCalls { get; } = [];
     public List<(NodeId? Start, NodeId? End)> DeleteRangeCalls { get; } = [];
-    public List<(NodeId? Start, NodeId? End, DNode TargetParent, NodeId? TargetOrigin)> MoveRangeCalls { get; } = [];
+    public List<(NodeId? Start, NodeId? End, BlockNode TargetParent, NodeId? TargetOrigin)> MoveRangeCalls { get; } = [];
     public List<(DNode Node, Func<DNode, DNode> CopyFactory)> ReplaceNodeCalls { get; } = [];
     public List<(NodeId? start, NodeId? end, Func<DNode, DNode> CopyFactory)> ReplaceNodeRangeCalls { get; } = [];
     public List<(NodeId? start, NodeId? end, MarkKey Key, string Value)> UpdateMarkCalls { get; } = [];
@@ -44,7 +45,7 @@ public class DTransactionSpy : ITransaction, IRunningTransaction
         return OnCommit?.Invoke() ?? new TransactionResult([]);
     }
 
-    public void Insert(DNode node, DNode parent)
+    public void Insert(DNode node, BlockNode parent)
     {
         InsertCalls.Add((node, parent));
     }
@@ -59,7 +60,7 @@ public class DTransactionSpy : ITransaction, IRunningTransaction
         DeleteRangeCalls.Add((start, end));
     }
 
-    public void MoveRange(NodeId? start, NodeId? end, DNode targetParent, NodeId? targetOrigin)
+    public void MoveRange(NodeId? start, NodeId? end, BlockNode targetParent, NodeId? targetOrigin)
     {
         MoveRangeCalls.Add((start, end, targetParent, targetOrigin));
     }

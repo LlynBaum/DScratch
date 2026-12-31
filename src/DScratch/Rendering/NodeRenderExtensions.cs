@@ -10,15 +10,13 @@ internal static class NodeRenderExtensions
     {
         public StepDiff[] ToInsertSteps()
         {
-            var parentId = node.Parent?.Id ?? NodeId.Root;
-            
             return node switch
             {
                 RootNode rootNode => [..rootNode.ActiveChildNodes.SelectMany(c => c.ToInsertSteps())],
-                TextNode textNode => InsertTextNode(textNode, parentId),
+                TextNode textNode => InsertTextNode(textNode, node.Parent.Id),
                 LinkNode linkNode => [ // TODO: render Links the new way
                     new StepDiff.InsertElementDiff(
-                        ParentId: parentId.Value,
+                        ParentId: node.Parent.Id.Value,
                         PreviousSiblingId: node.PreviousActiveSibling()?.Id.Value,
                         TagName: NodeHtmlLookup.GetHtmlTag(node),
                         NewNodeId: node.Id.Value, 
@@ -28,7 +26,7 @@ internal static class NodeRenderExtensions
                 ],
                 BlockNode blockNode =>
                 [
-                    new StepDiff.InsertElementDiff(parentId.Value, blockNode.PreviousActiveSibling()?.Id.Value, NodeHtmlLookup.GetHtmlTag(blockNode), blockNode.Id.Value),
+                    new StepDiff.InsertElementDiff(node.Parent.Id.Value, blockNode.PreviousActiveSibling()?.Id.Value, NodeHtmlLookup.GetHtmlTag(blockNode), blockNode.Id.Value),
                     blockNode.ToMarkUpdate(),
                     ..blockNode.ActiveChildNodes.SelectMany(c => c.ToInsertSteps())
                 ],
@@ -52,7 +50,7 @@ internal static class NodeRenderExtensions
                 RootNode => null,
                 _ => new StepDiff.MoveDiff(
                     TargetNodeId: node.Id.Value,
-                    TargetParentId: node.Parent!.Id.Value,
+                    TargetParentId: node.Parent.Id.Value,
                     PreviousSiblingId: node.PreviousActiveSibling()?.Id.Value)
             };
         }

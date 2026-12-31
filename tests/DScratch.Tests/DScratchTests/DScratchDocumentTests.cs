@@ -1,5 +1,4 @@
 using DScratch.Nodes;
-using DScratch.Tests.Helpers.TestNodes;
 
 namespace DScratch.Tests.DScratchTests;
 
@@ -11,8 +10,7 @@ public class DScratchDocumentTests
     [SetUp]
     public void SetUp()
     {
-        var node1 = new TestNode(new NodeId(ClientName, 1), null, null);
-        Document = new DScratchDocument(node1);
+        Document = new DScratchDocument(new RootNode());
     }
     
     [Test]

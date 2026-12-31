@@ -13,7 +13,7 @@ public class UpdateMarkHandler(IDScratchService dScratchService, IUserStateServi
         if (cursorInfo.Direction is SelectionDirection.None)
         {
             var anchorNode = transaction.Document.FindNodeOrDefault(cursorInfo.AnchorNodeId);
-            if (anchorNode is IBlockElement)
+            if (anchorNode is BlockNode)
             {
                 command.Execute(transaction, anchorNode, anchorNode.Id, anchorNode.NextSibling()?.Id);
             }
@@ -42,7 +42,7 @@ public class UpdateMarkHandler(IDScratchService dScratchService, IUserStateServi
         }
         else
         {
-            if (nodeSelection.StartNode is not IBlockElement)
+            if (nodeSelection.StartNode is not BlockNode)
             {
                 command.Execute(transaction, anchor, nodeSelection.StartId, null);
             }
@@ -53,13 +53,13 @@ public class UpdateMarkHandler(IDScratchService dScratchService, IUserStateServi
                 command.Execute(transaction, anchor, startBlock.Id, nodeSelection.EndNodeParentBlock.Id);
             }
             
-            if (nodeSelection.EndNode is not IBlockElement)
+            if (nodeSelection.EndNode is not BlockNode blockNode)
             {
                 command.Execute(transaction, anchor, null, nodeSelection.EndId);
             }
             else
             {
-                command.Execute(transaction, anchor, nodeSelection.EndNode.FirstChild?.Id, null);
+                command.Execute(transaction, anchor, blockNode.FirstChild?.Id, null);
             }
         }
         

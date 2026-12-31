@@ -22,7 +22,7 @@ public class DeleteStepTests
         var builder = new TreeBuilder();
         builder.TestNode();
         DNode node3 = null!;
-        builder.TestNode(t =>
+        builder.TestBlockElementNode(t =>
         {
             node3 = t.TestNode();
             t.TestNode();
