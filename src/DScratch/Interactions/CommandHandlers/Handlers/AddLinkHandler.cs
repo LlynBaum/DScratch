@@ -71,23 +71,39 @@ public class AddLinkHandler(IDScratchService dScratchService) : CommandBase<AddL
 
     private static void HandleSelection(ITransaction transaction, NodeSelectionContext context, AddLinkCommand command)
     {
-        var startLink = transaction.NodeFactory.LinkNode(context.StartNode.GetPreviousNodeId(context.StartId), context.StartId, command.Href, command.Target);
-        transaction.Insert(startLink, context.StartNodeParentBlock);
-        transaction.MoveRange(context.StartId, null, startLink, null);
+        DNode? lastLink = null;
+        
+        if (context.StartNode is not IBlockElement)
+        {
+            var startLink = transaction.NodeFactory.LinkNode(context.StartNode.GetPreviousNodeId(context.StartId), context.StartId, command.Href, command.Target);
+            transaction.Insert(startLink, context.StartNodeParentBlock);
+            transaction.MoveRange(context.StartId, null, startLink, null);
+
+            lastLink = startLink;
+        }
         
         foreach (var currentBlock in context.GetBlocksInBetween())
         {
             var link = transaction.NodeFactory.LinkNode(null, currentBlock.FirstChild?.Id, command.Href, command.Target);
             transaction.Insert(link, currentBlock);
             transaction.MoveRange(currentBlock.FirstChild?.Id, null, link, null);
+
+            lastLink = link;
         }
 
-        var moveStart = context.EndNodeParentBlock.FirstChild?.Id;
-        var endLink = transaction.NodeFactory.LinkNode(null, moveStart, command.Href, command.Target);
-        transaction.Insert(endLink, context.EndNodeParentBlock);
-        transaction.MoveRange(moveStart, context.EndId, endLink, null);
+        if (context.EndNode is not IBlockElement)
+        {
+            var moveStart = context.EndNodeParentBlock.FirstChild?.Id;
+            var endLink = transaction.NodeFactory.LinkNode(null, moveStart, command.Href, command.Target);
+            transaction.Insert(endLink, context.EndNodeParentBlock);
+            transaction.MoveRange(moveStart, context.EndId, endLink, null);
 
-        transaction.AddCursorPosition(CursorTarget.EndOf(endLink.Id));
+            lastLink = endLink;
+        }
+
+        transaction.AddCursorPosition(lastLink is not null 
+            ? CursorTarget.EndOf(lastLink.Id) 
+            : CursorTarget.StartOf(context.EndNode.Id));
     }
 
     private static void HandleSimpleSelection(ITransaction transaction, NodeSelectionContext context, AddLinkCommand command)
