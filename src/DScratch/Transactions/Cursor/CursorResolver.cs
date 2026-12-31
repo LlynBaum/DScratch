@@ -49,11 +49,11 @@ public static class CursorResolver
     {
         var node = document.FindNode(target.NodeId);
 
-        // Node is within a deleted Node, so we go on a tour through the document tree and find the nearest active node.
+        // TODO: Node is within a deleted Node, so we go on a tour through the document tree and find the nearest active node.
         if (!node.IsVisible)
         {
             var deletedRoot = node;
-            for (var curr = node.Parent; curr is not null; curr = curr.Parent)
+            for (var curr = node.ParentOrDefault; curr is not null; curr = curr.ParentOrDefault)
             {
                 if (curr.IsDeleted) deletedRoot = curr;
             }
@@ -62,12 +62,12 @@ public static class CursorResolver
             {
                 CursorEdge.Start => GetPreviousActiveTarget(deletedRoot) ?? (deletedRoot.NextActiveSibling() is { } nextActiveSibling
                     ? (nextActiveSibling.Id, 0)
-                    : (deletedRoot.Parent?.Id ?? throw new InvalidOperationException("Could not find any element that is not deleted."), 0)),
+                    : (deletedRoot.Parent.Id, 0)),
                 // This Exception should only be possible when the Root Element itself got deleted. If we are at that point, everything is burning anyway, because the Root Element should never be deleted.
                 
                 CursorEdge.End => deletedRoot.NextActiveSibling() is { } nextActiveSibling
                     ? (nextActiveSibling.Id, 0)
-                    : GetPreviousActiveTarget(deletedRoot)?? (deletedRoot.Parent?.Id ?? throw new InvalidOperationException("Could not find any element that is not deleted."), 0),
+                    : GetPreviousActiveTarget(deletedRoot)?? (deletedRoot.Parent.Id, 0),
                 // This Exception should only be possible when the Root Element itself got deleted. If we are at that point, everything is burning anyway, because the Root Element should never be deleted.
                 
                 _ => throw new ArgumentOutOfRangeException(nameof(target), $"Unknown value {target.Edge} for Cursor Edge.")

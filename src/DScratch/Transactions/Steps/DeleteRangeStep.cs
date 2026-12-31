@@ -80,26 +80,6 @@ internal class DeleteRangeStep(NodeId? start, NodeId? end) : IStep
             transaction.NotifyNodeChange(current);
             current = current.NextSibling();
         }
-
-        if (current is { IsDeleted: false })
-        {
-            current.Delete();
-            steps.Add(current.ToDeleteSteps());
-            transaction.NotifyNodeChange(current);
-        }
-    }
-
-    private static DNode GetEndParent(DNode lastNodeToDelete, DNode nearestBlock)
-    {
-        if (lastNodeToDelete == nearestBlock) return lastNodeToDelete;
-        
-        var current = lastNodeToDelete;
-        while (current.Parent != nearestBlock)
-        {
-            current = current.Parent;
-        }
-
-        return current;
     }
     
     private static (DNode Node, IReadOnlyList<StepDiff?> StepDiffs) SplitTextNode(IRunningTransaction transaction, DScratchDocument document, TextLeaf textLeaf, NodeId nodeId)

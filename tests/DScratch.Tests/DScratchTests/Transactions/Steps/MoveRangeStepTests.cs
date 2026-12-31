@@ -657,8 +657,6 @@ public class MoveRangeStepTests
         
         var result = step.Execute(transactionDummy, builder.Document);
         
-        builder.Print();
-        
         // Assert
         Assert.That(parent.ChildNodes, Has.Count.EqualTo(2));
         Assert.That(((TextNode)parent.ChildNodes[0]).TextContent, Is.EqualTo("a"));

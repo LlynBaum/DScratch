@@ -63,7 +63,7 @@ public class TreeVisualizer(DNode root)
             }
 
             indentation -= IndentationIncrease;
-            node = node.Parent;
+            node = node.ParentOrDefault;
         }
 
         return node;
