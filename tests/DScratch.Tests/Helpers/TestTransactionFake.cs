@@ -58,6 +58,11 @@ internal class TestTransactionFake : ITransaction, IRunningTransaction
         throw new NotImplementedException();
     }
 
+    public void ReplaceNodeRange(NodeId? start, NodeId? end, Func<DNode, DNode> copyFactory)
+    {
+        throw new NotImplementedException();
+    }
+
     public void UpdateMark(NodeId? start, NodeId? end, MarkKey key, string value)
     {
         throw new NotImplementedException();
