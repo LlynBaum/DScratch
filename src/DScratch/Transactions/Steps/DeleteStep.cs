@@ -10,9 +10,9 @@ internal class DeleteStep(NodeId nodeId) : IStep
         var node = document.FindNodeOrDefault(nodeId) ?? throw new ArgumentException($"Could not find node {nodeId}");
 
         var stepDiffs = new List<StepDiff?>();
-        if (node is TextBaseNode textNode)
+        if (node is TextLeaf textLeaf)
         {
-            var result = SplitTextNode(transaction, document, textNode, nodeId);
+            var result = SplitTextNode(transaction, document, textLeaf, nodeId);
             node = result.Node;
             stepDiffs.AddRange(result.StepDiffs);
         }
@@ -23,23 +23,23 @@ internal class DeleteStep(NodeId nodeId) : IStep
         return stepDiffs;
     }
 
-    private static (DNode Node, IReadOnlyList<StepDiff?> StepDiffs) SplitTextNode(IRunningTransaction transaction, DScratchDocument document, TextBaseNode textNode, NodeId nodeId)
+    private static (DNode Node, IReadOnlyList<StepDiff?> StepDiffs) SplitTextNode(IRunningTransaction transaction, DScratchDocument document, TextLeaf textLeaf, NodeId nodeId)
     {
-        if (textNode.Length == 1)
+        if (textLeaf.Length == 1)
         {
-            return (textNode, []);
+            return (textLeaf, []);
         }
         
-        var offset = GraphemeHelper.CalculateOffsetBeforeGrapheme(textNode, nodeId.Clock - textNode.Id.Clock);
-        var splitNode = textNode.Split(offset);
+        var offset = GraphemeHelper.CalculateOffsetBeforeGrapheme(textLeaf, nodeId.Clock - textLeaf.Id.Clock);
+        var splitNode = textLeaf.Split(offset);
 
         if (splitNode is null)
         {
             throw new InvalidOperationException($"NodeId {nodeId} was outside of TextNode range.");
         }
 
-        var steps1 = splitNode.Id != textNode.Id 
-            ? SplitTextHelper.GenerateSplitSteps(transaction, document, textNode, splitNode, offset) 
+        var steps1 = splitNode.Id != textLeaf.Id 
+            ? SplitTextHelper.GenerateSplitSteps(transaction, document, textLeaf, splitNode, offset) 
             : [];
         
         if (splitNode.Length == 1)

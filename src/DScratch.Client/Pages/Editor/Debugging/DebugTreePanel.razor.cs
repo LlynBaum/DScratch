@@ -82,7 +82,7 @@ public partial class DebugTreePanel(IEditorDebugService debugService, IDScratchS
         {
             visited.Add(current);
             
-            var text = current is TextBaseNode tn ? tn.TextContent : "";
+            var text = current is TextLeaf tl ? tl.TextContent : "";
             var href = current is LinkNode ln ? ln.Href : null;
             list.Add(new TreeNodeViewModel
             {

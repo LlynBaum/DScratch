@@ -73,7 +73,7 @@ public static class CursorResolver
             };
         }
 
-        if (node is not TextBaseNode textNode)
+        if (node is not TextLeaf textLeaf)
         {
             if (target.Edge is CursorEdge.Start)
             {
@@ -81,16 +81,16 @@ public static class CursorResolver
             }
 
             var deepest = GetDeepestActiveNode(node);
-            return (deepest.Id, deepest is TextBaseNode tn ? tn.Length : 0);
+            return (deepest.Id, deepest is TextLeaf tl ? tl.Length : 0);
         }
 
         var offset = target.Edge switch
         {
-            CursorEdge.Start => GraphemeHelper.CalculateOffsetBeforeGrapheme(textNode, target.NodeId.Clock - textNode.Id.Clock),
-            CursorEdge.End => GraphemeHelper.CalculateOffsetAfterGrapheme(textNode, target.NodeId.Clock - textNode.Id.Clock + 1),
+            CursorEdge.Start => GraphemeHelper.CalculateOffsetBeforeGrapheme(textLeaf, target.NodeId.Clock - textLeaf.Id.Clock),
+            CursorEdge.End => GraphemeHelper.CalculateOffsetAfterGrapheme(textLeaf, target.NodeId.Clock - textLeaf.Id.Clock + 1),
             _ => throw new ArgumentOutOfRangeException(nameof(target), $"Unknown value {target.Edge} for Cursor Edge.")
         };
-        return (textNode.Id, offset);
+        return (textLeaf.Id, offset);
     }
 
     private static (NodeId id, int offset)? GetPreviousActiveTarget(DNode node)
@@ -99,7 +99,7 @@ public static class CursorResolver
         if (previousActiveSibling is null) return null;
         var target = GetDeepestActiveNode(previousActiveSibling);
 
-        var offset = target is TextBaseNode tn ? tn.Length : 0;
+        var offset = target is TextLeaf tl ? tl.Length : 0;
         return (target.Id, offset);
     }
 
@@ -107,9 +107,9 @@ public static class CursorResolver
     {
         for (var child = node.ActiveChildNodes.LastOrDefault(); child is not null; child = child.PreviousActiveSibling())
         {
-            if (child is TextBaseNode) return child;
+            if (child is TextLeaf) return child;
             var deeper = GetDeepestActiveNode(child);
-            if (deeper is TextBaseNode) return deeper;
+            if (deeper is TextLeaf) return deeper;
         }
 
         return node;

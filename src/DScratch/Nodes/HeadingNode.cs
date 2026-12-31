@@ -9,9 +9,9 @@ public class HeadingNode(HeadingLevel headingLevel, NodeId id, NodeId? origin, N
     
     internal override void InsertChild(DNode node)
     {
-        if (node is not TextBaseNode)
+        if (node is not TextLeaf)
         {
-            throw new InvalidOperationException("Can only insert text or inline elements into block node.");
+            throw new InvalidOperationException("Can only insert Text Leaf Nodes into block node.");
         }
         
         base.InsertChild(node);

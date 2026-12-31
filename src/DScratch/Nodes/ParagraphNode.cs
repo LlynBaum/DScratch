@@ -7,7 +7,7 @@ public class ParagraphNode(NodeId id, NodeId? origin, NodeId? rightOrigin, List<
 {
     internal override void InsertChild(DNode node)
     {
-        if (node is not TextBaseNode)
+        if (node is not TextLeaf)
         {
             throw new InvalidOperationException("Can only insert text or inline elements into block node.");
         }

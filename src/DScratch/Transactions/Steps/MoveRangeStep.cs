@@ -13,23 +13,23 @@ internal class MoveRangeStep(NodeId? start, NodeId? end, DNode targetParent, Nod
 
         var existingFirstChild = targetOriginId is null ? targetParent.FirstChild : null;
         var targetOrigin = GetNodeOrDefault(targetOriginId);
-        if (targetOrigin is TextBaseNode targetOriginTextNode)
+        if (targetOrigin is TextLeaf targetOriginTextLeaf)
         {
-            (targetOrigin, var stepDiffs) = GetLeftSplitPart(transaction, document, targetOriginTextNode, targetOriginId!.Value);
+            (targetOrigin, var stepDiffs) = GetLeftSplitPart(transaction, document, targetOriginTextLeaf, targetOriginId!.Value);
             steps.AddRange(stepDiffs);
         }
         
         var startNode = GetNodeOrDefault(start);
-        if (startNode is TextBaseNode startTextNode)
+        if (startNode is TextLeaf startTextLeaf)
         {
-            (startNode, var stepDiffs) = GetRightSplitPart(transaction, document, startTextNode, start!.Value);
+            (startNode, var stepDiffs) = GetRightSplitPart(transaction, document, startTextLeaf, start!.Value);
             steps.AddRange(stepDiffs);
         }
         
         var endNode = GetNodeOrDefault(end);
-        if (endNode is TextBaseNode endTextNode)
+        if (endNode is TextLeaf endTextLeaf)
         {
-            (endNode, var stepDiffs) = GetRightSplitPart(transaction, document, endTextNode, end!.Value);
+            (endNode, var stepDiffs) = GetRightSplitPart(transaction, document, endTextLeaf, end!.Value);
             steps.AddRange(stepDiffs);
         }
         
@@ -115,42 +115,42 @@ internal class MoveRangeStep(NodeId? start, NodeId? end, DNode targetParent, Nod
         steps.AddRange(current.ToMoveStep());
     }
     
-    private static (DNode Node, IReadOnlyList<StepDiff?> StepDiffs) GetRightSplitPart(IRunningTransaction transaction, DScratchDocument document, TextBaseNode textNode, NodeId nodeId)
+    private static (DNode Node, IReadOnlyList<StepDiff?> StepDiffs) GetRightSplitPart(IRunningTransaction transaction, DScratchDocument document, TextLeaf textLeaf, NodeId nodeId)
     {
-        if (textNode.Length == 1)
+        if (textLeaf.Length == 1)
         {
-            return (textNode, []);
+            return (textLeaf, []);
         }
         
-        var offset = (int)(nodeId.Clock - textNode.Id.Clock);
-        var splitNode = textNode.Split(offset);
+        var offset = (int)(nodeId.Clock - textLeaf.Id.Clock);
+        var splitNode = textLeaf.Split(offset);
 
         if (splitNode is null)
         {
             throw new InvalidOperationException($"NodeId {nodeId} was outside of TextNode range.");
         }
 
-        var steps = SplitTextHelper.GenerateSplitSteps(transaction, document, textNode, splitNode, offset);
+        var steps = SplitTextHelper.GenerateSplitSteps(transaction, document, textLeaf, splitNode, offset);
         return (splitNode, steps);
     }
     
-    private static (DNode Node, IReadOnlyList<StepDiff?> StepDiffs) GetLeftSplitPart(IRunningTransaction transaction, DScratchDocument document, TextBaseNode textNode, NodeId nodeId)
+    private static (DNode Node, IReadOnlyList<StepDiff?> StepDiffs) GetLeftSplitPart(IRunningTransaction transaction, DScratchDocument document, TextLeaf textLeaf, NodeId nodeId)
     {
-        if (textNode.Length == 1 || textNode.LastId == nodeId)
+        if (textLeaf.Length == 1 || textLeaf.LastId == nodeId)
         {
-            return (textNode, []);
+            return (textLeaf, []);
         }
         
-        var offset = (int)(nodeId.Clock - textNode.Id.Clock + 1);
-        var splitNode = textNode.Split(offset);
+        var offset = (int)(nodeId.Clock - textLeaf.Id.Clock + 1);
+        var splitNode = textLeaf.Split(offset);
 
         if (splitNode is null)
         {
             throw new InvalidOperationException($"NodeId {nodeId} was outside of TextNode range.");
         }
 
-        var steps = SplitTextHelper.GenerateSplitSteps(transaction, document, textNode, splitNode, offset);
-        return (textNode, steps);
+        var steps = SplitTextHelper.GenerateSplitSteps(transaction, document, textLeaf, splitNode, offset);
+        return (textLeaf, steps);
     }
 
     public IReadOnlyList<StepDiff> Revert(DScratchDocument document)

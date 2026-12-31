@@ -52,13 +52,13 @@ internal class DeleteWordBackwardHandler(IDScratchService dScratchService) : Eve
     private NodeId GetDeleteStart()
     {
         // TODO: I mean in theory we always get a TextNode at that point, but you never know, maybe it would be better to check that
-        var walker = TreeWalker<TextBaseNode>.StartFrom((TextBaseNode)Context.AnchorNode!, Context.AnchorNode!.GetNearestBlock());
+        var walker = TreeWalker<TextLeaf>.StartFrom((TextLeaf)Context.AnchorNode!, Context.AnchorNode!.GetNearestBlock());
         return DeleteWord(walker, Context.AnchorNodeId ?? Context.RightAnchorNodeId ?? throw new InvalidOperationException("At least one Anchor must have an value."));
     }
 
-    private static NodeId DeleteWord(TreeWalker<TextBaseNode> walker, NodeId anchorNodeId)
+    private static NodeId DeleteWord(TreeWalker<TextLeaf> walker, NodeId anchorNodeId)
     {
-        TextBaseNode? prevNode = null;
+        TextLeaf? prevNode = null;
         var characterOffset = (int)(anchorNodeId.Clock - walker.Node!.Id.Clock);
         
         while (characterOffset >= 0 && walker.Node is not null && char.IsWhiteSpace(walker.Node.TextContent[characterOffset]))

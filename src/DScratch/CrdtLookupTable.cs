@@ -8,11 +8,11 @@ public class CrdtLookupTable
     private readonly Dictionary<NodeId, DNode> structuralNodes = new Dictionary<NodeId, DNode>();
      
     // O(log N) Lookup for characters inside text runs, segmented by client
-    private readonly Dictionary<string, List<TextBaseNode>> nodesByClient = new Dictionary<string, List<TextBaseNode>>();
+    private readonly Dictionary<string, List<TextLeaf>> nodesByClient = new Dictionary<string, List<TextLeaf>>();
 
     public void Add(DNode node)
     {
-        if (node is not TextBaseNode textNode)
+        if (node is not TextLeaf textLeaf)
         {
             structuralNodes[node.Id] = node;
             return;
@@ -20,15 +20,15 @@ public class CrdtLookupTable
         
         if (!nodesByClient.TryGetValue(node.Id.Client, out var nodes))
         {
-            nodesByClient[node.Id.Client] = [textNode];
+            nodesByClient[node.Id.Client] = [textLeaf];
             return;
         }
 
-        var index = nodes.BinarySearch(textNode, NodeClockComparer.Instance);
+        var index = nodes.BinarySearch(textLeaf, NodeClockComparer.Instance);
         if (index < 0)
         {
             // BinarySearch returns the bitwise complement of the next larger element's index
-            nodes.Insert(~index, textNode);
+            nodes.Insert(~index, textLeaf);
         }
     }
 
@@ -75,7 +75,7 @@ public class CrdtLookupTable
 
     public void Remove(DNode node)
     {
-        if (node is not TextBaseNode textNode)
+        if (node is not TextLeaf textLeaf)
         {
             structuralNodes.Remove(node.Id);
             return;
@@ -83,11 +83,11 @@ public class CrdtLookupTable
         
         if (!nodesByClient.TryGetValue(node.Id.Client, out var nodes))
         {
-            nodesByClient[node.Id.Client] = [textNode];
+            nodesByClient[node.Id.Client] = [textLeaf];
             return;
         }
         
-        var index = nodes.BinarySearch(textNode, NodeClockComparer.Instance);
+        var index = nodes.BinarySearch(textLeaf, NodeClockComparer.Instance);
         if (index >= 0)
         {
             nodes.RemoveAt(index);

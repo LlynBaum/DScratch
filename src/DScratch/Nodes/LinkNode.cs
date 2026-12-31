@@ -1,7 +1,7 @@
 namespace DScratch.Nodes;
 
 public class LinkNode(NodeId id, NodeId? origin, NodeId? rightOrigin, string href, string target, string content = "") 
-    : TextBaseNode(id, origin, rightOrigin, content)
+    : TextLeaf(id, origin, rightOrigin, content)
 {
     public string Href { get; private set; } = href;
 
@@ -16,7 +16,7 @@ public class LinkNode(NodeId id, NodeId? origin, NodeId? rightOrigin, string hre
         };
     }
     
-    protected override TextBaseNode CreateCopy(NodeId id, NodeId? origin, NodeId? rightOrigin, string content)
+    protected override TextLeaf CreateCopy(NodeId id, NodeId? origin, NodeId? rightOrigin, string content)
     {
         return new LinkNode(id, origin, rightOrigin, Href, Target, content);
     }

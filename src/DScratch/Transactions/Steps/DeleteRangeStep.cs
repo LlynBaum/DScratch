@@ -30,13 +30,13 @@ internal class DeleteRangeStep(NodeId? start, NodeId? end) : IStep
         var nearestBlock = nearestBlockStart ?? nearestBlockEnd!;
 
         DNode firstNodeToDelete;
-        if (startNode is TextBaseNode startTextNode)
+        if (startNode is TextLeaf startTextLeaf)
         {
-            var (node, stepDiffs) = SplitTextNode(transaction, document, startTextNode, start!.Value);
+            var (node, stepDiffs) = SplitTextNode(transaction, document, startTextLeaf, start!.Value);
             steps.AddRange(stepDiffs);
             firstNodeToDelete = node;
 
-            if (endNode is not null && endNode.Id == startTextNode.Id)
+            if (endNode is not null && endNode.Id == startTextLeaf.Id)
             {
                 endNode = node;
             }
@@ -47,9 +47,9 @@ internal class DeleteRangeStep(NodeId? start, NodeId? end) : IStep
         }
 
         DNode? lastNodeToDelete;
-        if (endNode is TextBaseNode endTextNode)
+        if (endNode is TextLeaf endTextLeaf)
         {
-            var (node, stepDiffs) = SplitTextNode(transaction, document, endTextNode, end!.Value);
+            var (node, stepDiffs) = SplitTextNode(transaction, document, endTextLeaf, end!.Value);
             steps.AddRange(stepDiffs);
             lastNodeToDelete = node;
         }
@@ -101,27 +101,27 @@ internal class DeleteRangeStep(NodeId? start, NodeId? end) : IStep
         return current;
     }
     
-    private static (DNode Node, IReadOnlyList<StepDiff?> StepDiffs) SplitTextNode(IRunningTransaction transaction, DScratchDocument document, TextBaseNode textNode, NodeId nodeId)
+    private static (DNode Node, IReadOnlyList<StepDiff?> StepDiffs) SplitTextNode(IRunningTransaction transaction, DScratchDocument document, TextLeaf textLeaf, NodeId nodeId)
     {
-        if (textNode.Length == 1)
+        if (textLeaf.Length == 1)
         {
-            return (textNode, []);
+            return (textLeaf, []);
         }
         
-        var offset = (int)(nodeId.Clock - textNode.Id.Clock);
+        var offset = (int)(nodeId.Clock - textLeaf.Id.Clock);
         if (offset == 0)
         {
-            return (textNode, []);
+            return (textLeaf, []);
         }
         
-        var splitNode = textNode.Split(offset);
+        var splitNode = textLeaf.Split(offset);
 
         if (splitNode is null)
         {
             throw new InvalidOperationException($"NodeId {nodeId} was outside of TextNode range.");
         }
 
-        var steps = SplitTextHelper.GenerateSplitSteps(transaction, document, textNode, splitNode, offset);
+        var steps = SplitTextHelper.GenerateSplitSteps(transaction, document, textLeaf, splitNode, offset);
         return (splitNode, steps);
     }
 }

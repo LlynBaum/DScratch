@@ -21,25 +21,25 @@ internal abstract class EventWithSelectionBase(IDScratchService dScratchService)
 
         if (keyPressInfo.CursorInfo.Direction is SelectionDirection.None)
         {
-            if (targetNode is TextBaseNode targetTextNode)
+            if (targetNode is TextLeaf textLeaf)
             {
                 if (keyPressInfo.CursorInfo.FocusOffset > 0)
                 {
                     var anchorId = new NodeId(
-                        client: targetTextNode.Id.Client,
-                        clock: targetTextNode.Id.Clock + keyPressInfo.CursorInfo.FocusOffset - 1);
-                    Context.SetAnchors(targetTextNode, anchorId);
+                        client: textLeaf.Id.Client,
+                        clock: textLeaf.Id.Clock + keyPressInfo.CursorInfo.FocusOffset - 1);
+                    Context.SetAnchors(textLeaf, anchorId);
                 }
                 else
                 {
-                    var previousNode = targetTextNode.PreviousSibling();
+                    var previousNode = textLeaf.PreviousSibling();
                     if (previousNode is not null)
                     {
                         Context.SetAnchors(previousNode, previousNode.LastId);
                     }
                     else
                     {
-                        Context.SetRightAnchor(targetTextNode);
+                        Context.SetRightAnchor(textLeaf);
                     }
                 }
             }
@@ -73,9 +73,9 @@ internal abstract class EventWithSelectionBase(IDScratchService dScratchService)
         return dScratchService.Apply(transaction);
     }
 
-    private static (TextBaseNode? Node, int Offset) SearchTextNode(DNode targetNode, CursorInfo cursor)
+    private static (TextLeaf? Node, int Offset) SearchTextNode(DNode targetNode, CursorInfo cursor)
     {
-        var walker = new TreeWalker<TextBaseNode>(targetNode);
+        var walker = new TreeWalker<TextLeaf>(targetNode);
 
         var node = walker.NextNode();
         var offset = 0;

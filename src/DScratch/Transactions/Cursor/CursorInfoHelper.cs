@@ -25,7 +25,7 @@ internal static class CursorInfoHelper
 
         static CursorTarget ToTarget(DNode node, int offset, bool preferAfter)
         {
-            if (node is not TextBaseNode tn)
+            if (node is not TextLeaf textLeaf)
             {
                 return CursorTarget.StartOf(node.Id);
             }
@@ -35,12 +35,12 @@ internal static class CursorInfoHelper
                 // -1 -> CursorEdge.Start does NodeId.Clock + 1, we revert this here with -1, because we only want to have the Edge.Start for the case when node is deleted but not actually change the NodeId itself
                 return offset > 0
                     ? CursorTarget.After(new NodeId(node.Id.Client, node.Id.Clock + offset - 1))
-                    : CursorTarget.Before(tn.Id);
+                    : CursorTarget.Before(textLeaf.Id);
             }
             
-            return offset < tn.Length
-                ? CursorTarget.Before(new NodeId(tn.Id.Client, tn.Id.Clock + offset))
-                : CursorTarget.After(tn.LastId);
+            return offset < textLeaf.Length
+                ? CursorTarget.Before(new NodeId(textLeaf.Id.Client, textLeaf.Id.Clock + offset))
+                : CursorTarget.After(textLeaf.LastId);
         }
     }
 }

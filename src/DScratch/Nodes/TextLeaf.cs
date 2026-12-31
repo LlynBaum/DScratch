@@ -1,6 +1,6 @@
 namespace DScratch.Nodes;
 
-public abstract class TextBaseNode(NodeId id, NodeId? origin, NodeId? rightOrigin, string content = "") 
+public abstract class TextLeaf(NodeId id, NodeId? origin, NodeId? rightOrigin, string content = "") 
     : DNode(id, origin, rightOrigin)
 {
     public int Length => TextContent.Length;
@@ -19,7 +19,7 @@ public abstract class TextBaseNode(NodeId id, NodeId? origin, NodeId? rightOrigi
         TextContent += value;
     }
     
-    internal TextBaseNode? Split(int offset)
+    internal TextLeaf? Split(int offset)
     {
         if (offset is 0) return this;
         if (offset == Length) return null;
@@ -47,5 +47,5 @@ public abstract class TextBaseNode(NodeId id, NodeId? origin, NodeId? rightOrigi
         return newNode;
     }
 
-    protected abstract TextBaseNode CreateCopy(NodeId id, NodeId? origin, NodeId? rightOrigin, string content);
+    protected abstract TextLeaf CreateCopy(NodeId id, NodeId? origin, NodeId? rightOrigin, string content);
 }
