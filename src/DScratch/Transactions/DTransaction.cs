@@ -75,6 +75,11 @@ internal class DTransaction(
         steps.Add(new ReplaceNodeStep(node, copyFactory));
     }
 
+    public void ReplaceNodeRange(NodeId? start, NodeId? end, Func<DNode, DNode> copyFactory)
+    {
+        steps.Add(new ReplaceNodeRangeStep(start, end, copyFactory));
+    }
+
     public void UpdateMark(NodeId? start, NodeId? end, MarkKey key, string value)
     { 
         steps.Add(new UpdateMarkStep(start, end, key, value));

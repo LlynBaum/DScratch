@@ -117,7 +117,7 @@ public class DTransactionTests
     }
     
     [Test]
-    public void UpdateNodeType_AddsUpdateNodeTypeStep()
+    public void ReplaceNode_AddsReplaceNodeStep()
     {
         // Act
         transaction.ReplaceNode(TestNode.Empty(), node => node);
@@ -125,6 +125,17 @@ public class DTransactionTests
         // Assert
         Assert.That(transaction.Steps, Has.Count.EqualTo(1));
         Assert.That(transaction.Steps.Single(), Is.TypeOf<ReplaceNodeStep>());
+    }
+    
+    [Test]
+    public void ReplaceNodeRange_AddsReplaceNodeRangeStep()
+    {
+        // Act
+        transaction.ReplaceNodeRange(new NodeId("Test", 1), new NodeId("Test", 2), node => node);
+        
+        // Assert
+        Assert.That(transaction.Steps, Has.Count.EqualTo(1));
+        Assert.That(transaction.Steps.Single(), Is.TypeOf<ReplaceNodeRangeStep>());
     }
 
     [Test]
