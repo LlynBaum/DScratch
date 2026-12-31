@@ -115,7 +115,7 @@ public partial class DebugTreePanel(IEditorDebugService debugService, IDScratchS
                         break;
                     }
                     indent -= 1;
-                    node = node.Parent;
+                    node = node.ParentOrDefault;
                 }
                 if (node is null)
                 {

@@ -27,8 +27,6 @@ internal class DeleteRangeStep(NodeId? start, NodeId? end) : IStep
             throw new InvalidOperationException("Start and End must be within the same block element.");
         }
 
-        var nearestBlock = nearestBlockStart ?? nearestBlockEnd!;
-
         DNode firstNodeToDelete;
         if (startNode is TextLeaf startTextLeaf)
         {
@@ -58,35 +56,37 @@ internal class DeleteRangeStep(NodeId? start, NodeId? end) : IStep
             lastNodeToDelete = endNode;
         }
 
-        // TODO: This probably can be simplified now, since we do not have 3 Layers, and only 2 now. Even with tables this shouldn't change. Do it like MoveRange
-        var walker = TreeWalker<DNode>.StartFrom(firstNodeToDelete!, nearestBlock);
-
-        var endParent = lastNodeToDelete is not null 
-            ? GetEndParent(lastNodeToDelete, nearestBlock)
-            : firstNodeToDelete.Parent;
-        
-        while (walker.Node is not null && walker.Node != endParent)
-        {
-            walker.Node.Delete();
-            steps.Add(walker.Node.ToDeleteSteps());
-            transaction.NotifyNodeChange(walker.Node);
-            walker.NextNode(true);
-        }
-        
-        while (walker.Node is not null && walker.Node != lastNodeToDelete)
-        {
-            walker.Node.Delete();
-            steps.Add(walker.Node.ToDeleteSteps());
-            transaction.NotifyNodeChange(walker.Node);
-            walker.NextNode();
-        }
-
+        DeleteNodes(firstNodeToDelete, lastNodeToDelete, transaction, steps);
         return steps;
     }
-
-    public IReadOnlyList<StepDiff> Revert(DScratchDocument document)
+    
+    private static void DeleteNodes(
+        DNode? startNode,
+        DNode? endNode,
+        IRunningTransaction transaction,
+        List<StepDiff?> steps)
     {
-        throw new NotImplementedException();
+        var current = startNode;
+        while (current is not null && current.Id != endNode?.Id)
+        {
+            if (current.IsDeleted)
+            {
+                current = current.NextSibling();
+                continue;
+            }
+            
+            current.Delete();
+            steps.Add(current.ToDeleteSteps());
+            transaction.NotifyNodeChange(current);
+            current = current.NextSibling();
+        }
+
+        if (current is { IsDeleted: false })
+        {
+            current.Delete();
+            steps.Add(current.ToDeleteSteps());
+            transaction.NotifyNodeChange(current);
+        }
     }
 
     private static DNode GetEndParent(DNode lastNodeToDelete, DNode nearestBlock)
@@ -124,5 +124,10 @@ internal class DeleteRangeStep(NodeId? start, NodeId? end) : IStep
 
         var steps = SplitTextHelper.GenerateSplitSteps(transaction, document, textLeaf, splitNode, offset);
         return (splitNode, steps);
+    }
+    
+    public IReadOnlyList<StepDiff> Revert(DScratchDocument document)
+    {
+        throw new NotImplementedException();
     }
 }

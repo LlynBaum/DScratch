@@ -19,7 +19,9 @@ public abstract class DNode(NodeId id, NodeId? origin, NodeId? rightOrigin) : ID
 
     public bool IsDeleted { get; private set; }
 
-    public bool IsVisible => !IsDeleted && (Parent?.IsVisible ?? true);
+    public bool IsVisible => !IsDeleted && (parent?.IsVisible ?? true);
+
+    public BlockNode? ParentOrDefault => parent;
 
     public BlockNode Parent => parent ?? throw new InvalidOperationException("Node did not have a Parent. This might be the case if you tried to access the Parent of the 'Root' Node.");
 
