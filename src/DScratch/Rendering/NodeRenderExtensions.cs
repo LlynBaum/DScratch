@@ -14,16 +14,7 @@ internal static class NodeRenderExtensions
             {
                 RootNode rootNode => [..rootNode.ActiveChildNodes.SelectMany(c => c.ToInsertSteps())],
                 TextNode textNode => InsertTextNode(textNode, node.Parent.Id),
-                LinkNode linkNode => [ // TODO: render Links the new way
-                    new StepDiff.InsertElementDiff(
-                        ParentId: node.Parent.Id.Value,
-                        PreviousSiblingId: node.PreviousActiveSibling()?.Id.Value,
-                        TagName: NodeHtmlLookup.GetHtmlTag(node),
-                        NewNodeId: node.Id.Value, 
-                        Attributes: new Dictionary<string, string> { { "href", linkNode.Href }, { "target", linkNode.Target } }),
-                    node.ToMarkUpdate(),
-                    ..node.ActiveChildNodes.SelectMany(c => c.ToInsertSteps())
-                ],
+                LinkNode linkNode => InsertLinkNode(linkNode, node.Parent.Id),
                 BlockNode blockNode =>
                 [
                     new StepDiff.InsertElementDiff(node.Parent.Id.Value, blockNode.PreviousActiveSibling()?.Id.Value, NodeHtmlLookup.GetHtmlTag(blockNode), blockNode.Id.Value),
@@ -70,5 +61,28 @@ internal static class NodeRenderExtensions
                 Text: textNode.TextContent),
             textNode.ToMarkUpdate(),
         ];
+    }
+    
+    private static StepDiff[] InsertLinkNode(LinkNode linkNode, NodeId parentId)
+    {
+        List<StepDiff> result = [
+            new StepDiff.InsertElementDiff(
+                ParentId: parentId.Value,
+                PreviousSiblingId: linkNode.PreviousActiveSibling()?.Id.Value,
+                TagName: NodeHtmlLookup.GetHtmlTag(linkNode),
+                NewNodeId: linkNode.Id.Value),
+            new StepDiff.InsertTextDiff(
+                ParentId: linkNode.Id.Value,
+                Offset: 0,
+                Text: linkNode.TextContent),
+            linkNode.ToMarkUpdate()
+        ];
+
+        if (linkNode.ToAttributeUpdate() is { } step)
+        {
+            result.Add(step);
+        }
+
+        return [.. result];
     }
 }
