@@ -101,7 +101,7 @@ public class DNodeFactoryTests
         var nodeIdGen = new TestNodeIdGenerator();
         var factory = new DNodeFactory(nodeIdGen);
 
-        var result = factory.String(testNode.Id, testNode2.Id, "abc");
+        var result = factory.Text(testNode.Id, testNode2.Id, "abc");
         
         using (Assert.EnterMultipleScope())
         {
@@ -126,7 +126,7 @@ public class DNodeFactoryTests
         Assert.Throws<InvalidOperationException>(Act);
         return;
         
-        void Act() => factory.String(testNode.Id, testNode2.Id, "");
+        void Act() => factory.Text(testNode.Id, testNode2.Id, "");
     }
 
     [Test]
@@ -138,7 +138,7 @@ public class DNodeFactoryTests
         var nodeIdGen = new TestNodeIdGenerator();
         var factory = new DNodeFactory(nodeIdGen);
         
-        var result = factory.LinkNode(testNode.Id, testNode2.LastId, "Google", "www.ggogle.com", "_blank");
+        var result = factory.Link(testNode.Id, testNode2.LastId, "Google", "www.ggogle.com", "_blank");
         
         using (Assert.EnterMultipleScope())
         {
@@ -163,6 +163,6 @@ public class DNodeFactoryTests
         Assert.Throws<InvalidOperationException>(Act);
         return;
         
-        void Act() => factory.LinkNode(testNode.Id, testNode2.Id, "", "www.ggogle.com", "_blank");
+        void Act() => factory.Link(testNode.Id, testNode2.Id, "", "www.ggogle.com", "_blank");
     }
 }

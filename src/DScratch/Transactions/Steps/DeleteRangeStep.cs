@@ -58,6 +58,7 @@ internal class DeleteRangeStep(NodeId? start, NodeId? end) : IStep
             lastNodeToDelete = endNode;
         }
 
+        // TODO: This probably can be simplified now, since we do not have 3 Layers, and only 2 now. Even with tables this shouldn't change. Do it like MoveRange
         var walker = TreeWalker<DNode>.StartFrom(firstNodeToDelete!, nearestBlock);
 
         var endParent = lastNodeToDelete is not null 

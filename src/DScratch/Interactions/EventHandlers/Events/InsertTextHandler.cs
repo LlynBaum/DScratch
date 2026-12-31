@@ -21,7 +21,7 @@ internal class InsertTextHandler(IDScratchService dScratchService) : EventWithSe
         }
         
         var marks = GetMarks(transaction);
-        var textNode = transaction.NodeFactory.String( // TODO: Check if within a LinkNode then create a Link as well
+        var textNode = transaction.NodeFactory.Text( // TODO: Check if within a LinkNode then create a Link as well
             origin: Context.AnchorNodeId,
             rightOrigin: Context.RightAnchorNodeId,
             value: keyPressInfo.Data,

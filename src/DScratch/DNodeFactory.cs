@@ -32,7 +32,7 @@ internal class DNodeFactory(INodeIdGenerator nodeIdGenerator) : INodeFactory
         return new HeadingNode(headingLevel, node.Id, node.Origin, node.RightOrigin, node is BlockNode blockNode ? [.. blockNode.ChildNodes] : null);
     }
 
-    public LinkNode LinkNode(NodeId? origin, NodeId? rightOrigin, string value, string href, string target, IReadOnlyDictionary<MarkKey, string>? initMarks = null)
+    public LinkNode Link(NodeId? origin, NodeId? rightOrigin, string value, string href, string target, IReadOnlyDictionary<MarkKey, string>? initMarks = null)
     {
         if (value.Length == 0)
         {
@@ -46,7 +46,12 @@ internal class DNodeFactory(INodeIdGenerator nodeIdGenerator) : INodeFactory
         return linkNode;
     }
 
-    public TextNode String(NodeId? origin, NodeId? rightOrigin, string value, IReadOnlyDictionary<MarkKey, string>? initMarks = null)
+    public LinkNode LinkFrom(TextLeaf node, string href, string target)
+    {
+        return new LinkNode(node.Id, node.Origin, node.RightOrigin, href, target, node.TextContent);
+    }
+
+    public TextNode Text(NodeId? origin, NodeId? rightOrigin, string value, IReadOnlyDictionary<MarkKey, string>? initMarks = null)
     {
         if (value.Length == 0)
         {
@@ -58,5 +63,10 @@ internal class DNodeFactory(INodeIdGenerator nodeIdGenerator) : INodeFactory
         textNode.AddText(value);
         if(initMarks is not null) textNode.CopyMarks(initMarks);
         return textNode;
+    }
+
+    public TextNode TextFrom(TextLeaf node)
+    {
+        return new TextNode(node.Id, node.Origin, node.RightOrigin, node.TextContent);
     }
 }

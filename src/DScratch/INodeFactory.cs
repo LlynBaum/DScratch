@@ -1,5 +1,6 @@
 using DScratch.Marks;
 using DScratch.Nodes;
+using DScratch.Nodes.NodeTypes;
 
 namespace DScratch;
 
@@ -15,7 +16,11 @@ public interface INodeFactory
 
     HeadingNode HeadingFrom(DNode node, HeadingLevel headingLevel);
 
-    LinkNode LinkNode(NodeId? origin, NodeId? rightOrigin, string value, string href, string target, IReadOnlyDictionary<MarkKey, string>? initMarks = null);
+    LinkNode Link(NodeId? origin, NodeId? rightOrigin, string value, string href, string target, IReadOnlyDictionary<MarkKey, string>? initMarks = null);
+
+    LinkNode LinkFrom(TextLeaf node, string href, string target);
     
-    TextNode String(NodeId? origin, NodeId? rightOrigin, string value, IReadOnlyDictionary<MarkKey, string>? initMarks = null);
+    TextNode Text(NodeId? origin, NodeId? rightOrigin, string value, IReadOnlyDictionary<MarkKey, string>? initMarks = null);
+
+    TextNode TextFrom(TextLeaf node);
 }

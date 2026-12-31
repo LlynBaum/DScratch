@@ -1,5 +1,6 @@
 using DScratch.Interactions.CommandHandlers.Commands;
 using DScratch.Nodes;
+using DScratch.Nodes.NodeTypes;
 using DScratch.Transactions;
 
 namespace DScratch.Interactions.CommandHandlers.Handlers;
@@ -14,24 +15,25 @@ public class RemoveLinkHandler(IDScratchService dScratchService) : CommandBase<R
         }
         
         var anchor = transaction.Document.FindNodeOrDefault(cursorInfo.AnchorNodeId);
-        var linkNode = FindLinkNode(anchor); // TODO: Link Nodes can now be fragmented, so we have to check left and right for them as well
-        if (linkNode is null)
+        if (anchor is not LinkNode linkNode)
         {
             return;
         }
         
-        transaction.MoveRange(linkNode.FirstChild?.Id, null, linkNode.Parent, linkNode.PreviousSibling()?.LastId);
-        transaction.Delete(linkNode.Id);
+        // TODO: search left and right for the same link and replace it as well
+        
+        transaction.ReplaceNodeRange(linkNode.Id, linkNode.GetNextNodeId(linkNode.LastId), CopyFactory);
         transaction.AddCursorPosition(cursorInfo);
-    }
-
-    private static LinkNode? FindLinkNode(DNode? node)
-    {
-        return node switch
+        return;
+        
+        DNode CopyFactory(DNode node)
         {
-            null => null,
-            LinkNode linkNode => linkNode,
-            _ => FindLinkNode(node.Parent)
-        };
+            if (node is not TextLeaf textLeaf)
+            {
+                throw new InvalidOperationException($"Can not convert '{node.GetType().Name}' to a Link, since it is not a '{nameof(TextLeaf)}'");
+            }
+            
+            return transaction.NodeFactory.TextFrom(textLeaf);
+        } 
     }
 }

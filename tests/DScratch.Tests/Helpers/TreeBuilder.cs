@@ -44,14 +44,14 @@ public class TreeBuilder : TreeBuilder.ITextTreeBuilder
     
     public TextNode Text(string value)
     {
-        var text = factory.String(previousChild?.LastId, null, value);
+        var text = factory.Text(previousChild?.LastId, null, value);
         Append(text);
         return text;
     }
 
     public LinkNode Link(string value, string href, string target = "_self")
     {
-        var link = factory.LinkNode(previousChild?.LastId, null, value, href, target);
+        var link = factory.Link(previousChild?.LastId, null, value, href, target);
         Append(link);
         return link;
     }

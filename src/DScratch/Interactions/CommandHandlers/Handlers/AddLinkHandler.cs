@@ -61,7 +61,7 @@ public class AddLinkHandler(IDScratchService dScratchService) : CommandBase<AddL
 
         void CreateLink(NodeId? origin, NodeId? rightOrigin, BlockNode parent)
         {
-            var linkNode = transaction.NodeFactory.LinkNode(origin, rightOrigin, command.DisplayText, command.Href, command.Target);
+            var linkNode = transaction.NodeFactory.Link(origin, rightOrigin, command.DisplayText, command.Href, command.Target);
             transaction.Insert(linkNode, parent);
             transaction.AddCursorPosition(CursorTarget.After(linkNode.LastId));
         }
@@ -73,44 +73,52 @@ public class AddLinkHandler(IDScratchService dScratchService) : CommandBase<AddL
         
         if (context.StartNode is not BlockNode)
         {
-            var startLink = transaction.NodeFactory.LinkNode(context.StartNode.GetPreviousNodeId(context.StartId), context.StartId, command.Href, command.Target);
-            transaction.Insert(startLink, context.StartNodeParentBlock);
-            transaction.MoveRange(context.StartId, null, startLink, null);
-
-            lastLink = startLink;
+            transaction.ReplaceNodeRange(context.StartId, null, CopyFactory);
+            lastLink = context.StartNodeParentBlock;
         }
         
         foreach (var currentBlock in context.GetBlocksInBetween())
         {
-            var link = transaction.NodeFactory.LinkNode(null, currentBlock.FirstChild?.Id, command.Href, command.Target);
-            transaction.Insert(link, currentBlock);
-            transaction.MoveRange(currentBlock.FirstChild?.Id, null, link, null);
-
-            lastLink = link;
+            transaction.ReplaceNodeRange(currentBlock.FirstChild?.Id, null, CopyFactory);
+            lastLink = currentBlock;
         }
 
         if (context.EndNode is not BlockNode)
         {
-            var moveStart = context.EndNodeParentBlock.FirstChild?.Id;
-            var endLink = transaction.NodeFactory.LinkNode(null, moveStart, command.Href, command.Target);
-            transaction.Insert(endLink, context.EndNodeParentBlock);
-            transaction.MoveRange(moveStart, context.EndId, endLink, null);
-
-            lastLink = endLink;
+            transaction.ReplaceNodeRange(null, context.EndId, CopyFactory);
+            lastLink = context.EndNode;
         }
 
         transaction.AddCursorPosition(lastLink is not null 
             ? CursorTarget.EndOf(lastLink.Id) 
             : CursorTarget.StartOf(context.EndNode.Id));
+        return;
+
+        DNode CopyFactory(DNode node)
+        {
+            if (node is not TextLeaf textLeaf)
+            {
+                throw new InvalidOperationException($"Can not convert '{node.GetType().Name}' to a Link, since it is not a '{nameof(TextLeaf)}'");
+            }
+            
+            return transaction.NodeFactory.LinkFrom(textLeaf, command.Href, command.Target);
+        } 
     }
 
     private static void HandleSimpleSelection(ITransaction transaction, NodeSelectionContext context, AddLinkCommand command)
     {
-        var origin = context.StartNode.GetPreviousNodeId(context.StartId);
+        transaction.ReplaceNodeRange(context.StartId, context.EndId, CopyFactory);
+        transaction.AddCursorPosition(CursorTarget.EndOf(context.EndId));
+        return;
         
-        var linkNode = transaction.NodeFactory.LinkNode(origin, context.StartId, command.Href, command.Target);
-        transaction.Insert(linkNode, context.StartNodeParentBlock);
-        transaction.MoveRange(context.StartId, context.EndId, linkNode, null);
-        transaction.AddCursorPosition(CursorTarget.EndOf(linkNode.Id));
+        DNode CopyFactory(DNode node)
+        {
+            if (node is not TextLeaf textLeaf)
+            {
+                throw new InvalidOperationException($"Can not convert '{node.GetType().Name}' to a Link, since it is not a '{nameof(TextLeaf)}'");
+            }
+            
+            return transaction.NodeFactory.LinkFrom(textLeaf, command.Href, command.Target);
+        } 
     }
 }
