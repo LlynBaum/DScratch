@@ -269,7 +269,7 @@ public class CursorResolverTests
         [Test]
         public void ResolveCursorInfo_ReturnsCursorInfo_FromOutermostDeletedAncestor_WhenNestedDeletedNodesHaveActiveSiblings(
             [Values] CursorEdge edge,
-            [Values(true, false)] bool deleteTarget)
+            [Values] bool deleteTarget)
         {
             // Arrange
             TestBlockElementNode deletedBlock = null!;
@@ -317,8 +317,7 @@ public class CursorResolverTests
         }
 
         [Test]
-        public void ResolveCursorInfo_ReturnsCursorInfo_WithNextActiveNode_WhenNodeIsDeletedAndHasNoActivePreviousNodes(
-            [Values] CursorEdge edge)
+        public void ResolveCursorInfo_ReturnsCursorInfo_WithNextActiveNode_WhenNodeIsDeletedAndHasNoActivePreviousNodes([Values] CursorEdge edge)
         {
             // Arrange
             var deletedBefore = builder.Paragraph();
@@ -385,8 +384,7 @@ public class CursorResolverTests
         }
 
         [Test]
-        public void ResolveCursorInfo_ReturnsCursorInfo_WithPreviousActiveNode_WhenNodeIsDeletedAndHasNoActiveNextNodes(
-            [Values] CursorEdge edge)
+        public void ResolveCursorInfo_ReturnsCursorInfo_WithPreviousActiveNode_WhenNodeIsDeletedAndHasNoActiveNextNodes([Values] CursorEdge edge)
         {
             // Arrange
             var previousParent = builder.Paragraph();
