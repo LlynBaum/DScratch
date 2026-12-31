@@ -19,10 +19,25 @@ public class RemoveLinkHandler(IDScratchService dScratchService) : CommandBase<R
         {
             return;
         }
+
+        var start = linkNode;
+        var end = linkNode;
+
+        DNode? current = start;
+        while (current is LinkNode c && c.Href == linkNode.Href && c.Target == linkNode.Target)
+        {
+            start = c;
+            current = current.PreviousSibling();
+        }
+
+        current = end;
+        while (current is LinkNode c && c.Href == linkNode.Href && c.Target == linkNode.Target)
+        {
+            end = c;
+            current = current.NextSibling();
+        }
         
-        // TODO: search left and right for the same link and replace it as well
-        
-        transaction.ReplaceNodeRange(linkNode.Id, linkNode.GetNextNodeId(linkNode.LastId), CopyFactory);
+        transaction.ReplaceNodeRange(start.Id, end.GetNextNodeId(end.LastId), CopyFactory);
         transaction.AddCursorPosition(cursorInfo);
         return;
         

@@ -120,7 +120,6 @@ function handleInsertTextStep(step: InsertTextStep) {
     const element = findNode(step.parentId);
     if (!element) return null;
     
-    // TODO: maybe findTextNodeAtOffset should take the NodeId instead of an element. 
     const { node, relativeOffset } = nodeHelper.findTextNodeAtOffset(element, step.offset);
     if (node) {
         const text = node.textContent;

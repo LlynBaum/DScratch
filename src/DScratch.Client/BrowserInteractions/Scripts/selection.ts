@@ -181,7 +181,7 @@ function handleSelectionChange() {
 
 export function showFakeSelection() {
     if (!CSS.highlights) return;
-    if (!lastEditorSelection || lastEditorSelection.direction === "none") return; // TODO: when selection direction none idk what to do for now.
+    if (!lastEditorSelection || lastEditorSelection.direction === "none") return;
     
     const anchorElement = findNode(lastEditorSelection.anchorId)!;
     const focusElement = findNode(lastEditorSelection.focusId!)!;

@@ -21,7 +21,6 @@ public class DScratchService(
         Document = document;
     }
     
-    // TODO: history of past transaction, so things like ctrl-z can be possible.
     private readonly Stack<ITransaction> transactions = [];
 
     public ITransaction StartTransaction()

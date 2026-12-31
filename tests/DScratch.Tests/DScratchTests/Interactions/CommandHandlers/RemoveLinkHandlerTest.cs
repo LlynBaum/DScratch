@@ -92,4 +92,7 @@ public class RemoveLinkHandlerTest
 
         AssertHelper.ThatCursorPositionEqualTo(result.CursorPosition, keyPressInfo.CursorInfo!);
     }
+    
+    // TODO: add tests for case when link is fragmented
+    // TODO: test for case when link is directly before and after but with different values
 }

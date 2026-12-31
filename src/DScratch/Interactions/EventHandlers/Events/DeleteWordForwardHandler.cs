@@ -46,7 +46,6 @@ internal class DeleteWordForwardHandler(IDScratchService dScratchService) : Even
 
     private NodeId GetDeleteEnd()
     {
-        // TODO: I mean in theory we always get a TextNode at that point, but you never know, maybe it would be better to check that
         var walker = TreeWalker<TextLeaf>.StartFrom((TextLeaf)Context.RightAnchorNode!, Context.RightAnchorNode!.Parent);
         return DeleteWord(walker, Context.AnchorNodeId ?? Context.RightAnchorNodeId ?? throw new InvalidOperationException("At least one Anchor must have an value."));
     }

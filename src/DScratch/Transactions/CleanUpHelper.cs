@@ -17,7 +17,7 @@ public static class CleanUpHelper
                && previousTextNode.LastId == node.Origin
                && node.RightOrigin == previousTextNode.RightOrigin
                && previousTextNode.LastId.IsContinuesTo(node.Id)
-               && previousTextNode.Marks.SequenceEqual(node.Marks); // TODO: key only comparer
+               && previousTextNode.Marks.SequenceEqual(node.Marks); // TODO: fix warning
     }
     
     public static bool CanMergeWithNext(TextNode node, out TextNode rightOrigin)
