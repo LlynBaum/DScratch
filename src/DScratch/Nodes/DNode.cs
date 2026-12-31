@@ -134,7 +134,7 @@ public abstract class DNode(NodeId id, NodeId? origin, NodeId? rightOrigin) : ID
     {
         var result = marks.ToDictionary();
         
-        var current = parent;
+        var current = ParentOrDefault;
         while (current is not null)
         {
             foreach (var m in current.Marks)
@@ -145,7 +145,7 @@ public abstract class DNode(NodeId id, NodeId? origin, NodeId? rightOrigin) : ID
                 }
             }
             
-            current = current.Parent;
+            current = current.ParentOrDefault;
         }
 
         return result;

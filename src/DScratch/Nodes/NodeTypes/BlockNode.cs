@@ -69,7 +69,7 @@ public abstract class BlockNode(NodeId id, NodeId? origin, NodeId? rightOrigin, 
     {
         var index = allChildNodes.FindIndex(n => n.Id == node.Id);
         allChildNodes[index] = newNode;
-        ClaimChild(node, this);
+        ClaimChild(newNode, this);
     }
 
     public void ClaimChildNodes()

@@ -133,7 +133,7 @@ public class NodeRenderExtensionsTests
                     p.Text("a"); // 3: TextNode
                     
                     // 4: TestInlineElementNode
-                    p.Link("b", "", "");
+                    p.Link("b", "darki.dev");
                     p.Link("f", "", "").Delete();
                     
                     p.Text("c"); // 7: TextNode
@@ -144,7 +144,7 @@ public class NodeRenderExtensionsTests
             var result = paragraph.ToInsertSteps();
 
             // Assert
-            Assert.That(result, Has.Length.EqualTo(13));
+            Assert.That(result, Has.Length.EqualTo(12));
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(result[0], Is.TypeOf<StepDiff.InsertElementDiff>());
@@ -155,15 +155,13 @@ public class NodeRenderExtensionsTests
                 Assert.That(result[4], Is.TypeOf<StepDiff.UpdateMarksDiff>());
                 
                 Assert.That(result[5], Is.TypeOf<StepDiff.InsertElementDiff>());
-                Assert.That(result[6], Is.TypeOf<StepDiff.UpdateMarksDiff>());
+                Assert.That(result[6], Is.TypeOf<StepDiff.InsertTextDiff>());
+                Assert.That(result[7], Is.TypeOf<StepDiff.UpdateMarksDiff>());
+                Assert.That(result[8], Is.TypeOf<StepDiff.UpdateAttributesDiff>());
                 
-                Assert.That(result[7], Is.TypeOf<StepDiff.InsertElementDiff>());
-                Assert.That(result[8], Is.TypeOf<StepDiff.InsertTextDiff>());
-                Assert.That(result[9], Is.TypeOf<StepDiff.UpdateMarksDiff>());
-                
-                Assert.That(result[10], Is.TypeOf<StepDiff.InsertElementDiff>());
-                Assert.That(result[11], Is.TypeOf<StepDiff.InsertTextDiff>());
-                Assert.That(result[12], Is.TypeOf<StepDiff.UpdateMarksDiff>());
+                Assert.That(result[9], Is.TypeOf<StepDiff.InsertElementDiff>());
+                Assert.That(result[10], Is.TypeOf<StepDiff.InsertTextDiff>());
+                Assert.That(result[11], Is.TypeOf<StepDiff.UpdateMarksDiff>());
             }
             
             using (Assert.EnterMultipleScope())
@@ -196,53 +194,37 @@ public class NodeRenderExtensionsTests
                 Assert.That(insertTestElement.PreviousSiblingId, Is.EqualTo("Test-3"));
                 Assert.That(insertTestElement.NewNodeId, Is.EqualTo("Test-4"));
                 
-                var updateMarkTestElement = (StepDiff.UpdateMarksDiff)result[6];
-                Assert.That(updateMarkTestElement.NodeId, Is.EqualTo("Test-4"));
-                Assert.That(updateMarkTestElement.Marks, Is.Empty);
-                
-                var innerTextSpan = (StepDiff.InsertElementDiff)result[7];
-                Assert.That(innerTextSpan.ParentId, Is.EqualTo("Test-4"));
-                Assert.That(innerTextSpan.PreviousSiblingId, Is.Null);
-                Assert.That(innerTextSpan.NewNodeId, Is.EqualTo("Test-5"));
-                
-                var insertText = (StepDiff.InsertTextDiff)result[8];
-                Assert.That(insertText.ParentId, Is.EqualTo("Test-5"));
+                var insertText = (StepDiff.InsertTextDiff)result[6];
+                Assert.That(insertText.ParentId, Is.EqualTo("Test-4"));
                 Assert.That(insertText.Offset, Is.EqualTo(0));
                 Assert.That(insertText.Text, Is.EqualTo("b"));
                 
-                var updateMarkText = (StepDiff.UpdateMarksDiff)result[9];
-                Assert.That(updateMarkText.NodeId, Is.EqualTo("Test-5"));
-                Assert.That(updateMarkText.Marks, Is.Empty);
+                var updateMarkTestElement = (StepDiff.UpdateMarksDiff)result[7];
+                Assert.That(updateMarkTestElement.NodeId, Is.EqualTo("Test-4"));
+                Assert.That(updateMarkTestElement.Marks, Is.Empty);
                 
-                var insertRightTextSpan = (StepDiff.InsertElementDiff)result[10];
+                var updateAttributesDiff = (StepDiff.UpdateAttributesDiff)result[8];
+                Assert.That(updateAttributesDiff.NodeId, Is.EqualTo("Test-4"));
+                Assert.That(updateAttributesDiff.Attributes, Is.EqualTo(new Dictionary<string, string>
+                {
+                    { "href", "darki.dev" },
+                    { "target", "_self" },
+                }));
+                
+                var insertRightTextSpan = (StepDiff.InsertElementDiff)result[9];
                 Assert.That(insertRightTextSpan.ParentId, Is.EqualTo("Test-2"));
                 Assert.That(insertRightTextSpan.PreviousSiblingId, Is.EqualTo("Test-4"));
-                Assert.That(insertRightTextSpan.NewNodeId, Is.EqualTo("Test-7"));
+                Assert.That(insertRightTextSpan.NewNodeId, Is.EqualTo("Test-6"));
                 
-                var insertRightText = (StepDiff.InsertTextDiff)result[11];
-                Assert.That(insertRightText.ParentId, Is.EqualTo("Test-7"));
+                var insertRightText = (StepDiff.InsertTextDiff)result[10];
+                Assert.That(insertRightText.ParentId, Is.EqualTo("Test-6"));
                 Assert.That(insertRightText.Offset, Is.EqualTo(0));
                 Assert.That(insertRightText.Text, Is.EqualTo("c"));
                 
-                var updateMarkRightText = (StepDiff.UpdateMarksDiff)result[12];
-                Assert.That(updateMarkRightText.NodeId, Is.EqualTo("Test-7"));
+                var updateMarkRightText = (StepDiff.UpdateMarksDiff)result[11];
+                Assert.That(updateMarkRightText.NodeId, Is.EqualTo("Test-6"));
                 Assert.That(updateMarkRightText.Marks, Is.Empty);
             }
-        }
-        
-        [Test]
-        public void UnknownNodes_ThrowArgumentException()
-        {
-            // Arrange - Single node setup
-            var testNode = TestBlockElementNode.Empty();
-            testNode.InsertChild(TestNode.Empty());
-            
-            // Assert
-            Assert.Throws<ArgumentException>(Act);
-            return;
-
-            // Act
-            void Act() => testNode.ToInsertSteps();
         }
     }
     

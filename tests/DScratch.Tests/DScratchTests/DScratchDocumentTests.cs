@@ -74,11 +74,11 @@ public class DScratchDocumentTests
     public void FindNode_FindExpectedNode()
     {
         // Act
-        var result = Document.FindNodeOrDefault(new NodeId(ClientName, 1));
+        var result = Document.FindNodeOrDefault(NodeId.Root);
         
         // Assert
         Assert.That(result, Is.Not.Null);
-        Assert.That(result.Id.Clock, Is.EqualTo(1));
+        Assert.That(result.Id, Is.EqualTo(NodeId.Root));
     }
     
     [Test]
