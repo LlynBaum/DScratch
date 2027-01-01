@@ -7,11 +7,13 @@ namespace DScratch.Tests.DScratchTests.Transactions.Steps;
 
 public class DeleteStepTests
 {
+    private TreeBuilder builder;
     private TestTransactionFake transactionFake;
 
     [SetUp]
     public void SetUp()
     {
+        builder = new TreeBuilder();
         transactionFake = new TestTransactionFake();
     }
     
@@ -19,7 +21,6 @@ public class DeleteStepTests
     public void DeletesNode()
     {
         // Arrange
-        var builder = new TreeBuilder();
         builder.TestNode();
         DNode node3 = null!;
         builder.TestBlockElementNode(t =>
@@ -44,7 +45,6 @@ public class DeleteStepTests
     public void DeletesNode_DeleteCharacterInMiddleOfText()
     {
         // Arrange
-        var builder = new TreeBuilder();
         builder.TestNode();
         
         TextNode textNode = null!;
@@ -82,7 +82,6 @@ public class DeleteStepTests
     public void DeletesNode_DeleteCharacterAtStartOfText()
     {
         // Arrange
-        var builder = new TreeBuilder();
         builder.TestNode();
         
         TextNode textNode = null!;
@@ -118,7 +117,6 @@ public class DeleteStepTests
     public void DeletesNode_DeleteCharacterAtEndOfText()
     {
         // Arrange
-        var builder = new TreeBuilder();
         builder.TestNode();
         
         TextNode textNode = null!;
@@ -156,7 +154,6 @@ public class DeleteStepTests
     public void DeletesAllNodesRequired_WhenNodeIdPointsToPartOfAEmoji(int offset)
     {
         // Arrange
-        var builder = new TreeBuilder();
         var text = builder.Text("Hello 🚀 World");
         
         // Act

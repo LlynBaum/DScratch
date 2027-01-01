@@ -7,11 +7,13 @@ namespace DScratch.Tests.DScratchTests.Transactions.Steps;
 
 public class InsertStepTests
 {
+    private TreeBuilder builder;
     private TestTransactionFake transactionFake;
 
     [SetUp]
     public void SetUp()
     {
+        builder = new TreeBuilder();
         transactionFake = new TestTransactionFake();
     }
     
@@ -19,7 +21,6 @@ public class InsertStepTests
     public void GivenNode_IsInsertedAsChildOfNodeFromGivenPath()
     {
         // Arrange
-        var builder = new TreeBuilder();
         builder.TestNode(); // ID "0"
         TextNode node3 = null!;
         TextNode node4 = null!;
@@ -54,7 +55,6 @@ public class InsertStepTests
     public void GivenNode_IsInsertedAsChildOfNodeFromGivenPath_AtPositionThree()
     {
         // Arrange
-        var builder = new TreeBuilder();
         builder.TestNode(); // ID "0"
         TextNode node4 = null!;
         var node2 = builder.Paragraph(t => // ID "1"
@@ -86,7 +86,6 @@ public class InsertStepTests
     public void GivenNode_IsInsertedAsChildOfNode_AsFirstChild()
     {
         // Arrange
-        var builder = new TreeBuilder();
         builder.TestNode(); // ID "0"
         TestBlockElementNode node5 = null!;
         builder.Paragraph(t => // ID "1"
@@ -118,7 +117,6 @@ public class InsertStepTests
     public void TextNode_IsNotCombinedWithPreviousNode_WhenIdsAreNotContinues()
     {
         // Arrange
-        var builder = new TreeBuilder();
         TextNode node4 = null!;
         var node2 = builder.Paragraph(t => // ID "0"
         {
@@ -148,7 +146,6 @@ public class InsertStepTests
     public void TextNode_IsNotCombinedWithPreviousNode_WhenClientIsDifferent()
     {
         // Arrange
-        var builder = new TreeBuilder();
         TextNode node4 = null!;
         var node2 = builder.Paragraph(t => // ID "0"
         {
@@ -178,7 +175,6 @@ public class InsertStepTests
     public void TextNode_IsNotCombinedWithPreviousNode_WhenIsInsertedInFront()
     {
         // Arrange
-        var builder = new TreeBuilder();
         TextNode node4 = null!;
         var node2 = builder.Paragraph(t => // ID "0"
         {
@@ -208,7 +204,6 @@ public class InsertStepTests
     public void TextNode_SplitExistingNode_AndInsertBetween()
     {
         // Arrange
-        var builder = new TreeBuilder();
         TextNode textNode = null!;
         var parent = builder.Paragraph(t =>
         {
@@ -245,7 +240,6 @@ public class InsertStepTests
     public void TextNode_SplitExistingNode_AndInsertBetween_WithThreeCharacters()
     {
         // Arrange
-        var builder = new TreeBuilder();
         TextNode textNode = null!;
         var parent = builder.Paragraph(t =>
         {

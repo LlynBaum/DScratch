@@ -9,7 +9,7 @@ public class ReplaceNodeRangeStepTests
 {
     private TreeBuilder builder;
     private TestTransactionFake transactionDummy;
-    private INodeFactory nodeFactory;
+    private DNodeFactory nodeFactory;
     
     [SetUp]
     public void Setup()

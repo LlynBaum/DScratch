@@ -6,11 +6,13 @@ namespace DScratch.Tests.DScratchTests.Transactions.Steps;
 
 public class DeleteRangeStepTests
 {
+    private TreeBuilder builder;
     private TestTransactionFake transactionFake;
 
     [SetUp]
     public void SetUp()
     {
+        builder = new TreeBuilder();
         transactionFake = new TestTransactionFake();
     }
     
@@ -30,7 +32,6 @@ public class DeleteRangeStepTests
     public void DeletesNode_DeletesAllBetweenGivenNode_IncludingStartAndEnd()
     {
         // Arrange
-        var builder = new TreeBuilder();
         DNode node1 = null!;
         DNode node2 = null!;
         DNode node3 = null!;
@@ -66,7 +67,6 @@ public class DeleteRangeStepTests
     public void DeletesNode_DeletesAllUntilLastChild_WhenNoEndIsGiven()
     {
         // Arrange
-        var builder = new TreeBuilder();
         DNode node1 = null!;
         DNode node2 = null!;
         DNode node3 = null!;
@@ -102,7 +102,6 @@ public class DeleteRangeStepTests
     public void DeletesNode_DeletesAllUntilFirstChild_WhenNoStartIsGiven()
     {
         // Arrange
-        var builder = new TreeBuilder();
         DNode node1 = null!;
         DNode node2 = null!;
         DNode node3 = null!;
@@ -138,7 +137,6 @@ public class DeleteRangeStepTests
     public void DeletesNode_DeletesAllBetweenGivenNode_IncludingStartAndEnd_AndSplitsTextNodes()
     {
         // Arrange
-        var builder = new TreeBuilder();
         TextNode startNode = null!;
         TextNode midNode = null!;
         TextNode endNode = null!;
@@ -192,7 +190,6 @@ public class DeleteRangeStepTests
     public void DeletesNode_DeletesAllNodesInParent_FromGivenStartNode()
     {
         // Arrange
-        var builder = new TreeBuilder();
         DNode node1 = null!;
         DNode node2 = null!;
         DNode node3 = null!;
@@ -227,7 +224,6 @@ public class DeleteRangeStepTests
     public void DeletesNode_DeletesAllNodesInParent_FromGivenEndNode()
     {
         // Arrange
-        var builder = new TreeBuilder();
         DNode node1 = null!;
         DNode node2 = null!;
         DNode node3 = null!;

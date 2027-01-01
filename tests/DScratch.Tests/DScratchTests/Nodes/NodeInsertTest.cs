@@ -6,11 +6,18 @@ namespace DScratch.Tests.DScratchTests.Nodes;
 
 public class NodeInsertTest
 {
-      [Test]
+    private TreeBuilder builder;
+
+    [SetUp]
+    public void SetUp()
+    {
+        builder = new TreeBuilder();
+    }
+
+    [Test]
     public void InsertChild_SetsParentToItSelf()
     {
         // Arrange
-        var builder = new TreeBuilder();
         var parent = builder.TestBlockElementNode();
         
         var insert = new TestNode(new NodeId(), null, null);
@@ -27,7 +34,6 @@ public class NodeInsertTest
     public void InsertChild_AddNodeAsFirstChild_WhenParentHasNoChildYet()
     {
         // Arrange
-        var builder = new TreeBuilder();
         var parent = builder.TestBlockElementNode();
         
         var insert = new TestNode(new NodeId(), null, null);
@@ -44,7 +50,6 @@ public class NodeInsertTest
     public void InsertChild_AddNodeAsFirstChild_WhenNodeToInsertHasOriginNull()
     {
         // Arrange
-        var builder = new TreeBuilder();
         DNode node = null!;
         var parent = builder.TestBlockElementNode(t =>
         {
@@ -65,7 +70,6 @@ public class NodeInsertTest
     public void InsertChild_AddNodeAfterOrigin_WhenNodeToInsertHasOrigin()
     {
         // Arrange
-        var builder = new TreeBuilder();
         DNode node = null!;
         var parent = builder.TestBlockElementNode(t =>
         {
@@ -90,7 +94,6 @@ public class NodeInsertTest
     public void InsertChild_AddNodeAfterOrigin_AndBeforeRightOrigin()
     {
         // Arrange
-        var builder = new TreeBuilder();
         DNode node = null!;
         DNode node2 = null!;
         var parent = builder.TestBlockElementNode(t =>

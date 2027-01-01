@@ -7,11 +7,18 @@ namespace DScratch.Tests.DScratchTests.Nodes;
 
 public class DNodeTests
 {
+    private TreeBuilder builder;
+
+    [SetUp]
+    public void SetUp()
+    {
+        builder = new TreeBuilder();
+    }
+
     [Test]
     public void ActiveChildNodes_ReturnOnlyNonDeletedChildNodes()
     {
         // Arrange
-        var builder = new TreeBuilder();
         var parent = builder.TestBlockElementNode(t =>
         {
             t.TestNode();
@@ -30,7 +37,6 @@ public class DNodeTests
     public void FirstAndLastChild_ReturnExpectedNode()
     {
         // Arrange
-        var builder = new TreeBuilder();
         var parent = builder.TestBlockElementNode(t =>
         {
             t.TestNode();
@@ -54,7 +60,6 @@ public class DNodeTests
     public void FirstChild_ReturnExpectedNode()
     {
         // Arrange
-        var builder = new TreeBuilder();
         var parent = builder.TestBlockElementNode(t =>
         {
             t.TestNode().Delete();
@@ -73,7 +78,6 @@ public class DNodeTests
     public void LastChild_ReturnExpectedNode()
     {
         // Arrange
-        var builder = new TreeBuilder();
         var parent = builder.TestBlockElementNode(t =>
         {
             t.TestNode();
@@ -92,7 +96,6 @@ public class DNodeTests
     public void Delete_MarksItselfAndAllChildNodes_AsIsDeleted()
     {
         // Arrange
-        var builder = new TreeBuilder();
         var nodes = new DNode[3];
         nodes[0] = builder.TestBlockElementNode(t =>
         {
@@ -118,7 +121,6 @@ public class DNodeTests
     public void NextSibling_ReturnsExpectedNodes()
     {
         // Arrange
-        var builder = new TreeBuilder();
         DNode node = null!;
         DNode node2 = null!;
         var parent = builder.TestBlockElementNode(t =>
@@ -143,7 +145,6 @@ public class DNodeTests
     public void PreviousSibling_ReturnsExpectedNodes()
     {
         // Arrange
-        var builder = new TreeBuilder();
         DNode node = null!;
         DNode node2 = null!;
         var parent = builder.TestBlockElementNode(t =>
@@ -168,7 +169,6 @@ public class DNodeTests
     public void ReplaceChild_ReplacesNodeWithSameId_WithGivenNode()
     {
         // Arrange
-        var builder = new TreeBuilder();
         var target = builder.TestNode();
 
         var newNode = new TestNode(target.Id, target.Origin, target.RightOrigin);
@@ -229,7 +229,6 @@ public class DNodeTests
     {
         // Arrange
         DNode node = null!;
-        var builder = new TreeBuilder();
         var block = builder.TestBlockElementNode(t =>
         {
             var inline = t.TestBlockElementNode(tt =>
@@ -261,7 +260,6 @@ public class DNodeTests
     {
         // Arrange
         TextNode textNode = null!;
-        var builder = new TreeBuilder();
         builder.Paragraph(t =>
         {
             textNode = t.Text("abc");
@@ -280,7 +278,6 @@ public class DNodeTests
         // Arrange
         TextNode first = null!;
         TextNode second = null!;
-        var builder = new TreeBuilder();
         builder.Paragraph(t =>
         {
             first = t.Text("ab");
@@ -304,7 +301,6 @@ public class DNodeTests
     {
         // Arrange
         TextNode textNode = null!;
-        var builder = new TreeBuilder();
         builder.Paragraph(t =>
         {
             textNode = t.Text("abc");
@@ -323,7 +319,6 @@ public class DNodeTests
         // Arrange
         TextNode first = null!;
         TextNode second = null!;
-        var builder = new TreeBuilder();
         builder.Paragraph(t =>
         {
             first = t.Text("ab");

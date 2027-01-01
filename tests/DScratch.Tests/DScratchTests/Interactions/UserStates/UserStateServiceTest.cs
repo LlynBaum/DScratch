@@ -8,11 +8,13 @@ namespace DScratch.Tests.DScratchTests.Interactions.UserStates;
 
 public class UserStateServiceTest
 {
+    private TreeBuilder builder;
     private UserStateService service;
 
     [SetUp]
     public void SetUp()
     {
+        builder = new TreeBuilder();
         service = new UserStateService();
     }
 
@@ -21,7 +23,7 @@ public class UserStateServiceTest
     {
         // Arrange
         TextNode node = null!;
-        var block = new TreeBuilder().Paragraph(t =>
+        var block = builder.Paragraph(t =>
         {
             node = t.Text("a");
         });

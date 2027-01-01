@@ -9,13 +9,21 @@ namespace DScratch.Tests.DScratchTests.Rendering;
 [TestFixture]
 public class NodeRenderExtensionsTests
 {
-    private class ToInsert
+    private TreeBuilder builder;
+
+    [SetUp]
+    public void SetUp()
+    {
+        builder = new TreeBuilder();
+    }
+
+    private class ToInsert : NodeRenderExtensionsTests
     {
         [Test]
         public void WhenParentIsNull_FallbackToRoot()
         {
             // Arrange
-            var node = new TreeBuilder().Paragraph();
+            var node = builder.Paragraph();
 
             // Act
             var result = node.ToInsertSteps();
@@ -36,7 +44,6 @@ public class NodeRenderExtensionsTests
         public void WhenParentIsNull_OriginIsFirstActiveElement()
         {
             // Arrange - Single node, manual setup is fine
-            var builder = new TreeBuilder();
 
             var origin = builder.Paragraph();
             builder.Paragraph().Delete();
@@ -57,7 +64,6 @@ public class NodeRenderExtensionsTests
         public void Element_ReturnsInsertElementDiff()
         {
             // Arrange
-            var builder = new TreeBuilder();
             ParagraphNode paragraph = null!;
 
             // 0: Parent Element
@@ -119,7 +125,6 @@ public class NodeRenderExtensionsTests
         public void TextElement_ReturnsExpectedSteps()
         {
             // Arrange
-            var builder = new TreeBuilder();
             ParagraphNode paragraph = null!;
 
             // 0: Parent Element
@@ -228,13 +233,12 @@ public class NodeRenderExtensionsTests
         }
     }
     
-    private class ToDelete
+    private class ToDelete : NodeRenderExtensionsTests
     {
         [Test]
         public void Elements_ReturnDeleteElementDiff()
         {
             // Arrange
-            var builder = new TreeBuilder();
             TestBlockElementNode testElement = null!;
             
             // 0: Parent Element

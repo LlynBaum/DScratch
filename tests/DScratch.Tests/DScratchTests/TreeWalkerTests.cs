@@ -7,7 +7,13 @@ namespace DScratch.Tests.DScratchTests;
 [TestFixture]
 public class TreeWalkerTests
 {
-    private readonly TreeBuilder treeBuilder = new TreeBuilder();
+    private TreeBuilder builder;
+
+    [SetUp]
+    public void SetUp()
+    {
+        builder = new TreeBuilder();
+    }
     
     private class MoveNext : TreeWalkerTests
     {
@@ -19,7 +25,7 @@ public class TreeWalkerTests
             TestBlockElementNode child = null!;
             TestBlockElementNode testNode3 = null!;
 
-            var paragraph = treeBuilder.Paragraph(p =>
+            var paragraph = builder.Paragraph(p =>
             {
                 testNode1 = p.TestBlockElementNode(t =>
                 {
@@ -58,7 +64,7 @@ public class TreeWalkerTests
             TestBlockElementNode testNode3 = null!;
             TestBlockElementNode testNode4 = null!;
 
-            var paragraph = treeBuilder.Paragraph(p =>
+            var paragraph = builder.Paragraph(p =>
             {
                 testNode1 = p.TestBlockElementNode(t =>
                 {
@@ -93,7 +99,7 @@ public class TreeWalkerTests
         public void DoesOnlySeekWithinParent()
         {
             // Arrange
-            var paragraph = treeBuilder.Paragraph(p =>
+            var paragraph = builder.Paragraph(p =>
             {
                 p.Text("a");
                 p.Text("a");
@@ -123,7 +129,7 @@ public class TreeWalkerTests
             TestBlockElementNode testNode3 = null!;
             TestBlockElementNode testNode4 = null!;
 
-            var paragraph = treeBuilder.Paragraph(p =>
+            var paragraph = builder.Paragraph(p =>
             {
                 testNode1 = p.TestBlockElementNode(t =>
                 {
@@ -175,7 +181,7 @@ public class TreeWalkerTests
             TestBlockElementNode testNode3 = null!;
             TestBlockElementNode testNode4 = null!;
 
-            var paragraph = treeBuilder.Paragraph(p =>
+            var paragraph = builder.Paragraph(p =>
             {
                 testNode1 = p.TestBlockElementNode(t =>
                 {
@@ -218,7 +224,7 @@ public class TreeWalkerTests
             TextNode textNode1 = null!;
             TextNode textNode2 = null!;
             TextNode textNode3 = null!;
-            var parent = treeBuilder.TestBlockElementNode(t => 
+            var parent = builder.TestBlockElementNode(t => 
             {
                 t.Paragraph(txt =>
                 {
@@ -250,7 +256,7 @@ public class TreeWalkerTests
         public void DoesOnlySeekWithinParent()
         {
             // Arrange
-            var paragraph = treeBuilder.Paragraph(p =>
+            var paragraph = builder.Paragraph(p =>
             {
                 p.Text("a");
                 p.Text("a");
@@ -278,7 +284,7 @@ public class TreeWalkerTests
             TextNode testNode1 = null!;
             TextNode testNode3 = null!;
 
-            treeBuilder.Paragraph(p =>
+            builder.Paragraph(p =>
             {
                 testNode1 = p.Text("a");
                 p.TestNode();
@@ -307,7 +313,7 @@ public class TreeWalkerTests
             // Arrange
             TextNode testNode2 = null!;
 
-            var paragraph = treeBuilder.Paragraph(p =>
+            var paragraph = builder.Paragraph(p =>
             {
                 p.TestNode();
                 testNode2 = p.Text("a");

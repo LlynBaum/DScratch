@@ -6,11 +6,19 @@ namespace DScratch.Tests.DScratchTests.Nodes;
 
 public class TextLeafTests
 {
+    private TreeBuilder builder;
+
+    [SetUp]
+    public void SetUp()
+    {
+        builder = new TreeBuilder();
+    }
+
     [Test]
     public void Length_ReturnsLengthCombines_FromNotDeletedChildNodes()
     {
         // Arrange
-        var testNode = new TreeBuilder().Text("abc");
+        var testNode = builder.Text("abc");
         
         // Act
         var result = testNode.Length;
@@ -23,7 +31,7 @@ public class TextLeafTests
     public void LastId_ReturnsIdOfLastImplicitChild()
     {
         // Arrange
-        var testNode = new TreeBuilder().Text("abc");
+        var testNode = builder.Text("abc");
 
         // Act & Assert
         Assert.That(testNode.Id.Clock, Is.EqualTo(0));
@@ -35,7 +43,7 @@ public class TextLeafTests
     public void LastId_ReturnsId_WhenLengthIsZero()
     {
         // Arrange
-        var testNode = new TreeBuilder().Text("a");
+        var testNode = builder.Text("a");
 
         // Act & Assert
         Assert.That(testNode.Id.Clock, Is.EqualTo(0));
@@ -47,7 +55,7 @@ public class TextLeafTests
     public void Split_CreatesExpectedNode()
     {
         // Arrange
-        var parent = new TreeBuilder()
+        var parent = builder
             .Paragraph(t =>
             {
                 t.Text("a");
@@ -96,7 +104,7 @@ public class TextLeafTests
     public void Split_CreatesExpectedNode_WhenSplittingAtOffsetZero()
     {
         // Arrange
-        var testNode = new TreeBuilder()
+        var testNode = builder
             .Paragraph(t =>
             {
                 t.Text("a");
@@ -123,7 +131,7 @@ public class TextLeafTests
     {
         // Arrange
         TextNode textNode = null!;
-        var testNode = new TreeBuilder()
+        var testNode = builder
             .Paragraph(t =>
             {
                 t.Text("a");
