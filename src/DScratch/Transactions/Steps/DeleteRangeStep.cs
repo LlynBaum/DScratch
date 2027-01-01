@@ -34,6 +34,7 @@ internal class DeleteRangeStep(NodeId? start, NodeId? end) : IStep
             steps.AddRange(stepDiffs);
             firstNodeToDelete = node;
 
+            // In case endNode references the same DNode instance as startNode, so we have to set endNode to the right side of the Text Split
             if (endNode is not null && endNode.Id == startTextLeaf.Id)
             {
                 endNode = node;
