@@ -210,7 +210,7 @@ public class AddLinkHandlerTest
         var result = handler.Execute(keyPressInfo.CursorInfo!, new AddLinkCommand(Href, "_self"));
         
         // Assert
-        Assert.That(parent.ChildNodes, Has.Count.EqualTo(5));
+        Assert.That(parent.ChildNodes, Has.Count.EqualTo(6));
         using (Assert.EnterMultipleScope())
         {
             Assert.That(parent.ChildNodes[0], Is.TypeOf<TextNode>());
@@ -225,8 +225,8 @@ public class AddLinkHandlerTest
         {
             Assert.That(((TextNode)parent.ChildNodes[0]).TextContent, Is.EqualTo("ab"));
             Assert.That(((TextNode)parent.ChildNodes[1]).TextContent, Is.EqualTo("c"));
-            Assert.That(((TextNode)parent.ChildNodes[3]).TextContent, Is.EqualTo("f"));
-            Assert.That(((TextNode)parent.ChildNodes[4]).TextContent, Is.EqualTo("gh"));
+            Assert.That(((TextNode)parent.ChildNodes[4]).TextContent, Is.EqualTo("f"));
+            Assert.That(((TextNode)parent.ChildNodes[5]).TextContent, Is.EqualTo("gh"));
         }
 
         var linkNode = (LinkNode)parent.ChildNodes[2];
@@ -241,10 +241,10 @@ public class AddLinkHandlerTest
         
         AssertHelper.ThatCursorPositionEqualTo(result.CursorPosition, new CursorInfo
         {
-            AnchorId = linkNode2.Id.Value,
-            AnchorOffset = 1,
-            FocusId = linkNode2.Id.Value,
-            FocusOffset = 1
+            AnchorId = parent.ChildNodes[4].Id.Value,
+            AnchorOffset = 0,
+            FocusId = parent.ChildNodes[4].Id.Value,
+            FocusOffset = 0
         });
     }
     

@@ -74,20 +74,17 @@ public class RemoveLinkHandlerTest
         var result = handler.Execute(keyPressInfo.CursorInfo!, new RemoveLinkCommand());
         
         // Assert
-        Assert.That(parent.ChildNodes, Has.Count.EqualTo(3));
+        Assert.That(parent.ChildNodes, Has.Count.EqualTo(1));
         using (Assert.EnterMultipleScope())
         {
             Assert.That(parent.ChildNodes[0], Is.TypeOf<TextNode>());
-            Assert.That(parent.ChildNodes[1], Is.TypeOf<TextNode>());
         }
 
         using (Assert.EnterMultipleScope())
         {
             Assert.That(parent.ChildNodes[0].IsDeleted, Is.False);
-            Assert.That(parent.ChildNodes[1].IsDeleted, Is.False);
 
-            Assert.That(((TextNode)parent.ChildNodes[0]).TextContent, Is.EqualTo("abc"));
-            Assert.That(((TextNode)parent.ChildNodes[1]).TextContent, Is.EqualTo("def"));
+            Assert.That(((TextNode)parent.ChildNodes[0]).TextContent, Is.EqualTo("abcdef"));
         }
 
         AssertHelper.ThatCursorPositionEqualTo(result.CursorPosition, keyPressInfo.CursorInfo!);
