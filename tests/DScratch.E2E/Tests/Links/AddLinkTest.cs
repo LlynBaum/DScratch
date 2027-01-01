@@ -32,14 +32,8 @@ public class AddLinkTest : PlaywrightTestBase
         await Expect(DefaultPage.Paragraph.Link).ToHaveAttributeAsync("href", "dscratch.darki.dev");
         await Expect(DefaultPage.Paragraph.Link).ToHaveAttributeAsync("target", "_self");
         await Expect(DefaultPage.Paragraph.Link).ToHaveTextAsync("test");
-        
-        var selection = await GetCursorPositionAsync();
-        Assert.That(selection, Is.Not.Null);
-        using (Assert.EnterMultipleScope())
-        {
-            Assert.That(selection.AnchorId, Is.EqualTo("Darki-6"));
-            Assert.That(selection.AnchorOffset, Is.EqualTo(4));
-        }
+
+        await AssertCursorAtAsync(DefaultPage.Paragraph, 7);
     }
     
     [Test]

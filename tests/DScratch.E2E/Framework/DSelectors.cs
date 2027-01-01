@@ -70,42 +70,5 @@ public static class DSelectors
         {
             await page.Keyboard.PressAsync("ArrowUp");
         }
-        
-        public async Task SetCursorAsync(string dataPathId, int offset)
-        {
-            await page.SetSelectionAsync(new()
-            {
-                Direction = SelectionDirection.None,
-                AnchorId = dataPathId,
-                AnchorOffset = offset,
-                FocusId = dataPathId,
-                FocusOffset = offset
-            });
-        }
-        
-        public async Task SetSelectionAsync(CursorInfo cursorInfo)
-        {
-            var payload = new object?[] 
-            { 
-                cursorInfo.Direction.ToString().ToLowerInvariant(),
-                cursorInfo.AnchorId, 
-                cursorInfo.AnchorOffset, 
-                cursorInfo.FocusId, 
-                cursorInfo.FocusOffset 
-            };
-
-            await page.EvaluateAsync("""
-                (args) => {
-                    const [direction, anchorId, anchorOffset, focusId, focusOffset] = args;
-                    window.__dscratch_test__?.setSelection({
-                        direction: direction,
-                        anchorId: anchorId,
-                        anchorOffset: anchorOffset,
-                        focusId: focusId,
-                        focusOffset: focusOffset
-                    });
-                }
-                """, payload);
-        }
     }
 }
