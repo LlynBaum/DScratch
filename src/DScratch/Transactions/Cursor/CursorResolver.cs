@@ -103,7 +103,9 @@ public static class CursorResolver
     {
         var previousActiveSibling = node.PreviousActiveSibling();
         if (previousActiveSibling is null) return null;
-        var target = node is BlockNode blockNode ? blockNode.ActiveChildNodes.LastOrDefault(node) : node;
+        var target = previousActiveSibling is BlockNode blockNode 
+            ? blockNode.ActiveChildNodes.LastOrDefault(previousActiveSibling) 
+            : previousActiveSibling;
 
         var offset = target is TextLeaf tl ? tl.Length : 0;
         return (target.Id, offset);
