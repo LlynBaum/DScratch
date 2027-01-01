@@ -12,53 +12,45 @@ internal class DeleteRangeStep(NodeId? start, NodeId? end) : IStep
         
         var steps = new List<StepDiff?>();
 
-        var startNode = start.HasValue ? document.FindNode(start.Value) : null;
-        var endNode = end.HasValue ? document.FindNode(end.Value) : null;
-
+        var startNode = GetNodeOrDefault(start);
+        if (startNode is TextLeaf startTextLeaf)
+        {
+            (startNode, var stepDiffs) = GetRightSplitPart(transaction, document, startTextLeaf, start!.Value);
+            steps.AddRange(stepDiffs);
+        }
+        
+        var endNode = GetNodeOrDefault(end);
+        if (endNode is TextLeaf endTextLeaf)
+        {
+            (endNode, var stepDiffs) = GetRightSplitPart(transaction, document, endTextLeaf, end!.Value);
+            steps.AddRange(stepDiffs);
+        }
+        
         // if the start or end is the parent of the other node, we know that we can just delete from that node until the end of that parent.
         if (startNode?.Parent == endNode) endNode = null;
         if (endNode?.Parent == startNode) startNode = null;
 
-        var nearestBlockStart = startNode as BlockNode ?? startNode?.Parent;
-        var nearestBlockEnd = endNode as BlockNode ?? endNode?.Parent;
-
-        if (nearestBlockStart is not null && nearestBlockEnd is not null && nearestBlockStart != nearestBlockEnd)
+        startNode ??= endNode?.Parent.FirstChild;
+        
+        if (startNode is null)
         {
-            throw new InvalidOperationException("Start and End must be within the same block element.");
+            throw new ArgumentException($"Could not infer a start node for move step: Start: '{start}' - End: '{end}'");
+        }
+        
+        if (endNode is not null && startNode.Parent.Id != endNode.Parent.Id)
+        {
+            throw new ArgumentException("Start and End node must be of the same parent.");
         }
 
-        DNode firstNodeToDelete;
-        if (startNode is TextLeaf startTextLeaf)
-        {
-            var (node, stepDiffs) = SplitTextNode(transaction, document, startTextLeaf, start!.Value);
-            steps.AddRange(stepDiffs);
-            firstNodeToDelete = node;
-
-            // In case endNode references the same DNode instance as startNode, so we have to set endNode to the right side of the Text Split
-            if (endNode is not null && endNode.Id == startTextLeaf.Id)
-            {
-                endNode = node;
-            }
-        }
-        else
-        {
-            firstNodeToDelete = startNode ?? nearestBlockEnd!.FirstChild!;
-        }
-
-        DNode? lastNodeToDelete;
-        if (endNode is TextLeaf endTextLeaf)
-        {
-            var (node, stepDiffs) = SplitTextNode(transaction, document, endTextLeaf, end!.Value);
-            steps.AddRange(stepDiffs);
-            lastNodeToDelete = node;
-        }
-        else
-        {
-            lastNodeToDelete = endNode;
-        }
-
-        DeleteNodes(firstNodeToDelete, lastNodeToDelete, transaction, steps);
+        DeleteNodes(startNode, endNode, transaction, steps);
         return steps;
+        
+        DNode? GetNodeOrDefault(NodeId? nodeId)
+        {
+            return nodeId.HasValue
+                ? document.FindNode(nodeId.Value)
+                : null;
+        }
     }
     
     private static void DeleteNodes(
@@ -83,7 +75,7 @@ internal class DeleteRangeStep(NodeId? start, NodeId? end) : IStep
         }
     }
     
-    private static (DNode Node, IReadOnlyList<StepDiff?> StepDiffs) SplitTextNode(IRunningTransaction transaction, DScratchDocument document, TextLeaf textLeaf, NodeId nodeId)
+    private static (DNode Node, IReadOnlyList<StepDiff?> StepDiffs) GetRightSplitPart(IRunningTransaction transaction, DScratchDocument document, TextLeaf textLeaf, NodeId nodeId)
     {
         if (textLeaf.Length == 1)
         {
@@ -91,11 +83,6 @@ internal class DeleteRangeStep(NodeId? start, NodeId? end) : IStep
         }
         
         var offset = (int)(nodeId.Clock - textLeaf.Id.Clock);
-        if (offset == 0)
-        {
-            return (textLeaf, []);
-        }
-        
         var splitNode = textLeaf.Split(offset);
 
         if (splitNode is null)
@@ -105,6 +92,25 @@ internal class DeleteRangeStep(NodeId? start, NodeId? end) : IStep
 
         var steps = SplitTextHelper.GenerateSplitSteps(transaction, document, textLeaf, splitNode, offset);
         return (splitNode, steps);
+    }
+    
+    private static (DNode Node, IReadOnlyList<StepDiff?> StepDiffs) GetLeftSplitPart(IRunningTransaction transaction, DScratchDocument document, TextLeaf textLeaf, NodeId nodeId)
+    {
+        if (textLeaf.Length == 1 || textLeaf.LastId == nodeId)
+        {
+            return (textLeaf, []);
+        }
+        
+        var offset = (int)(nodeId.Clock - textLeaf.Id.Clock + 1);
+        var splitNode = textLeaf.Split(offset);
+
+        if (splitNode is null)
+        {
+            throw new InvalidOperationException($"NodeId {nodeId} was outside of TextNode range.");
+        }
+
+        var steps = SplitTextHelper.GenerateSplitSteps(transaction, document, textLeaf, splitNode, offset);
+        return (textLeaf, steps);
     }
     
     public IReadOnlyList<StepDiff> Revert(DScratchDocument document)
