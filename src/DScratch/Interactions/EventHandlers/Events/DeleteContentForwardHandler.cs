@@ -30,6 +30,13 @@ internal class DeleteContentForwardHandler(IDScratchService dScratchService) : E
             if (parent.NextActiveSibling() is not { } nextParent) return;
             if (nextParent is not BlockNode nextBlockNode) throw new InvalidOperationException("Expected next parent to be a 'BlockNode'.");
             
+            if (!parent.ActiveChildNodes.Any())
+            {
+                transaction.Delete(parent.Id);
+                transaction.AddCursorPosition(CursorTarget.StartOf(nextParent.Id));
+                return;
+            }
+            
             transaction.MoveRange(nextBlockNode.FirstChild?.Id, null, parent, parent.LastChild?.LastId);
             transaction.Delete(nextBlockNode.Id);
             transaction.AddCursorPosition(parent.LastChild is { } lastChild

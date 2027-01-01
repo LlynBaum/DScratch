@@ -586,20 +586,20 @@ public class DeleteContentForwardHandlerTests
     private class EmptyBlocks : DeleteContentForwardHandlerTests
     {
         [Test]
-        public void Handle_CreatesExpectedChanges()
+        public void Handle_PreservesNextBlockType_WhenCurrentBlockIsEmpty()
         {
             // Arrange
-            var target = builder.TestBlockElementNode();
-            var parent = builder.TestBlockElementNode(t => t.Text("abc"));
+            var target = builder.Paragraph();
+            var parent = builder.Heading(HeadingLevel.Level1, t => t.Text("abc"));
 
             // Act
             var result = handler.Handle(KeyPressInfoHelper.GetKeyPressInfoDirectionNone(target.Id, 0));
 
             // Assert
-            Assert.That(target.IsDeleted, Is.False);
-            Assert.That(parent.IsDeleted, Is.True);
-            Assert.That(target.ChildNodes, Has.Count.EqualTo(1));
-            AssertHelper.ThatCursorPositionEqualTo(result.CursorPosition, target.Id, 0);
+            Assert.That(target.IsDeleted, Is.True);
+            Assert.That(parent.IsDeleted, Is.False);
+            Assert.That(parent.ChildNodes, Has.Count.EqualTo(1));
+            AssertHelper.ThatCursorPositionEqualTo(result.CursorPosition, parent.Id, 0);
         }
         
         [Test]

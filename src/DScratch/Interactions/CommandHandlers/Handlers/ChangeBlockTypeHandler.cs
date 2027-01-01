@@ -9,7 +9,11 @@ public class ChangeBlockTypeHandler(IDScratchService dScratchService) : CommandB
     protected override void Handle(ITransaction transaction, CursorInfo cursorInfo, ChangeBlockTypeCommand command)
     {
         var selectionContext = NodeSelectionContext.Create(cursorInfo, transaction.Document);
-        transaction.ReplaceNodeRange(selectionContext.StartNodeParentBlock.Id, selectionContext.EndNodeParentBlock.Id, GetFactory());
+
+        var startBlock = selectionContext.StartNodeParentBlock;
+        var endBlock = selectionContext.EndNodeParentBlock.NextSibling();
+        
+        transaction.ReplaceNodeRange(startBlock.Id, endBlock?.Id, GetFactory());
         transaction.AddCursorPosition(cursorInfo);
         return;
         

@@ -616,6 +616,23 @@ public class DeleteContentBackwardHandlerTests
         }
         
         [Test]
+        public void Handle_PreservesCurrentBlockType_WhenPreviousBlockIsEmpty()
+        {
+            // Arrange
+            var parent = builder.Paragraph();
+            var target = builder.Heading(HeadingLevel.Level1, t => t.Text("abc"));
+
+            // Act
+            var result = handler.Handle(KeyPressInfoHelper.GetKeyPressInfoDirectionNone(target.Id, 0));
+
+            // Assert
+            Assert.That(parent.IsDeleted, Is.True);
+            Assert.That(target.IsDeleted, Is.False);
+            Assert.That(target.ChildNodes, Has.Count.EqualTo(1));
+            AssertHelper.ThatCursorPositionEqualTo(result.CursorPosition, target.Id, 0);
+        }
+        
+        [Test]
         public void Handle_FocusToOrigin_WhenNoTextNodeIsPresent()
         {
             // Arrange
