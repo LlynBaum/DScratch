@@ -38,7 +38,7 @@ public class EditLinkTest : PlaywrightTestBase
             FocusOffset = 3
         });
         
-        await Expect(DefaultPage.Paragraph.Link.TextSpan).ToHaveTextAsync("test");
+        await Expect(DefaultPage.Paragraph.Link).ToHaveTextAsync("test");
         await Expect(Page.Locator("#link-settings-popover")).ToBeVisibleAsync();
         await Page.Locator("#link-settings-popover").Locator("button.remove-link").ClickAsync();
         
@@ -113,7 +113,7 @@ public class EditLinkTest : PlaywrightTestBase
         await Page.Locator("#add-link-popover .link-url").FillAsync("https://example.com");
         await Page.Locator("#add-link-popover button").ClickAsync();
 
-        await Expect(DefaultPage.Paragraph.Link.TextSpan).ToHaveTextAsync("Example");
+        await Expect(DefaultPage.Paragraph.Link).ToHaveTextAsync("Example");
 
         await Page.EnterAsync();
         await Page.TypeAtCurrentCursorAsync("Next line");
@@ -135,7 +135,7 @@ public class EditLinkTest : PlaywrightTestBase
         await Page.Locator("#add-link-popover .link-url").FillAsync("https://example.com");
         await Page.Locator("#add-link-popover button").ClickAsync();
 
-        await Expect(DefaultPage.Paragraph.Link.TextSpan).ToHaveTextAsync("Example");
+        await Expect(DefaultPage.Paragraph.Link).ToHaveTextAsync("Example");
 
         for (var i = 0; i < 4; i++)
         {
@@ -186,7 +186,7 @@ public class EditLinkTest : PlaywrightTestBase
         await Page.Locator("#add-link-popover .link-url").FillAsync("https://example.com");
         await Page.Locator("#add-link-popover button").ClickAsync();
 
-        await Expect(DefaultPage.Paragraph.Link.TextSpan).ToHaveTextAsync("Hi");
+        await Expect(DefaultPage.Paragraph.Link).ToHaveTextAsync("Hi");
 
         await Page.BackspaceAsync();
         await Page.BackspaceAsync();

@@ -31,7 +31,7 @@ public class AddLinkTest : PlaywrightTestBase
         await Expect(DefaultPage.Paragraph.TextSpan.First).ToHaveTextAsync("abc");
         await Expect(DefaultPage.Paragraph.Link).ToHaveAttributeAsync("href", "dscratch.darki.dev");
         await Expect(DefaultPage.Paragraph.Link).ToHaveAttributeAsync("target", "_self");
-        await Expect(DefaultPage.Paragraph.Link.TextSpan).ToHaveTextAsync("test");
+        await Expect(DefaultPage.Paragraph.Link).ToHaveTextAsync("test");
         
         var selection = await GetCursorPositionAsync();
         Assert.That(selection, Is.Not.Null);
@@ -74,7 +74,7 @@ public class AddLinkTest : PlaywrightTestBase
         await Expect(DefaultPage.Paragraph).ToContainTextAsync("abc");
         await Expect(DefaultPage.Paragraph.TextSpan.First).ToHaveTextAsync("a");
         await Expect(DefaultPage.Paragraph.Link).ToHaveAttributeAsync("href", "dscratch.darki.dev");
-        await Expect(DefaultPage.Paragraph.Link.TextSpan).ToHaveTextAsync("bc");
+        await Expect(DefaultPage.Paragraph.Link).ToHaveTextAsync("bc");
         
         var selection = await GetCursorPositionAsync();
         Assert.That(selection, Is.Not.Null);
@@ -127,11 +127,11 @@ public class AddLinkTest : PlaywrightTestBase
         await Expect(DefaultPage.Paragraph.Nth(0).AllChildren).ToHaveCountAsync(2);
         await Expect(DefaultPage.Paragraph.Nth(0).TextSpan.First).ToHaveTextAsync("a");
         await Expect(DefaultPage.Paragraph.Nth(0).Link).ToHaveAttributeAsync("href", "dscratch.darki.dev");
-        await Expect(DefaultPage.Paragraph.Nth(0).Link.TextSpan).ToHaveTextAsync("bc");
+        await Expect(DefaultPage.Paragraph.Nth(0).Link).ToHaveTextAsync("bc");
         
         await Expect(DefaultPage.Paragraph.Nth(1).AllChildren).ToHaveCountAsync(1);
         await Expect(DefaultPage.Paragraph.Nth(1).Link).ToHaveAttributeAsync("href", "dscratch.darki.dev");
-        await Expect(DefaultPage.Paragraph.Nth(1).Link.TextSpan).ToHaveTextAsync("def");
+        await Expect(DefaultPage.Paragraph.Nth(1).Link).ToHaveTextAsync("def");
         
         await Expect(DefaultPage.Paragraph.Nth(2).AllChildren).ToHaveCountAsync(2);
         await Expect(DefaultPage.Paragraph.Nth(2).Link).ToHaveAttributeAsync("href", "dscratch.darki.dev");
