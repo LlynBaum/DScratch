@@ -74,7 +74,7 @@ export function getEditorSelection(): SelectionInfo | null {
 
     const focusId = focusElement ? getNodeId(focusElement) : anchorId;
     const focusOffset = focusElement ? getAbsolutOffset(focusElement, selection?.focusNode!, selection?.focusOffset) : anchorOffset;
-    
+
     return {
         direction: selection?.direction as SelectionDirection ?? "none",
         anchorId: anchorId,
@@ -188,7 +188,6 @@ export function showFakeSelection() {
     const anchor = findTextNodeAtOffset(anchorElement, lastEditorSelection.anchorOffset);
     const focus = findTextNodeAtOffset(focusElement, lastEditorSelection.focusOffset!);
     
-
     const { start, end } = lastEditorSelection.direction === "forward"
         ? { start: anchor, end: focus }
         : { start: focus, end: anchor };

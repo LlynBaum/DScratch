@@ -23,7 +23,7 @@ public class EditorCommandDispatcher(
         var handler = serviceProvider.GetService<IEditorCommandHandler<TCommand>>();
         if (handler is null)
         {
-            logger.LogWarning("No handler registered for command: {Command}", command.GetType().Name);
+            logger.LogError("No handler registered for command: {Command}", command.GetType().Name);
             return;
         }
         
@@ -35,7 +35,7 @@ public class EditorCommandDispatcher(
             editorDebugService.NotifySelectionChange(selectionInfo);
             editorDebugService.NotifyDocumentChanged(new DebugTransactionInfo(result, new KeyPressInfo
             {
-                InputType = "Command",
+                InputType = command.GetType().Name,
                 Data = null,
                 CursorInfo = selectionInfo
             }));

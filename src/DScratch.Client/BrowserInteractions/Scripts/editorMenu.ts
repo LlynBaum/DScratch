@@ -71,7 +71,6 @@ function registerLinkSettings() {
     if (!popover) return;
 
     document.addEventListener("selectionchange", () => {
-        
         const selection = getEditorSelection();
         if (!selection || selection.direction !== "none") {
             hideLinkSettings();
@@ -104,7 +103,11 @@ function registerLinkSettings() {
     });
     
     popover.addEventListener("beforetoggle", e => {
-        if (e.newState !== "open") return;
+        if (e.newState !== "open") {
+            restoreEditorSelection();
+            clearFakeSelection();
+            return;
+        }
 
         const selection = getEditorSelection();
         if (!selection || selection.direction !== "none") return;
