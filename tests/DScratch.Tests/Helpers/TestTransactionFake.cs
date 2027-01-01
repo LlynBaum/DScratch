@@ -60,16 +60,6 @@ internal class TestTransactionFake : ITransaction, IRunningTransaction
         throw new NotImplementedException();
     }
 
-    public void MoveRange(NodeId? start, NodeId? end, DNode targetParent, NodeId? targetOrigin)
-    {
-        throw new NotImplementedException();
-    }
-
-    public void ReplaceNode(DNode node, Func<DNode, DNode> copyFactory)
-    {
-        throw new NotImplementedException();
-    }
-
     public void ReplaceNodeRange(NodeId? start, NodeId? end, Func<DNode, DNode> copyFactory)
     {
         throw new NotImplementedException();

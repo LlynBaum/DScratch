@@ -23,8 +23,6 @@ public interface ITransaction
     void DeleteRange(NodeId? start, NodeId? end);
     
     void MoveRange(NodeId? start, NodeId? end, BlockNode targetParent, NodeId? targetOrigin);
-
-    void ReplaceNode(DNode node, Func<DNode, DNode> copyFactory); // TODO: remove, will be fully replace by range. Even BlockTypeSwitch can be done with range
     
     void ReplaceNodeRange(NodeId? start, NodeId? end, Func<DNode, DNode> copyFactory);
     

@@ -17,7 +17,6 @@ public class DTransactionSpy : ITransaction, IRunningTransaction
     public List<NodeId> DeleteCalls { get; } = [];
     public List<(NodeId? Start, NodeId? End)> DeleteRangeCalls { get; } = [];
     public List<(NodeId? Start, NodeId? End, BlockNode TargetParent, NodeId? TargetOrigin)> MoveRangeCalls { get; } = [];
-    public List<(DNode Node, Func<DNode, DNode> CopyFactory)> ReplaceNodeCalls { get; } = [];
     public List<(NodeId? start, NodeId? end, Func<DNode, DNode> CopyFactory)> ReplaceNodeRangeCalls { get; } = [];
     public List<(NodeId? start, NodeId? end, MarkKey Key, string Value)> UpdateMarkCalls { get; } = [];
     public List<(DNode Node, Action update)> UpdateAttributesCalls { get; } = [];
@@ -63,11 +62,6 @@ public class DTransactionSpy : ITransaction, IRunningTransaction
     public void MoveRange(NodeId? start, NodeId? end, BlockNode targetParent, NodeId? targetOrigin)
     {
         MoveRangeCalls.Add((start, end, targetParent, targetOrigin));
-    }
-
-    public void ReplaceNode(DNode node, Func<DNode, DNode> copyFactory)
-    {
-        ReplaceNodeCalls.Add((node, copyFactory));
     }
 
     public void ReplaceNodeRange(NodeId? start, NodeId? end, Func<DNode, DNode> copyFactory)

@@ -1,6 +1,5 @@
 using DScratch.Interactions.CommandHandlers.Commands;
 using DScratch.Nodes;
-using DScratch.Nodes.NodeTypes;
 using DScratch.Transactions;
 
 namespace DScratch.Interactions.CommandHandlers.Handlers;
@@ -9,18 +8,8 @@ public class ChangeBlockTypeHandler(IDScratchService dScratchService) : CommandB
 {
     protected override void Handle(ITransaction transaction, CursorInfo cursorInfo, ChangeBlockTypeCommand command)
     {
-        var selectedNodes = GetSelectedNodes(transaction.Document, cursorInfo);
-        if (!selectedNodes.Any())
-        {
-            throw new ArgumentException($"No nodes found for anchor {cursorInfo.AnchorId} and focus {cursorInfo.FocusId}");
-        }
-
-        var factory = GetFactory();
-        foreach (var selectedNode in selectedNodes)
-        {
-            transaction.ReplaceNode(selectedNode, factory);
-        }
-
+        var selectionContext = NodeSelectionContext.Create(cursorInfo, transaction.Document);
+        transaction.ReplaceNodeRange(selectionContext.StartNodeParentBlock.Id, selectionContext.EndNodeParentBlock.Id, GetFactory());
         transaction.AddCursorPosition(cursorInfo);
         return;
         
@@ -35,46 +24,8 @@ public class ChangeBlockTypeHandler(IDScratchService dScratchService) : CommandB
                 BlockNodeType.Heading4 => n => transaction.NodeFactory.HeadingFrom(n ,HeadingLevel.Level4),
                 BlockNodeType.Heading5 => n => transaction.NodeFactory.HeadingFrom(n ,HeadingLevel.Level5),
                 BlockNodeType.Heading6 => n => transaction.NodeFactory.HeadingFrom(n ,HeadingLevel.Level6),
-                _ => throw new ArgumentOutOfRangeException(nameof(command.TargetBlockNodeType))
+                _ => throw new ArgumentOutOfRangeException(nameof(command), $"Block Type {command.TargetBlockNodeType} is not supported.")
             };
         }
-    }
-
-    private static IReadOnlyList<DNode> GetSelectedNodes(DScratchDocument document, CursorInfo cursorInfo)
-    {
-        if (cursorInfo.Direction is SelectionDirection.None)
-        {
-            var node = document.FindNode(cursorInfo.AnchorNodeId);
-            return [node is BlockNode ? node : node.Parent];
-        }
-        
-        var (originId, rightOriginId) = cursorInfo.GetConvertedNodeIds();
-        
-        var origin = document.FindNode(originId).Parent;
-        var rightOrigin = document.FindNode(rightOriginId).Parent;
-        
-        if (origin is null || rightOrigin is null)
-        {
-            throw new ArgumentException($"Node with given id not found: {cursorInfo.AnchorId} or {cursorInfo.FocusId}");
-        }
-
-        if (origin.Parent?.Id != rightOrigin.Parent?.Id)
-        {
-            throw new ArgumentException($"Nodes {cursorInfo.AnchorId} and {cursorInfo.FocusId} do not share the same parent.");
-        }
-
-        List<DNode> result = [];
-        DNode? current = origin;
-
-        while (current is not null && current.Id != rightOrigin.Id)
-        {
-            result.Add(current);
-            current = current.NextSibling();
-        }
-
-        if (current is not null) result.Add(current);
-        return current is not null 
-            ? result 
-            : throw new ArgumentException($"Nodes {cursorInfo.AnchorId} and {cursorInfo.FocusId} do not share the same parent.");
     }
 }

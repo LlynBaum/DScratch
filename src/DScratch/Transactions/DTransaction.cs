@@ -70,11 +70,6 @@ internal class DTransaction(
     {
         steps.Add(new MoveRangeStep(start, end, targetParent, targetOrigin));
     }
-    
-    public void ReplaceNode(DNode node, Func<DNode, DNode> copyFactory)
-    {
-        steps.Add(new ReplaceNodeStep(node, copyFactory));
-    }
 
     public void ReplaceNodeRange(NodeId? start, NodeId? end, Func<DNode, DNode> copyFactory)
     {
