@@ -66,9 +66,34 @@ public static class DSelectors
             await page.Keyboard.PressAsync("Enter");
         }
 
-        public async Task ArrowUp()
+        public async Task ArrowUpAsync(bool shift)
         {
-            await page.Keyboard.PressAsync("ArrowUp");
+            await page.Keyboard.PressAsync(shift ? "Shift+ArrowUp" : "ArrowUp");
+        }
+        
+        public async Task ArrowDownAsync(bool shift)
+        {
+            await page.Keyboard.PressAsync(shift ? "Shift+ArrowDown" : "ArrowDown");
+        }
+        
+        public async Task ArrowLeftAsync(bool shift)
+        {
+            await page.Keyboard.PressAsync(shift ? "Shift+ArrowLeft" : "ArrowLeft");
+        }
+        
+        public async Task ArrowRightAsync(bool shift)
+        {
+            await page.Keyboard.PressAsync(shift ? "Shift+ArrowRight" : "ArrowRight");
+        }
+        
+        public async Task HomeAsync(bool shift)
+        {
+            await page.Keyboard.PressAsync(shift ? "Shift+Home" : "Home");
+        }
+        
+        public async Task EndAsync(bool shift)
+        {
+            await page.Keyboard.PressAsync(shift ? "Shift+End" : "End");
         }
     }
 }

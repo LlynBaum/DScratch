@@ -48,8 +48,8 @@ public class PageOverflowTest : PlaywrightTestBase
             await Page.EnterAsync();
         }
 
-        await Page.ArrowUp();
-        await Page.ArrowUp();
+        await Page.ArrowUpAsync();
+        await Page.ArrowUpAsync();
         await Page.EnterAsync();
         await Expect(Editor.EditorPage).ToHaveCountAsync(2);
         await Expect(Editor.EditorPage.Nth(0).Paragraph).ToHaveCountAsync(29);
