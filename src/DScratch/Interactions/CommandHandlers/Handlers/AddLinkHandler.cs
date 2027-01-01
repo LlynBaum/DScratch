@@ -108,7 +108,9 @@ public class AddLinkHandler(IDScratchService dScratchService) : CommandBase<AddL
     private static void HandleSimpleSelection(ITransaction transaction, NodeSelectionContext context, AddLinkCommand command)
     {
         transaction.ReplaceNodeRange(context.StartId, context.EndId, CopyFactory);
-        transaction.AddCursorPosition(CursorTarget.StartOf(context.EndId));
+        transaction.AddCursorPosition(context.EndNode is BlockNode 
+            ? CursorTarget.EndOf(context.EndId)
+            : CursorTarget.Before(context.EndId));
         return;
         
         DNode CopyFactory(DNode node)
