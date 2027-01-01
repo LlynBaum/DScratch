@@ -20,8 +20,8 @@ public class PlaywrightTestBase : E2ETestsRunnerBase
     
     protected async Task AssertCursorAtAsync(ILocator locator, int offset, string assertCharacter = "$")
     {
-        var text = await locator.TextContentAsync();
-        var expectedText = text!.Insert(offset, assertCharacter);
+        var text = await locator.TextContentAsync() ?? string.Empty;
+        var expectedText = text.Insert(offset, assertCharacter);
         await Page.TypeAtCurrentCursorAsync(assertCharacter);
         await Expect(locator).ToHaveTextAsync(expectedText);
     }

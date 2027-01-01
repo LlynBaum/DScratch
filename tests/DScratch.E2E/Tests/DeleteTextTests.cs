@@ -1,5 +1,4 @@
 using DScratch.E2E.Framework;
-using DScratch.Interactions;
 
 namespace DScratch.E2E.Tests;
 
@@ -15,13 +14,7 @@ public class DeleteTextTests : PlaywrightTestBase
         await Page.BackspaceAsync();
         await Expect(DefaultPage.Paragraph).ToBeVisibleAsync();
         
-        var selection = await GetCursorPositionAsync();
-        Assert.That(selection, Is.Not.Null);
-        using (Assert.EnterMultipleScope())
-        {
-            Assert.That(selection.AnchorId, Is.EqualTo("Darki-1"));
-            Assert.That(selection.AnchorOffset, Is.EqualTo(0));
-        }
+        await AssertCursorAtAsync(DefaultPage.Paragraph, 0);
     }
     
     [Test]
@@ -32,13 +25,7 @@ public class DeleteTextTests : PlaywrightTestBase
 
         await Expect(DefaultPage.Paragraph).ToBeVisibleAsync();
         
-        var selection = await GetCursorPositionAsync();
-        Assert.That(selection, Is.Not.Null);
-        using (Assert.EnterMultipleScope())
-        {
-            Assert.That(selection.AnchorId, Is.EqualTo("Darki-1"));
-            Assert.That(selection.AnchorOffset, Is.EqualTo(0));
-        }
+        await AssertCursorAtAsync(DefaultPage.Paragraph, 0);
     }
     
     [Test]
@@ -47,19 +34,13 @@ public class DeleteTextTests : PlaywrightTestBase
         await DefaultPage.ClickAsync();
         await Page.TypeAtCurrentCursorAsync("abc");
         await Expect(DefaultPage.Paragraph.TextSpan).ToHaveTextAsync("abc");
-        await Page.SetCursorAsync("Darki-2", 2);
+        await SetCursorAtAsync(DefaultPage.Paragraph.TextSpan, 2);
 
         await Page.BackspaceAsync();
         await Expect(DefaultPage.Paragraph.TextSpan.First).ToHaveTextAsync("a");
         await Expect(DefaultPage.Paragraph.TextSpan.Last).ToHaveTextAsync("c");
         
-        var selection = await GetCursorPositionAsync();
-        Assert.That(selection, Is.Not.Null);
-        using (Assert.EnterMultipleScope())
-        {
-            Assert.That(selection.AnchorId, Is.EqualTo("Darki-2"));
-            Assert.That(selection.AnchorOffset, Is.EqualTo(1));
-        }
+        await AssertCursorAtAsync(DefaultPage.Paragraph, 1);
     }
     
     [Test]
@@ -68,19 +49,13 @@ public class DeleteTextTests : PlaywrightTestBase
         await DefaultPage.ClickAsync();
         await Page.TypeAtCurrentCursorAsync("abc");
         await Expect(DefaultPage.Paragraph.TextSpan).ToHaveTextAsync("abc");
-        await Page.SetCursorAsync("Darki-2", 1);
+        await SetCursorAtAsync(DefaultPage.Paragraph.TextSpan, 1);
 
         await Page.DelAsync();
         await Expect(DefaultPage.Paragraph.TextSpan.First).ToHaveTextAsync("a");
         await Expect(DefaultPage.Paragraph.TextSpan.Last).ToHaveTextAsync("c");
         
-        var selection = await GetCursorPositionAsync();
-        Assert.That(selection, Is.Not.Null);
-        using (Assert.EnterMultipleScope())
-        {
-            Assert.That(selection.AnchorId, Is.EqualTo("Darki-2"));
-            Assert.That(selection.AnchorOffset, Is.EqualTo(1));
-        }
+        await AssertCursorAtAsync(DefaultPage.Paragraph, 1);
     }
     
     [Test]
@@ -91,20 +66,14 @@ public class DeleteTextTests : PlaywrightTestBase
         await DefaultPage.ClickAsync();
         await Page.TypeAtCurrentCursorAsync(text);
         await Expect(DefaultPage.Paragraph.TextSpan).ToHaveTextAsync(text);
-        await Page.SetCursorAsync("Darki-2", text.Length - 1);
+        await SetCursorAtAsync(DefaultPage.Paragraph.TextSpan, text.Length - 1);
 
         await Page.BackspaceAsync(true);
         await Expect(DefaultPage.Paragraph.AllChildren).ToHaveCountAsync(2);
         await Expect(DefaultPage.Paragraph.TextSpan.First).ToHaveTextAsync("   ");
         await Expect(DefaultPage.Paragraph.TextSpan.Last).ToHaveTextAsync("d");
         
-        var selection = await GetCursorPositionAsync();
-        Assert.That(selection, Is.Not.Null);
-        using (Assert.EnterMultipleScope())
-        {
-            Assert.That(selection.AnchorId, Is.EqualTo("Darki-2"));
-            Assert.That(selection.AnchorOffset, Is.EqualTo(2));
-        }
+        await AssertCursorAtAsync(DefaultPage.Paragraph, 2);
     }
     
     [Test]
@@ -116,19 +85,13 @@ public class DeleteTextTests : PlaywrightTestBase
         await DefaultPage.ClickAsync();
         await Page.TypeAtCurrentCursorAsync(text);
         await Expect(DefaultPage.Paragraph.TextSpan).ToHaveTextAsync(text);
-        await Page.SetCursorAsync("Darki-2", 1);
+        await SetCursorAtAsync(DefaultPage.Paragraph.TextSpan, 1);
 
         await Page.DelAsync(true);
         await Expect(DefaultPage.Paragraph.TextSpan.First).ToHaveTextAsync("d");
         await Expect(DefaultPage.Paragraph.TextSpan.Last).ToHaveTextAsync("   ");
         
-        var selection = await GetCursorPositionAsync();
-        Assert.That(selection, Is.Not.Null);
-        using (Assert.EnterMultipleScope())
-        {
-            Assert.That(selection.AnchorId, Is.EqualTo("Darki-2"));
-            Assert.That(selection.AnchorOffset, Is.EqualTo(1));
-        }
+        await AssertCursorAtAsync(DefaultPage.Paragraph, 1);
     }
     
     [Test]
@@ -141,13 +104,7 @@ public class DeleteTextTests : PlaywrightTestBase
         await Page.BackspaceAsync(ctrl);
         await Expect(DefaultPage.Paragraph).ToHaveCountAsync(1);
         
-        var selection = await GetCursorPositionAsync();
-        Assert.That(selection, Is.Not.Null);
-        using (Assert.EnterMultipleScope())
-        {
-            Assert.That(selection.AnchorId, Is.EqualTo("Darki-1"));
-            Assert.That(selection.AnchorOffset, Is.EqualTo(0));
-        }
+        await AssertCursorAtAsync(DefaultPage.Paragraph, 0);
     }
     
     [Test]
@@ -156,18 +113,12 @@ public class DeleteTextTests : PlaywrightTestBase
     public async Task DeleteBackward_AtStartOfParagraph_DeletesParagraph(bool ctrl)
     {
         await DefaultPage.ClickAsync();
-        await DefaultPage.PressAsync("Enter");
+        await Page.EnterAsync();
 
         await Page.BackspaceAsync(ctrl);
         await Expect(DefaultPage.Paragraph).ToHaveCountAsync(1);
         
-        var selection = await GetCursorPositionAsync();
-        Assert.That(selection, Is.Not.Null);
-        using (Assert.EnterMultipleScope())
-        {
-            Assert.That(selection.AnchorId, Is.EqualTo("Darki-1"));
-            Assert.That(selection.AnchorOffset, Is.EqualTo(0));
-        }
+        await AssertCursorAtAsync(DefaultPage.Paragraph, 0);
     }
 
     [Test]
@@ -178,19 +129,13 @@ public class DeleteTextTests : PlaywrightTestBase
         await DefaultPage.ClickAsync();
         await Page.EnterAsync();
         await Page.TypeAtCurrentCursorAsync("a");
-        await Page.SetCursorAsync("Darki-3", 0);
+        await SetCursorAtAsync(DefaultPage.Paragraph.Last.TextSpan, 0);
 
         await Page.BackspaceAsync(ctrl);
         await Expect(DefaultPage.Paragraph).ToHaveCountAsync(1);
         await Expect(DefaultPage.Paragraph.TextSpan).ToHaveTextAsync("a");
         
-        var selection = await GetCursorPositionAsync();
-        Assert.That(selection, Is.Not.Null);
-        using (Assert.EnterMultipleScope())
-        {
-            Assert.That(selection.AnchorId, Is.EqualTo("Darki-3"));
-            Assert.That(selection.AnchorOffset, Is.EqualTo(0));
-        }
+        await AssertCursorAtAsync(DefaultPage.Paragraph, 0);
     }
 
     [Test]
@@ -203,13 +148,7 @@ public class DeleteTextTests : PlaywrightTestBase
         await Page.DelAsync(ctrl);
         await Expect(DefaultPage.Paragraph).ToHaveCountAsync(1);
         
-        var selection = await GetCursorPositionAsync();
-        Assert.That(selection, Is.Not.Null);
-        using (Assert.EnterMultipleScope())
-        {
-            Assert.That(selection.AnchorId, Is.EqualTo("Darki-1"));
-            Assert.That(selection.AnchorOffset, Is.EqualTo(0));
-        }
+        await AssertCursorAtAsync(DefaultPage.Paragraph, 0);
     }
     
     [Test]
@@ -219,18 +158,12 @@ public class DeleteTextTests : PlaywrightTestBase
     {
         await DefaultPage.ClickAsync();
         await Page.EnterAsync();
-        await Page.SetCursorAsync("Darki-2", 0);
+        await SetCursorAtAsync(DefaultPage.Paragraph.First, 0);
 
         await Page.DelAsync(ctrl);
         await Expect(DefaultPage.Paragraph).ToHaveCountAsync(1);
         
-        var selection = await GetCursorPositionAsync();
-        Assert.That(selection, Is.Not.Null);
-        using (Assert.EnterMultipleScope())
-        {
-            Assert.That(selection.AnchorId, Is.EqualTo("Darki-2"));
-            Assert.That(selection.AnchorOffset, Is.EqualTo(0));
-        }
+        await AssertCursorAtAsync(DefaultPage.Paragraph, 0);
     }
 
     [Test]
@@ -240,20 +173,14 @@ public class DeleteTextTests : PlaywrightTestBase
     {
         await DefaultPage.ClickAsync();
         await Page.EnterAsync();
-        await Page.SetCursorAsync("Darki-2", 0);
+        await SetCursorAtAsync(DefaultPage.Paragraph.First, 0);
         await Page.TypeAtCurrentCursorAsync("a");
 
         await Page.DelAsync(ctrl);
         await Expect(DefaultPage.Paragraph).ToHaveCountAsync(1);
         await Expect(DefaultPage.Paragraph.TextSpan).ToHaveTextAsync("a");
 
-        var selection = await GetCursorPositionAsync();
-        Assert.That(selection, Is.Not.Null);
-        using (Assert.EnterMultipleScope())
-        {
-            Assert.That(selection.AnchorId, Is.EqualTo("Darki-3"));
-            Assert.That(selection.AnchorOffset, Is.EqualTo(1));
-        }
+        await AssertCursorAtAsync(DefaultPage.Paragraph, 1);
     }
     
     [Test]
@@ -268,14 +195,7 @@ public class DeleteTextTests : PlaywrightTestBase
         await Page.EnterAsync();
         await Page.TypeAtCurrentCursorAsync("efgh");
         
-        await Page.SetSelectionAsync(new CursorInfo
-        {
-            Direction = SelectionDirection.Forward,
-            AnchorId = "Darki-2",
-            AnchorOffset = 2,
-            FocusId = "Darki-11",
-            FocusOffset = 2
-        });
+        await SelectText(DefaultPage.Paragraph.First.TextSpan, 2, DefaultPage.Paragraph.Last.TextSpan, 2);
 
         await Page.BackspaceAsync(ctrl);
 
@@ -283,13 +203,7 @@ public class DeleteTextTests : PlaywrightTestBase
         await Expect(DefaultPage.Paragraph.TextSpan.First).ToHaveTextAsync("ab");
         await Expect(DefaultPage.Paragraph.TextSpan.Last).ToHaveTextAsync("gh");
 
-        var selection = await GetCursorPositionAsync();
-        Assert.That(selection, Is.Not.Null);
-        using (Assert.EnterMultipleScope())
-        {
-            Assert.That(selection.AnchorId, Is.EqualTo("Darki-2"));
-            Assert.That(selection.AnchorOffset, Is.EqualTo(2));
-        }
+        await AssertCursorAtAsync(DefaultPage.Paragraph, 2);
     }
     
     [Test]
@@ -304,14 +218,7 @@ public class DeleteTextTests : PlaywrightTestBase
         await Page.EnterAsync();
         await Page.TypeAtCurrentCursorAsync("efgh");
         
-        await Page.SetSelectionAsync(new CursorInfo
-        {
-            Direction = SelectionDirection.Forward,
-            AnchorId = "Darki-2",
-            AnchorOffset = 2,
-            FocusId = "Darki-11",
-            FocusOffset = 2
-        });
+        await SelectText(DefaultPage.Paragraph.First.TextSpan, 2, DefaultPage.Paragraph.Last.TextSpan, 2);
 
         await Page.DelAsync(ctrl);
 
@@ -319,13 +226,7 @@ public class DeleteTextTests : PlaywrightTestBase
         await Expect(DefaultPage.Paragraph.TextSpan.First).ToHaveTextAsync("ab");
         await Expect(DefaultPage.Paragraph.TextSpan.Last).ToHaveTextAsync("gh");
 
-        var selection = await GetCursorPositionAsync();
-        Assert.That(selection, Is.Not.Null);
-        using (Assert.EnterMultipleScope())
-        {
-            Assert.That(selection.AnchorId, Is.EqualTo("Darki-2"));
-            Assert.That(selection.AnchorOffset, Is.EqualTo(2));
-        }
+        await AssertCursorAtAsync(DefaultPage.Paragraph, 2);
     }
 
     // ISSUE-001: Backspace splits multi-byte emoji UTF-16 surrogate pairs
@@ -338,7 +239,7 @@ public class DeleteTextTests : PlaywrightTestBase
 
         for (var i = 0; i < 6; i++)
         {
-            await Page.Keyboard.PressAsync("ArrowLeft");
+            await Page.ArrowLeftAsync();
         }
 
         await Page.BackspaceAsync();
@@ -354,10 +255,10 @@ public class DeleteTextTests : PlaywrightTestBase
         await Page.TypeAtCurrentCursorAsync("Hi 🚀!");
         await Expect(DefaultPage.Paragraph).ToHaveTextAsync("Hi 🚀!");
 
-        await Page.Keyboard.PressAsync("Home");
+        await Page.HomeAsync();
         for (var i = 0; i < 3; i++)
         {
-            await Page.Keyboard.PressAsync("ArrowRight");
+            await Page.ArrowRightAsync();
         }
 
         await Page.DelAsync();
@@ -376,7 +277,7 @@ public class DeleteTextTests : PlaywrightTestBase
         await Page.EnterAsync();
         await Page.TypeAtCurrentCursorAsync("Second line");
 
-        await Page.Keyboard.PressAsync("Control+a");
+        await Page.SelectAllAsync();
         if (useDeleteKey)
         {
             await Page.DelAsync();
@@ -401,10 +302,10 @@ public class DeleteTextTests : PlaywrightTestBase
 
         for (var i = 0; i < 4; i++)
         {
-            await Page.Keyboard.PressAsync("ArrowLeft");
+            await Page.ArrowLeftAsync();
         }
 
-        await Page.Keyboard.PressAsync("Shift+ArrowUp");
+        await Page.ArrowUpAsync(shift: true);
         await Page.BackspaceAsync();
 
         await Expect(DefaultPage.Paragraph).ToHaveCountAsync(1);
@@ -419,7 +320,7 @@ public class DeleteTextTests : PlaywrightTestBase
         await Page.TypeAtCurrentCursorAsync("Alpha beta gamma");
         await Expect(DefaultPage.Paragraph).ToHaveTextAsync("Alpha beta gamma");
 
-        await Page.Keyboard.PressAsync("Home");
+        await Page.HomeAsync();
         await Page.DelAsync(ctrl: true);
 
         await Expect(DefaultPage.Paragraph).Not.ToContainTextAsync("Alpha");
@@ -438,7 +339,7 @@ public class DeleteTextTests : PlaywrightTestBase
         await Expect(DefaultPage.Paragraph).ToHaveCountAsync(1);
         await Expect(DefaultPage.Heading1).ToHaveTextAsync("Important Heading");
 
-        await Page.Keyboard.PressAsync("Home");
+        await Page.HomeAsync();
         await Page.BackspaceAsync();
 
         await Expect(DefaultPage.Paragraph).ToHaveCountAsync(0);

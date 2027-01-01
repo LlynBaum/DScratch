@@ -1,5 +1,4 @@
 using DScratch.E2E.Framework;
-using DScratch.Interactions;
 
 namespace DScratch.E2E.Tests;
 
@@ -23,13 +22,7 @@ public class SwitchBlockTypeTests : PlaywrightTestBase
         await Expect(DefaultPage.Heading(level)).ToHaveCountAsync(1);
         await Expect(DefaultPage.Heading(level)).ToHaveTextAsync("a");
 
-        var selection = await GetCursorPositionAsync();
-        Assert.That(selection, Is.Not.Null);
-        using (Assert.EnterMultipleScope())
-        {
-            Assert.That(selection.AnchorId, Is.EqualTo("Darki-2"));
-            Assert.That(selection.AnchorOffset, Is.EqualTo(1));
-        }
+        await AssertCursorAtAsync(DefaultPage.Heading(level), 1);
     }
 
     [Test]
@@ -45,13 +38,7 @@ public class SwitchBlockTypeTests : PlaywrightTestBase
         await Expect(DefaultPage.Paragraph).ToHaveCountAsync(1);
         await Expect(DefaultPage.Paragraph).ToHaveTextAsync("a");
 
-        var selection = await GetCursorPositionAsync();
-        Assert.That(selection, Is.Not.Null);
-        using (Assert.EnterMultipleScope())
-        {
-            Assert.That(selection.AnchorId, Is.EqualTo("Darki-2"));
-            Assert.That(selection.AnchorOffset, Is.EqualTo(1));
-        }
+        await AssertCursorAtAsync(DefaultPage.Paragraph, 1);
     }
     
     [Test]
@@ -70,14 +57,7 @@ public class SwitchBlockTypeTests : PlaywrightTestBase
         await Page.EnterAsync();
         await Page.TypeAtCurrentCursorAsync("ef");
 
-        await Page.SetSelectionAsync(new CursorInfo
-        {
-            Direction = SelectionDirection.Forward,
-            AnchorId = "Darki-2",
-            AnchorOffset = 1,
-            FocusId = "Darki-8",
-            FocusOffset = 1
-        });
+        await SelectText(DefaultPage.Paragraph.Nth(0).TextSpan, 1, DefaultPage.Paragraph.Nth(2).TextSpan, 1);
 
         await EditorMenu.ClickHeading(level);
 
@@ -87,16 +67,7 @@ public class SwitchBlockTypeTests : PlaywrightTestBase
         await Expect(DefaultPage.Heading(level).Nth(1)).ToHaveTextAsync("cd");
         await Expect(DefaultPage.Heading(level).Nth(2)).ToHaveTextAsync("ef");
 
-        var selection = await GetCursorPositionAsync();
-        Assert.That(selection, Is.Not.Null);
-        using (Assert.EnterMultipleScope())
-        {
-            Assert.That(selection.AnchorId, Is.EqualTo("Darki-2"));
-            Assert.That(selection.AnchorOffset, Is.EqualTo(1));
-
-            Assert.That(selection.FocusId, Is.EqualTo("Darki-8"));
-            Assert.That(selection.FocusOffset, Is.EqualTo(1));
-        }
+        await AssertSelectedTextAsync("b\n\ncd\n\ne");
     }
 
     [Test]
@@ -109,14 +80,7 @@ public class SwitchBlockTypeTests : PlaywrightTestBase
         await Page.EnterAsync();
         await Page.TypeAtCurrentCursorAsync("ef");
 
-        await Page.SetSelectionAsync(new CursorInfo
-        {
-            Direction = SelectionDirection.Forward,
-            AnchorId = "Darki-2",
-            AnchorOffset = 1,
-            FocusId = "Darki-8",
-            FocusOffset = 1
-        });
+        await SelectText(DefaultPage.Paragraph.Nth(0).TextSpan, 1, DefaultPage.Paragraph.Nth(2).TextSpan, 1);
 
         await EditorMenu.ClickHeading(HeadingLevel.Level1);
         await EditorMenu.ClickParagraph();
@@ -127,15 +91,7 @@ public class SwitchBlockTypeTests : PlaywrightTestBase
         await Expect(DefaultPage.Paragraph.Nth(1).TextSpan).ToHaveTextAsync("cd");
         await Expect(DefaultPage.Paragraph.Nth(2).TextSpan).ToHaveTextAsync("ef");
 
-        var selection = await GetCursorPositionAsync();
-        Assert.That(selection, Is.Not.Null);
-        using (Assert.EnterMultipleScope())
-        {
-            Assert.That(selection.AnchorId, Is.EqualTo("Darki-2"));
-            Assert.That(selection.AnchorOffset, Is.EqualTo(1));
-            Assert.That(selection.FocusId, Is.EqualTo("Darki-8"));
-            Assert.That(selection.FocusOffset, Is.EqualTo(1));
-        }
+        await AssertSelectedTextAsync("b\n\ncd\n\ne");
     }
 
     // ISSUE-011: Switching an initial empty paragraph to a heading works without crashing

@@ -1,5 +1,4 @@
 using DScratch.E2E.Framework;
-using DScratch.Interactions;
 
 namespace DScratch.E2E.Tests;
 
@@ -15,13 +14,7 @@ public class InsertTextTests : PlaywrightTestBase
         await Page.TypeAtCurrentCursorAsync(text);
         await Expect(DefaultPage.Paragraph.TextSpan).ToHaveTextAsync(text);
         
-        var selection = await GetCursorPositionAsync();
-        Assert.That(selection, Is.Not.Null);
-        using (Assert.EnterMultipleScope())
-        {
-            Assert.That(selection.AnchorId, Is.EqualTo("Darki-2"));
-            Assert.That(selection.AnchorOffset, Is.EqualTo(text.Length));
-        }
+        await AssertCursorAtAsync(DefaultPage.Paragraph, text.Length);
     }
 
     [Test]
@@ -32,19 +25,13 @@ public class InsertTextTests : PlaywrightTestBase
         await DefaultPage.ClickAsync();
         await Page.TypeAtCurrentCursorAsync("a");
 
-        await Page.SetCursorAsync("Darki-2", 0);
+        await SetCursorAtAsync(DefaultPage.Paragraph.TextSpan, 0);
         await Page.TypeAtCurrentCursorAsync(text);
 
         await Expect(DefaultPage.Paragraph.TextSpan.First).ToHaveTextAsync(text);
         await Expect(DefaultPage.Paragraph.TextSpan.Last).ToHaveTextAsync("a");
         
-        var selection = await GetCursorPositionAsync();
-        Assert.That(selection, Is.Not.Null);
-        using (Assert.EnterMultipleScope())
-        {
-            Assert.That(selection.AnchorId, Is.EqualTo("Darki-3"));
-            Assert.That(selection.AnchorOffset, Is.EqualTo(text.Length));
-        }
+        await AssertCursorAtAsync(DefaultPage.Paragraph, text.Length);
     }
 
     [Test]
@@ -55,18 +42,12 @@ public class InsertTextTests : PlaywrightTestBase
         await DefaultPage.ClickAsync();
         await Page.TypeAtCurrentCursorAsync("a");
 
-        await Page.SetCursorAsync("Darki-2", 1);
+        await SetCursorAtAsync(DefaultPage.Paragraph.TextSpan, 1);
         await Page.TypeAtCurrentCursorAsync(text);
 
         await Expect(DefaultPage.Paragraph.TextSpan).ToHaveTextAsync("a" + text);
         
-        var selection = await GetCursorPositionAsync();
-        Assert.That(selection, Is.Not.Null);
-        using (Assert.EnterMultipleScope())
-        {
-            Assert.That(selection.AnchorId, Is.EqualTo("Darki-2"));
-            Assert.That(selection.AnchorOffset, Is.EqualTo(text.Length + 1));
-        }
+        await AssertCursorAtAsync(DefaultPage.Paragraph, text.Length + 1);
     }
 
     [Test]
@@ -77,20 +58,14 @@ public class InsertTextTests : PlaywrightTestBase
         await DefaultPage.ClickAsync();
         await Page.TypeAtCurrentCursorAsync("ab");
 
-        await Page.SetCursorAsync("Darki-2", 1);
+        await SetCursorAtAsync(DefaultPage.Paragraph.TextSpan, 1);
         await Page.TypeAtCurrentCursorAsync(text);
 
         await Expect(DefaultPage.Paragraph.TextSpan.First).ToHaveTextAsync("a");
         await Expect(DefaultPage.Paragraph.TextSpan.Nth(1)).ToHaveTextAsync(text);
         await Expect(DefaultPage.Paragraph.TextSpan.Last).ToHaveTextAsync("b");
 
-        var selection = await GetCursorPositionAsync();
-        Assert.That(selection, Is.Not.Null);
-        using (Assert.EnterMultipleScope())
-        {
-            Assert.That(selection.AnchorId, Is.EqualTo("Darki-4"));
-            Assert.That(selection.AnchorOffset, Is.EqualTo(text.Length));
-        }
+        await AssertCursorAtAsync(DefaultPage.Paragraph, 1 + text.Length);
     }
 
     [Test]
@@ -99,14 +74,7 @@ public class InsertTextTests : PlaywrightTestBase
         await DefaultPage.ClickAsync();
         await Page.TypeAtCurrentCursorAsync("abcd");
 
-        await Page.SetSelectionAsync(new CursorInfo
-        {
-            Direction = SelectionDirection.Forward,
-            AnchorId = "Darki-2",
-            AnchorOffset = 1,
-            FocusId = "Darki-2",
-            FocusOffset = 3
-        });
+        await SelectText(DefaultPage.Paragraph.TextSpan, 1, DefaultPage.Paragraph.TextSpan, 3);
 
         await Page.TypeAtCurrentCursorAsync("f");
 
@@ -114,13 +82,7 @@ public class InsertTextTests : PlaywrightTestBase
         await Expect(DefaultPage.Paragraph.TextSpan.Nth(1)).ToHaveTextAsync("f");
         await Expect(DefaultPage.Paragraph.TextSpan.Last).ToHaveTextAsync("d");
 
-        var selection = await GetCursorPositionAsync();
-        Assert.That(selection, Is.Not.Null);
-        using (Assert.EnterMultipleScope())
-        {
-            Assert.That(selection.AnchorId, Is.EqualTo("Darki-6"));
-            Assert.That(selection.AnchorOffset, Is.EqualTo(1));
-        }
+        await AssertCursorAtAsync(DefaultPage.Paragraph, 2);
     }
 
     [Test]
@@ -133,14 +95,7 @@ public class InsertTextTests : PlaywrightTestBase
         await Page.EnterAsync();
         await Page.TypeAtCurrentCursorAsync("efgh");
         
-        await Page.SetSelectionAsync(new CursorInfo
-        {
-            Direction = SelectionDirection.Forward,
-            AnchorId = "Darki-2",
-            AnchorOffset = 2,
-            FocusId = "Darki-11",
-            FocusOffset = 2
-        });
+        await SelectText(DefaultPage.Paragraph.First.TextSpan, 2, DefaultPage.Paragraph.Last.TextSpan, 2);
 
         await Page.TypeAtCurrentCursorAsync("x");
 
@@ -149,13 +104,7 @@ public class InsertTextTests : PlaywrightTestBase
         await Expect(DefaultPage.Paragraph.TextSpan.Nth(1)).ToHaveTextAsync("x");
         await Expect(DefaultPage.Paragraph.TextSpan.Last).ToHaveTextAsync("gh");
 
-        var selection = await GetCursorPositionAsync();
-        Assert.That(selection, Is.Not.Null);
-        using (Assert.EnterMultipleScope())
-        {
-            Assert.That(selection.AnchorId, Is.EqualTo("Darki-15"));
-            Assert.That(selection.AnchorOffset, Is.EqualTo(1));
-        }
+        await AssertCursorAtAsync(DefaultPage.Paragraph, 3);
     }
 
     // ISSUE-002: Typing after Ctrl+A across multiple paragraphs replaces the entire document
@@ -167,7 +116,7 @@ public class InsertTextTests : PlaywrightTestBase
         await Page.EnterAsync();
         await Page.TypeAtCurrentCursorAsync("Second line");
 
-        await Page.Keyboard.PressAsync("Control+a");
+        await Page.SelectAllAsync();
         await Page.TypeAtCurrentCursorAsync("New text");
 
         await Expect(DefaultPage.Paragraph).ToHaveCountAsync(1);

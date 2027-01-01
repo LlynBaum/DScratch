@@ -1,5 +1,4 @@
 using DScratch.E2E.Framework;
-using DScratch.Interactions;
 
 namespace DScratch.E2E.Tests.Links;
 
@@ -42,14 +41,7 @@ public class AddLinkTest : PlaywrightTestBase
         await DefaultPage.ClickAsync();
         await Page.TypeAtCurrentCursorAsync("abc");
 
-        await Page.SetSelectionAsync(new CursorInfo
-        {
-            Direction = SelectionDirection.Forward,
-            AnchorId = "Darki-2",
-            AnchorOffset = 1,
-            FocusId = "Darki-2",
-            FocusOffset = 3
-        });
+        await SelectText(DefaultPage.Paragraph.TextSpan, 1, DefaultPage.Paragraph.TextSpan, 3);
         
         await EditorMenu.ClickAddLink();
 
@@ -70,15 +62,7 @@ public class AddLinkTest : PlaywrightTestBase
         await Expect(DefaultPage.Paragraph.Link).ToHaveAttributeAsync("href", "dscratch.darki.dev");
         await Expect(DefaultPage.Paragraph.Link).ToHaveTextAsync("bc");
         
-        var selection = await GetCursorPositionAsync();
-        Assert.That(selection, Is.Not.Null);
-        using (Assert.EnterMultipleScope())
-        {
-            Assert.That(selection.AnchorId, Is.EqualTo("Darki-3"));
-            Assert.That(selection.AnchorOffset, Is.EqualTo(2));
-            Assert.That(selection.FocusId, Is.EqualTo("Darki-3"));
-            Assert.That(selection.FocusOffset, Is.EqualTo(2));
-        }
+        await AssertCursorAtAsync(DefaultPage.Paragraph, 3);
     }
     
     [Test]
@@ -91,14 +75,7 @@ public class AddLinkTest : PlaywrightTestBase
         await Page.EnterAsync();
         await Page.TypeAtCurrentCursorAsync("ghi");
 
-        await Page.SetSelectionAsync(new CursorInfo
-        {
-            Direction = SelectionDirection.Forward,
-            AnchorId = "Darki-2",
-            AnchorOffset = 1,
-            FocusId = "Darki-10",
-            FocusOffset = 1
-        });
+        await SelectText(DefaultPage.Paragraph.Nth(0).TextSpan, 1, DefaultPage.Paragraph.Nth(2).TextSpan, 1);
         
         await EditorMenu.ClickAddLink();
 
@@ -129,18 +106,10 @@ public class AddLinkTest : PlaywrightTestBase
         
         await Expect(DefaultPage.Paragraph.Nth(2).AllChildren).ToHaveCountAsync(2);
         await Expect(DefaultPage.Paragraph.Nth(2).Link).ToHaveAttributeAsync("href", "dscratch.darki.dev");
-        await Expect(DefaultPage.Paragraph.Nth(2).Link.TextSpan).ToHaveTextAsync("g");
+        await Expect(DefaultPage.Paragraph.Nth(2).Link).ToHaveTextAsync("g");
         await Expect(DefaultPage.Paragraph.Nth(2).TextSpan.Last).ToHaveTextAsync("hi");
         
-        var selection = await GetCursorPositionAsync();
-        Assert.That(selection, Is.Not.Null);
-        using (Assert.EnterMultipleScope())
-        {
-            Assert.That(selection.AnchorId, Is.EqualTo("Darki-10"));
-            Assert.That(selection.AnchorOffset, Is.EqualTo(1));
-            Assert.That(selection.FocusId, Is.EqualTo("Darki-10"));
-            Assert.That(selection.FocusOffset, Is.EqualTo(1));
-        }
+        await AssertCursorAtAsync(DefaultPage.Paragraph.Nth(2), 1);
     }
     
     [Test]
@@ -172,7 +141,7 @@ public class AddLinkTest : PlaywrightTestBase
 
         for (var i = 0; i < 5; i++)
         {
-            await Page.Keyboard.PressAsync("Shift+ArrowLeft");
+            await Page.ArrowLeftAsync(shift: true);
         }
 
         await EditorMenu.ClickAddLink();
@@ -184,7 +153,7 @@ public class AddLinkTest : PlaywrightTestBase
         await Expect(Page.Locator("#add-link-popover")).Not.ToBeVisibleAsync();
         await Expect(DefaultPage.Paragraph.TextSpan.First).ToHaveTextAsync("Hello ");
         await Expect(DefaultPage.Paragraph.Link).ToHaveAttributeAsync("href", "https://end.dev");
-        await Expect(DefaultPage.Paragraph.Link.TextSpan).ToHaveTextAsync("Click");
+        await Expect(DefaultPage.Paragraph.Link).ToHaveTextAsync("Click");
     }
 
     // ISSUE-013: Wrapping a backward multi-paragraph selection with Add Link works without crashing
@@ -196,9 +165,9 @@ public class AddLinkTest : PlaywrightTestBase
         await Page.EnterAsync();
         await Page.TypeAtCurrentCursorAsync("Second line");
 
-        await Page.Keyboard.PressAsync("ArrowLeft");
-        await Page.Keyboard.PressAsync("ArrowLeft");
-        await Page.Keyboard.PressAsync("Shift+ArrowUp");
+        await Page.ArrowLeftAsync();
+        await Page.ArrowLeftAsync();
+        await Page.ArrowUpAsync(shift: true);
 
         await EditorMenu.ClickAddLink();
         await Expect(Page.Locator("#add-link-popover")).ToBeVisibleAsync();
@@ -208,6 +177,6 @@ public class AddLinkTest : PlaywrightTestBase
 
         await Expect(Page.Locator("#add-link-popover")).Not.ToBeVisibleAsync();
         await Expect(DefaultPage.Paragraph.Last.Link).ToHaveAttributeAsync("href", "https://multi.dev");
-        await Expect(DefaultPage.Paragraph.Last.Link.TextSpan).ToHaveTextAsync("Second li");
+        await Expect(DefaultPage.Paragraph.Last.Link).ToHaveTextAsync("Second li");
     }
 }

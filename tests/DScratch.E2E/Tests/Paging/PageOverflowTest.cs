@@ -1,5 +1,4 @@
 using DScratch.E2E.Framework;
-using DScratch.Interactions;
 
 namespace DScratch.E2E.Tests.Paging;
 
@@ -24,18 +23,7 @@ public class PageOverflowTest : PlaywrightTestBase
         await Expect(Editor.EditorPage.Nth(0).Paragraph).ToHaveCountAsync(29);
         await Expect(Editor.EditorPage.Nth(1).Paragraph).ToHaveCountAsync(1);
         
-        var expectedSelection = new CursorInfo
-        {
-            Direction = SelectionDirection.None,
-            FocusId = "Darki-30",
-            FocusOffset = 0,
-            AnchorId = "Darki-30",
-            AnchorOffset = 0
-        };
-        
-        await Page.SetSelectionAsync(expectedSelection);
-        var actualSelection = await GetCursorPositionAsync();
-        Assert.That(actualSelection, Is.EqualTo(expectedSelection));
+        await AssertCursorAtAsync(Editor.EditorPage.Nth(1).Paragraph, 0);
     }
     
     [Test]
@@ -76,18 +64,9 @@ public class PageOverflowTest : PlaywrightTestBase
         await Expect(Editor.EditorPage.Nth(0).Paragraph.Last).ToHaveAttributeAsync("data-split-part", "1");
         await Expect(Editor.EditorPage.Nth(1).Paragraph).ToHaveAttributeAsync("data-split-part", "2");
         
-        var expectedSelection = new CursorInfo
-        {
-            Direction = SelectionDirection.None,
-            FocusId = "Darki-30",
-            FocusOffset = overflowText.Length,
-            AnchorId = "Darki-30",
-            AnchorOffset = overflowText.Length
-        };
-        
-        await Page.SetSelectionAsync(expectedSelection);
-        var actualSelection = await GetCursorPositionAsync();
-        Assert.That(actualSelection, Is.EqualTo(expectedSelection));
+        var page2Paragraph = Editor.EditorPage.Nth(1).Paragraph;
+        var page2Text = await page2Paragraph.TextContentAsync();
+        await AssertCursorAtAsync(page2Paragraph, page2Text!.Length);
     }
     
     [Test]
@@ -110,7 +89,7 @@ public class PageOverflowTest : PlaywrightTestBase
         await Expect(Editor.EditorPage.Nth(0).Paragraph.Last).ToHaveAttributeAsync("data-split-part", "1");
         await Expect(Editor.EditorPage.Nth(1).Paragraph).ToHaveAttributeAsync("data-split-part", "2");
 
-        await Page.SetCursorAsync("Darki-30", 0);
+        await SetCursorAtAsync(Editor.EditorPage.Nth(0).Paragraph.Last.TextSpan, 0);
         await Page.TypeAtCurrentCursorAsync("abc");
         
         await Expect(Editor.EditorPage).ToHaveCountAsync(2);
@@ -139,7 +118,7 @@ public class PageOverflowTest : PlaywrightTestBase
         await Expect(Editor.EditorPage.Nth(0).Paragraph.Last).ToHaveAttributeAsync("data-split-part", "1");
         await Expect(Editor.EditorPage.Nth(1).Paragraph).ToHaveAttributeAsync("data-split-part", "2");
         
-        await Page.SetCursorAsync("Darki-2", 0);
+        await SetCursorAtAsync(Editor.EditorPage.Nth(0).Paragraph.First, 0);
         await Page.EnterAsync();
         
         await Expect(Editor.EditorPage).ToHaveCountAsync(2);

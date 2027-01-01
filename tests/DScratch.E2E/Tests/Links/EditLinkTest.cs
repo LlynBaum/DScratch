@@ -19,24 +19,10 @@ public class EditLinkTest : PlaywrightTestBase
         await Page.Locator("#add-link-popover button").ClickAsync();
         
         await Expect(Page.Locator("#link-settings-popover")).ToBeVisibleAsync();
-        await Page.SetSelectionAsync(new CursorInfo
-        {
-            Direction = SelectionDirection.Backward,
-            AnchorId = "Darki-6",
-            AnchorOffset = 4,
-            FocusId = "Darki-6",
-            FocusOffset = 2
-        });
+        await SelectText(DefaultPage.Paragraph.Link, 4, DefaultPage.Paragraph.Link, 2, SelectionDirection.Backward);
         await Expect(Page.Locator("#link-settings-popover")).Not.ToBeVisibleAsync();
         
-        await Page.SetSelectionAsync(new CursorInfo
-        {
-            Direction = SelectionDirection.None,
-            AnchorId = "Darki-6",
-            AnchorOffset = 3,
-            FocusId = "Darki-6",
-            FocusOffset = 3
-        });
+        await SetCursorAtAsync(DefaultPage.Paragraph.Link, 3);
         
         await Expect(DefaultPage.Paragraph.Link).ToHaveTextAsync("test");
         await Expect(Page.Locator("#link-settings-popover")).ToBeVisibleAsync();
@@ -45,13 +31,7 @@ public class EditLinkTest : PlaywrightTestBase
         await Expect(DefaultPage.Paragraph).ToContainTextAsync("abctest");
         await Expect(DefaultPage.Paragraph.Link).ToHaveCountAsync(0);
         
-        var selection = await GetCursorPositionAsync();
-        Assert.That(selection, Is.Not.Null);
-        using (Assert.EnterMultipleScope())
-        {
-            Assert.That(selection.AnchorId, Is.EqualTo("Darki-6"));
-            Assert.That(selection.AnchorOffset, Is.EqualTo(3));
-        }
+        await AssertCursorAtAsync(DefaultPage.Paragraph, 6);
     }
     
     [Test]
@@ -139,7 +119,7 @@ public class EditLinkTest : PlaywrightTestBase
 
         for (var i = 0; i < 4; i++)
         {
-            await Page.Keyboard.PressAsync("ArrowLeft");
+            await Page.ArrowLeftAsync();
         }
 
         await Page.EnterAsync();

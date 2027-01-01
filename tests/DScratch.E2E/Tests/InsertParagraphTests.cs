@@ -1,5 +1,4 @@
 using DScratch.E2E.Framework;
-using DScratch.Interactions;
 
 namespace DScratch.E2E.Tests;
 
@@ -13,13 +12,7 @@ public class InsertParagraphTests : PlaywrightTestBase
         await Page.EnterAsync();
         await Expect(DefaultPage.Paragraph).ToHaveCountAsync(2);
         
-        var selection = await GetCursorPositionAsync();
-        Assert.That(selection, Is.Not.Null);
-        using (Assert.EnterMultipleScope())
-        {
-            Assert.That(selection.AnchorId, Is.EqualTo("Darki-1"));
-            Assert.That(selection.AnchorOffset, Is.EqualTo(0));
-        }
+        await AssertCursorAtAsync(DefaultPage.Paragraph.Last, 0);
     }
 
     [Test]
@@ -28,19 +21,13 @@ public class InsertParagraphTests : PlaywrightTestBase
         await DefaultPage.ClickAsync();
         await Page.TypeAtCurrentCursorAsync("a");
         await Expect(DefaultPage.Paragraph.TextSpan).ToHaveTextAsync("a");
-        await Page.SetCursorAsync("Darki-2", 1);
+        await SetCursorAtAsync(DefaultPage.Paragraph.TextSpan, 1);
 
         await Page.EnterAsync();
         await Expect(DefaultPage.Paragraph).ToHaveCountAsync(2);
         await Expect(DefaultPage.Paragraph.First.TextSpan).ToHaveTextAsync("a");
         
-        var selection = await GetCursorPositionAsync();
-        Assert.That(selection, Is.Not.Null);
-        using (Assert.EnterMultipleScope())
-        {
-            Assert.That(selection.AnchorId, Is.EqualTo("Darki-3"));
-            Assert.That(selection.AnchorOffset, Is.EqualTo(0));
-        }
+        await AssertCursorAtAsync(DefaultPage.Paragraph.Last, 0);
     }
     
     [Test]
@@ -49,19 +36,13 @@ public class InsertParagraphTests : PlaywrightTestBase
         await DefaultPage.ClickAsync();
         await Page.TypeAtCurrentCursorAsync("a");
         await Expect(DefaultPage.Paragraph.TextSpan).ToHaveTextAsync("a");
-        await Page.SetCursorAsync("Darki-2", 0);
+        await SetCursorAtAsync(DefaultPage.Paragraph.TextSpan, 0);
 
         await Page.EnterAsync();
         await Expect(DefaultPage.Paragraph).ToHaveCountAsync(2);
         await Expect(DefaultPage.Paragraph.Last.TextSpan).ToHaveTextAsync("a");
         
-        var selection = await GetCursorPositionAsync();
-        Assert.That(selection, Is.Not.Null);
-        using (Assert.EnterMultipleScope())
-        {
-            Assert.That(selection.AnchorId, Is.EqualTo("Darki-2"));
-            Assert.That(selection.AnchorOffset, Is.EqualTo(0));
-        }
+        await AssertCursorAtAsync(DefaultPage.Paragraph.Last, 0);
     }
 
     [Test]
@@ -70,20 +51,14 @@ public class InsertParagraphTests : PlaywrightTestBase
         await DefaultPage.ClickAsync();
         await Page.TypeAtCurrentCursorAsync("ab");
         await Expect(DefaultPage.Paragraph.TextSpan).ToHaveTextAsync("ab");
-        await Page.SetCursorAsync("Darki-2", 1);
+        await SetCursorAtAsync(DefaultPage.Paragraph.TextSpan, 1);
 
         await Page.EnterAsync();
         await Expect(DefaultPage.Paragraph).ToHaveCountAsync(2);
         await Expect(DefaultPage.Paragraph.First.TextSpan).ToHaveTextAsync("a");
         await Expect(DefaultPage.Paragraph.Last.TextSpan).ToHaveTextAsync("b");
         
-        var selection = await GetCursorPositionAsync();
-        Assert.That(selection, Is.Not.Null);
-        using (Assert.EnterMultipleScope())
-        {
-            Assert.That(selection.AnchorId, Is.EqualTo("Darki-3"));
-            Assert.That(selection.AnchorOffset, Is.EqualTo(0));
-        }
+        await AssertCursorAtAsync(DefaultPage.Paragraph.Last, 0);
     }
     
     [Test]
@@ -96,14 +71,7 @@ public class InsertParagraphTests : PlaywrightTestBase
         await Page.EnterAsync();
         await Page.TypeAtCurrentCursorAsync("efgh");
         
-        await Page.SetSelectionAsync(new CursorInfo
-        {
-            Direction = SelectionDirection.Forward,
-            AnchorId = "Darki-2",
-            AnchorOffset = 2,
-            FocusId = "Darki-11",
-            FocusOffset = 2
-        });
+        await SelectText(DefaultPage.Paragraph.First.TextSpan, 2, DefaultPage.Paragraph.Last.TextSpan, 2);
 
         await Page.EnterAsync();
 
@@ -111,12 +79,6 @@ public class InsertParagraphTests : PlaywrightTestBase
         await Expect(DefaultPage.Paragraph.First.TextSpan.First).ToHaveTextAsync("ab");
         await Expect(DefaultPage.Paragraph.Last.TextSpan.Last).ToHaveTextAsync("gh");
 
-        var selection = await GetCursorPositionAsync();
-        Assert.That(selection, Is.Not.Null);
-        using (Assert.EnterMultipleScope())
-        {
-            Assert.That(selection.AnchorId, Is.EqualTo("Darki-13"));
-            Assert.That(selection.AnchorOffset, Is.EqualTo(0));
-        }
+        await AssertCursorAtAsync(DefaultPage.Paragraph.Last, 0);
     }
 }

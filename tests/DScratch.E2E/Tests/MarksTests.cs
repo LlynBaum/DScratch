@@ -1,5 +1,4 @@
 using DScratch.E2E.Framework;
-using DScratch.Interactions;
 
 namespace DScratch.E2E.Tests;
 
@@ -13,14 +12,7 @@ public class MarksTests : PlaywrightTestBase
         await Page.EnterAsync();
         await Page.TypeAtCurrentCursorAsync("test");
 
-        await Page.SetSelectionAsync(new CursorInfo
-        {
-            Direction = SelectionDirection.Forward,
-            AnchorId = "Darki-2",
-            AnchorOffset = 2,
-            FocusId = "Darki-7",
-            FocusOffset = 2,
-        });
+        await SelectText(DefaultPage.Paragraph.First.TextSpan, 2, DefaultPage.Paragraph.Last.TextSpan, 2);
         
         await EditorMenu.ClickBold();
 
@@ -34,15 +26,7 @@ public class MarksTests : PlaywrightTestBase
         await Expect(DefaultPage.Paragraph.First.TextSpan.Nth(1)).ToHaveTextAsync("st");
         await Expect(DefaultPage.Paragraph.Last.TextSpan.Nth(1)).Not.ToHaveCSSAsync("font-weight", "700");
 
-        var selection = await GetCursorPositionAsync();
-        Assert.That(selection, Is.Not.Null);
-        using (Assert.EnterMultipleScope())
-        {
-            Assert.That(selection.AnchorId, Is.EqualTo("Darki-11"));
-            Assert.That(selection.AnchorOffset, Is.EqualTo(0));
-            Assert.That(selection.FocusId, Is.EqualTo("Darki-7"));
-            Assert.That(selection.FocusOffset, Is.EqualTo(2));
-        }
+        await AssertSelectedTextAsync("st\n\nte");
     }
     
     [Test]
@@ -53,14 +37,7 @@ public class MarksTests : PlaywrightTestBase
         await Page.EnterAsync();
         await Page.TypeAtCurrentCursorAsync("test");
 
-        await Page.SetSelectionAsync(new CursorInfo
-        {
-            Direction = SelectionDirection.Forward,
-            AnchorId = "Darki-2",
-            AnchorOffset = 2,
-            FocusId = "Darki-7",
-            FocusOffset = 2,
-        });
+        await SelectText(DefaultPage.Paragraph.First.TextSpan, 2, DefaultPage.Paragraph.Last.TextSpan, 2);
         
         await EditorMenu.ClickItalic();
 
@@ -74,15 +51,7 @@ public class MarksTests : PlaywrightTestBase
         await Expect(DefaultPage.Paragraph.First.TextSpan.Nth(1)).ToHaveTextAsync("st");
         await Expect(DefaultPage.Paragraph.Last.TextSpan.Nth(1)).Not.ToHaveCSSAsync("font-style", "italic");
 
-        var selection = await GetCursorPositionAsync();
-        Assert.That(selection, Is.Not.Null);
-        using (Assert.EnterMultipleScope())
-        {
-            Assert.That(selection.AnchorId, Is.EqualTo("Darki-11"));
-            Assert.That(selection.AnchorOffset, Is.EqualTo(0));
-            Assert.That(selection.FocusId, Is.EqualTo("Darki-7"));
-            Assert.That(selection.FocusOffset, Is.EqualTo(2));
-        }
+        await AssertSelectedTextAsync("st\n\nte");
     }
     
     [Test]
@@ -91,14 +60,7 @@ public class MarksTests : PlaywrightTestBase
         await DefaultPage.ClickAsync();
         await Page.TypeAtCurrentCursorAsync("test");
 
-        await Page.SetSelectionAsync(new CursorInfo
-        {
-            Direction = SelectionDirection.Forward,
-            AnchorId = "Darki-2",
-            AnchorOffset = 1,
-            FocusId = "Darki-2",
-            FocusOffset = 3
-        });
+        await SelectText(DefaultPage.Paragraph.TextSpan, 1, DefaultPage.Paragraph.TextSpan, 3);
         
         await EditorMenu.ClickItalic();
         await EditorMenu.ClickBold();
@@ -115,15 +77,7 @@ public class MarksTests : PlaywrightTestBase
         await Expect(DefaultPage.Paragraph.TextSpan.Nth(2)).Not.ToHaveCSSAsync("font-style", "italic");
         await Expect(DefaultPage.Paragraph.TextSpan.Nth(2)).Not.ToHaveCSSAsync("font-weight", "700");
 
-        var selection = await GetCursorPositionAsync();
-        Assert.That(selection, Is.Not.Null);
-        using (Assert.EnterMultipleScope())
-        {
-            Assert.That(selection.AnchorId, Is.EqualTo("Darki-6"));
-            Assert.That(selection.AnchorOffset, Is.EqualTo(0));
-            Assert.That(selection.FocusId, Is.EqualTo("Darki-6"));
-            Assert.That(selection.FocusOffset, Is.EqualTo(2));
-        }
+        await AssertSelectedTextAsync("es");
     }
 
     [Test]
@@ -132,34 +86,13 @@ public class MarksTests : PlaywrightTestBase
         await DefaultPage.ClickAsync();
         await Page.TypeAtCurrentCursorAsync("abcd");
 
-        await Page.SetSelectionAsync(new CursorInfo
-        {
-            Direction = SelectionDirection.Forward,
-            AnchorId = "Darki-2",
-            AnchorOffset = 0,
-            FocusId = "Darki-2",
-            FocusOffset = 2
-        });
+        await SelectText(DefaultPage.Paragraph.TextSpan, 0, DefaultPage.Paragraph.TextSpan, 2);
         await EditorMenu.ClickItalic();
 
-        await Page.SetSelectionAsync(new CursorInfo
-        {
-            Direction = SelectionDirection.Forward,
-            AnchorId = "Darki-6",
-            AnchorOffset = 0,
-            FocusId = "Darki-6",
-            FocusOffset = 2
-        });
+        await SelectText(DefaultPage.Paragraph.TextSpan.Nth(1), 0, DefaultPage.Paragraph.TextSpan.Nth(1), 2);
         await EditorMenu.ClickBold();
 
-        await Page.SetSelectionAsync(new CursorInfo
-        {
-            Direction = SelectionDirection.Forward,
-            AnchorId = "Darki-2",
-            AnchorOffset = 1,
-            FocusId = "Darki-6",
-            FocusOffset = 1
-        });
+        await SelectText(DefaultPage.Paragraph.TextSpan.Nth(0), 1, DefaultPage.Paragraph.TextSpan.Nth(1), 1);
         await EditorMenu.ClickBold();
         
         await Expect(DefaultPage.Paragraph.TextSpan.Nth(0)).ToHaveTextAsync("a");
@@ -178,15 +111,7 @@ public class MarksTests : PlaywrightTestBase
         await Expect(DefaultPage.Paragraph.TextSpan.Nth(3)).ToHaveCSSAsync("font-style", "normal");
         await Expect(DefaultPage.Paragraph.TextSpan.Nth(3)).ToHaveCSSAsync("font-weight", "700");
         
-        var selection = await GetCursorPositionAsync();
-        Assert.That(selection, Is.Not.Null);
-        using (Assert.EnterMultipleScope())
-        {
-            Assert.That(selection.AnchorId, Is.EqualTo("Darki-8"));
-            Assert.That(selection.AnchorOffset, Is.EqualTo(0));
-            Assert.That(selection.FocusId, Is.EqualTo("Darki-6"));
-            Assert.That(selection.FocusOffset, Is.EqualTo(1));
-        }
+        await AssertSelectedTextAsync("bc");
     }
     
     [Test]
@@ -195,24 +120,10 @@ public class MarksTests : PlaywrightTestBase
         await DefaultPage.ClickAsync();
         await Page.TypeAtCurrentCursorAsync("abcdef");
 
-        await Page.SetSelectionAsync(new CursorInfo
-        {
-            Direction = SelectionDirection.Forward,
-            AnchorId = "Darki-2",
-            AnchorOffset = 2,
-            FocusId = "Darki-2",
-            FocusOffset = 4
-        });
+        await SelectText(DefaultPage.Paragraph.TextSpan, 2, DefaultPage.Paragraph.TextSpan, 4);
         await EditorMenu.ClickBold();
 
-        await Page.SetSelectionAsync(new CursorInfo
-        {
-            Direction = SelectionDirection.Forward,
-            AnchorId = "Darki-2",
-            AnchorOffset = 0,
-            FocusId = "Darki-12",
-            FocusOffset = 2
-        });
+        await SelectText(DefaultPage.Paragraph.TextSpan.Nth(0), 0, DefaultPage.Paragraph.TextSpan.Nth(2), 2);
         await EditorMenu.ClickItalic();
 
         await Expect(DefaultPage.Paragraph.TextSpan.Nth(0)).ToHaveTextAsync("ab");
@@ -227,15 +138,7 @@ public class MarksTests : PlaywrightTestBase
         await Expect(DefaultPage.Paragraph.TextSpan.Nth(2)).ToHaveCSSAsync("font-style", "italic");
         await Expect(DefaultPage.Paragraph.TextSpan.Nth(2)).ToHaveCSSAsync("font-weight", "400");
 
-        var selection = await GetCursorPositionAsync();
-        Assert.That(selection, Is.Not.Null);
-        using (Assert.EnterMultipleScope())
-        {
-            Assert.That(selection.AnchorId, Is.EqualTo("Darki-2"));
-            Assert.That(selection.AnchorOffset, Is.EqualTo(0));
-            Assert.That(selection.FocusId, Is.EqualTo("Darki-12"));
-            Assert.That(selection.FocusOffset, Is.EqualTo(2));
-        }
+        await AssertSelectedTextAsync("abcdef");
     }
     
     [Test]
@@ -244,14 +147,7 @@ public class MarksTests : PlaywrightTestBase
         await DefaultPage.ClickAsync();
         await Page.TypeAtCurrentCursorAsync("tet");
 
-        await Page.SetSelectionAsync(new CursorInfo
-        {
-            Direction = SelectionDirection.None,
-            AnchorId = "Darki-2",
-            AnchorOffset = 2,
-            FocusId = "Darki-2",
-            FocusOffset = 2,
-        });
+        await SetCursorAtAsync(DefaultPage.Paragraph.TextSpan, 2);
         
         await Expect(EditorMenu.Bold).Not.ToContainClassAsync("active");
         await EditorMenu.ClickBold();
@@ -266,15 +162,7 @@ public class MarksTests : PlaywrightTestBase
         await Expect(DefaultPage.Paragraph.TextSpan.Nth(2)).ToHaveTextAsync("t");
         await Expect(DefaultPage.Paragraph.TextSpan.Nth(2)).ToHaveCSSAsync("font-weight", "400");
 
-        var selection = await GetCursorPositionAsync();
-        Assert.That(selection, Is.Not.Null);
-        using (Assert.EnterMultipleScope())
-        {
-            Assert.That(selection.AnchorId, Is.EqualTo("Darki-6"));
-            Assert.That(selection.AnchorOffset, Is.EqualTo(1));
-            Assert.That(selection.FocusId, Is.EqualTo("Darki-6"));
-            Assert.That(selection.FocusOffset, Is.EqualTo(1));
-        }
+        await AssertCursorAtAsync(DefaultPage.Paragraph, 3);
     }
     
     [Test]
@@ -283,14 +171,7 @@ public class MarksTests : PlaywrightTestBase
         await DefaultPage.ClickAsync();
         await Page.TypeAtCurrentCursorAsync("tet");
 
-        await Page.SetSelectionAsync(new CursorInfo
-        {
-            Direction = SelectionDirection.None,
-            AnchorId = "Darki-2",
-            AnchorOffset = 2,
-            FocusId = "Darki-2",
-            FocusOffset = 2,
-        });
+        await SetCursorAtAsync(DefaultPage.Paragraph.TextSpan, 2);
         
         await Expect(EditorMenu.Italic).Not.ToContainClassAsync("active");
         await EditorMenu.ClickItalic();
@@ -305,15 +186,7 @@ public class MarksTests : PlaywrightTestBase
         await Expect(DefaultPage.Paragraph.TextSpan.Nth(2)).ToHaveTextAsync("t");
         await Expect(DefaultPage.Paragraph.TextSpan.Nth(2)).ToHaveCSSAsync("font-style", "normal");
 
-        var selection = await GetCursorPositionAsync();
-        Assert.That(selection, Is.Not.Null);
-        using (Assert.EnterMultipleScope())
-        {
-            Assert.That(selection.AnchorId, Is.EqualTo("Darki-6"));
-            Assert.That(selection.AnchorOffset, Is.EqualTo(1));
-            Assert.That(selection.FocusId, Is.EqualTo("Darki-6"));
-            Assert.That(selection.FocusOffset, Is.EqualTo(1));
-        }
+        await AssertCursorAtAsync(DefaultPage.Paragraph, 3);
     }
     
     [Test]
@@ -322,24 +195,10 @@ public class MarksTests : PlaywrightTestBase
         await DefaultPage.ClickAsync();
         await Page.TypeAtCurrentCursorAsync("tet");
 
-        await Page.SetSelectionAsync(new CursorInfo
-        {
-            Direction = SelectionDirection.Forward,
-            AnchorId = "Darki-2",
-            AnchorOffset = 0,
-            FocusId = "Darki-2",
-            FocusOffset = 3,
-        });
+        await SelectText(DefaultPage.Paragraph.TextSpan, 0, DefaultPage.Paragraph.TextSpan, 3);
         await EditorMenu.ClickBold();
         
-        await Page.SetSelectionAsync(new CursorInfo
-        {
-            Direction = SelectionDirection.None,
-            AnchorId = "Darki-2",
-            AnchorOffset = 2,
-            FocusId = "Darki-2",
-            FocusOffset = 2,
-        });
+        await SetCursorAtAsync(DefaultPage.Paragraph.TextSpan, 2);
         
         await Expect(EditorMenu.Bold).ToContainClassAsync("active");
         await EditorMenu.ClickBold();
@@ -354,15 +213,7 @@ public class MarksTests : PlaywrightTestBase
         await Expect(DefaultPage.Paragraph.TextSpan.Nth(2)).ToHaveTextAsync("t");
         await Expect(DefaultPage.Paragraph.TextSpan.Nth(2)).ToHaveCSSAsync("font-weight", "700");
 
-        var selection = await GetCursorPositionAsync();
-        Assert.That(selection, Is.Not.Null);
-        using (Assert.EnterMultipleScope())
-        {
-            Assert.That(selection.AnchorId, Is.EqualTo("Darki-6"));
-            Assert.That(selection.AnchorOffset, Is.EqualTo(1));
-            Assert.That(selection.FocusId, Is.EqualTo("Darki-6"));
-            Assert.That(selection.FocusOffset, Is.EqualTo(1));
-        }
+        await AssertCursorAtAsync(DefaultPage.Paragraph, 3);
     }
     
     [Test]
@@ -371,24 +222,10 @@ public class MarksTests : PlaywrightTestBase
         await DefaultPage.ClickAsync();
         await Page.TypeAtCurrentCursorAsync("tet");
         
-        await Page.SetSelectionAsync(new CursorInfo
-        {
-            Direction = SelectionDirection.Forward,
-            AnchorId = "Darki-2",
-            AnchorOffset = 0,
-            FocusId = "Darki-2",
-            FocusOffset = 3,
-        });
+        await SelectText(DefaultPage.Paragraph.TextSpan, 0, DefaultPage.Paragraph.TextSpan, 3);
         await EditorMenu.ClickItalic();
 
-        await Page.SetSelectionAsync(new CursorInfo
-        {
-            Direction = SelectionDirection.None,
-            AnchorId = "Darki-2",
-            AnchorOffset = 2,
-            FocusId = "Darki-2",
-            FocusOffset = 2,
-        });
+        await SetCursorAtAsync(DefaultPage.Paragraph.TextSpan, 2);
         
         await Expect(EditorMenu.Italic).ToContainClassAsync("active");
         await EditorMenu.ClickItalic();
@@ -403,15 +240,7 @@ public class MarksTests : PlaywrightTestBase
         await Expect(DefaultPage.Paragraph.TextSpan.Nth(2)).ToHaveTextAsync("t");
         await Expect(DefaultPage.Paragraph.TextSpan.Nth(2)).ToHaveCSSAsync("font-style", "italic");
 
-        var selection = await GetCursorPositionAsync();
-        Assert.That(selection, Is.Not.Null);
-        using (Assert.EnterMultipleScope())
-        {
-            Assert.That(selection.AnchorId, Is.EqualTo("Darki-6"));
-            Assert.That(selection.AnchorOffset, Is.EqualTo(1));
-            Assert.That(selection.FocusId, Is.EqualTo("Darki-6"));
-            Assert.That(selection.FocusOffset, Is.EqualTo(1));
-        }
+        await AssertCursorAtAsync(DefaultPage.Paragraph, 3);
     }
 
     [Test]
@@ -453,14 +282,7 @@ public class MarksTests : PlaywrightTestBase
         await Expect(DefaultPage.Paragraph.TextSpan).ToHaveCSSAsync("font-style", "italic");
         await Expect(DefaultPage.Paragraph.TextSpan).ToHaveCSSAsync("font-weight", "700");
         
-        await Page.SetSelectionAsync(new CursorInfo
-        {
-            Direction = SelectionDirection.Forward,
-            AnchorId = "Darki-2",
-            AnchorOffset = 1,
-            FocusId = "Darki-2",
-            FocusOffset = 3,
-        });
+        await SelectText(DefaultPage.Paragraph.TextSpan, 1, DefaultPage.Paragraph.TextSpan, 3);
         await EditorMenu.ClickBold();
         await EditorMenu.ClickItalic();
         
@@ -483,19 +305,19 @@ public class MarksTests : PlaywrightTestBase
         {
             for (var i = 0; i < 5; i++)
             {
-                await Page.Keyboard.PressAsync("ArrowLeft");
+                await Page.ArrowLeftAsync();
             }
 
             for (var i = 0; i < 5; i++)
             {
-                await Page.Keyboard.PressAsync("Shift+ArrowRight");
+                await Page.ArrowRightAsync(shift: true);
             }
         }
         else
         {
             for (var i = 0; i < 5; i++)
             {
-                await Page.Keyboard.PressAsync("Shift+ArrowLeft");
+                await Page.ArrowLeftAsync(shift: true);
             }
         }
 
@@ -516,12 +338,12 @@ public class MarksTests : PlaywrightTestBase
         await Page.TypeAtCurrentCursorAsync("0123456789");
         await Expect(DefaultPage.Paragraph).ToHaveTextAsync("0123456789");
 
-        await Page.Keyboard.PressAsync("Home");
-        await Page.Keyboard.PressAsync("ArrowRight");
-        await Page.Keyboard.PressAsync("ArrowRight");
-        await Page.Keyboard.PressAsync("Shift+ArrowRight");
-        await Page.Keyboard.PressAsync("Shift+ArrowRight");
-        await Page.Keyboard.PressAsync("Shift+ArrowRight");
+        await Page.HomeAsync();
+        await Page.ArrowRightAsync();
+        await Page.ArrowRightAsync();
+        await Page.ArrowRightAsync(shift: true);
+        await Page.ArrowRightAsync(shift: true);
+        await Page.ArrowRightAsync(shift: true);
 
         await EditorMenu.ClickBold();
 
@@ -542,7 +364,7 @@ public class MarksTests : PlaywrightTestBase
         await Page.TypeAtCurrentCursorAsync("First paragraph");
         await Expect(DefaultPage.Paragraph).ToHaveTextAsync("First paragraph");
 
-        await Page.Keyboard.PressAsync("Control+a");
+        await Page.SelectAllAsync();
         await EditorMenu.ClickBold();
 
         await Expect(DefaultPage.Paragraph.TextSpan).ToHaveCSSAsync("font-weight", "700");
@@ -557,7 +379,7 @@ public class MarksTests : PlaywrightTestBase
         await Page.EnterAsync();
         await Page.TypeAtCurrentCursorAsync("Second paragraph");
 
-        await Page.Keyboard.PressAsync("Control+a");
+        await Page.SelectAllAsync();
         await EditorMenu.ClickBold();
 
         await Expect(DefaultPage.Paragraph.First.TextSpan).ToHaveCSSAsync("font-weight", "700");
@@ -583,16 +405,16 @@ public class MarksTests : PlaywrightTestBase
         await Expect(EditorMenu.Italic).ToContainClassAsync("active");
 
         // Move caret into "Plain "
-        await Page.Keyboard.PressAsync("Home");
-        await Page.Keyboard.PressAsync("ArrowRight");
-        await Page.Keyboard.PressAsync("ArrowRight");
+        await Page.HomeAsync();
+        await Page.ArrowRightAsync();
+        await Page.ArrowRightAsync();
         await Expect(EditorMenu.Bold).Not.ToContainClassAsync("active");
         await Expect(EditorMenu.Italic).Not.ToContainClassAsync("active");
 
         // Move caret into "Bold "
         for (var i = 0; i < 5; i++)
         {
-            await Page.Keyboard.PressAsync("ArrowRight");
+            await Page.ArrowRightAsync();
         }
         await Expect(EditorMenu.Bold).ToContainClassAsync("active");
         await Expect(EditorMenu.Italic).Not.ToContainClassAsync("active");
