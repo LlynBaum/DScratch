@@ -15,7 +15,7 @@ public class MoveRangeStepTests
     public void SetUp()
     {
         builder = new TreeBuilder();
-        transactionDummy = new TestTransactionFake(builder.IdGenerator);
+        transactionDummy = new TestTransactionFake(builder.IdGenerator, builder.Document);
     }
     
     [Test]

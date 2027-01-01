@@ -1,8 +1,7 @@
-using DScratch.Nodes;
 using DScratch.Nodes.NodeTypes;
 using DScratch.Rendering;
 
-namespace DScratch.Transactions.Steps;
+namespace DScratch.Transactions.Steps.Helpers;
 
 internal static class SplitTextHelper
 {

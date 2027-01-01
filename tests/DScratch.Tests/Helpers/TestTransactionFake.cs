@@ -14,9 +14,10 @@ internal class TestTransactionFake : ITransaction, IRunningTransaction
         NodeFactory = new DNodeFactory(new TestNodeIdGenerator());
     }
     
-    public TestTransactionFake(INodeIdGenerator nodeIdGenerator)
+    public TestTransactionFake(INodeIdGenerator nodeIdGenerator, DScratchDocument? document = null)
     {
         NodeFactory = new DNodeFactory(nodeIdGenerator);
+        Document = document!;
     }
     
     public IReadOnlySet<DNode> ChangedNodes => changedNodes;
