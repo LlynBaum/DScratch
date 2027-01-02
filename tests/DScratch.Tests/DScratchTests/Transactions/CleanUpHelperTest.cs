@@ -62,7 +62,7 @@ public class CleanUpHelperTest
             CreateParent(textNodeLeft, textNodeRight);
         
             // Act
-            var result = CleanUpHelper.CanMergeWithPrevious(textNodeRight, out var node);
+            var result = CleanUpHelper.CanMergeWithPrevious(textNodeRight, out _);
         
             // Assert
             Assert.That(result, Is.False);
@@ -81,7 +81,7 @@ public class CleanUpHelperTest
             CreateParent(textNodeLeft, textNodeRight);
         
             // Act
-            var result = CleanUpHelper.CanMergeWithPrevious(textNodeRight, out var node);
+            var result = CleanUpHelper.CanMergeWithPrevious(textNodeRight, out _);
         
             // Assert
             Assert.That(result, Is.False);
@@ -99,7 +99,7 @@ public class CleanUpHelperTest
             CreateParent(textNodeLeft, textNodeRight);
         
             // Act
-            var result = CleanUpHelper.CanMergeWithPrevious(textNodeRight, out var node);
+            var result = CleanUpHelper.CanMergeWithPrevious(textNodeRight, out _);
         
             // Assert
             Assert.That(result, Is.False);
@@ -120,7 +120,7 @@ public class CleanUpHelperTest
             CreateParent(textNodeLeft, textNodeRight);
         
             // Act
-            var result = CleanUpHelper.CanMergeWithPrevious(textNodeRight, out var node);
+            var result = CleanUpHelper.CanMergeWithPrevious(textNodeRight, out _);
         
             // Assert
             Assert.That(result, Is.False);
@@ -140,7 +140,43 @@ public class CleanUpHelperTest
             CreateParent(textNodeLeft, textNodeRight);
         
             // Act
-            var result = CleanUpHelper.CanMergeWithPrevious(textNodeRight, out var node);
+            var result = CleanUpHelper.CanMergeWithPrevious(textNodeRight, out _);
+        
+            // Assert
+            Assert.That(result, Is.False);
+        }
+        
+        [Test]
+        public void ReturnsFalse_FroNodeTypeMismatch()
+        {
+            // Arrange
+            var rightOriginId = new NodeId("Darki", 1);
+            var textNodeLeft = new TextNode(new NodeId("Test", 1), null, rightOriginId, "abc");
+            var linkNodeRight = new LinkNode(new NodeId("Test", 4), textNodeLeft.LastId, rightOriginId, "darki.dev", "_self", "def");
+
+            CreateParent(textNodeLeft, linkNodeRight);
+        
+            // Act
+            var result = CleanUpHelper.CanMergeWithPrevious(linkNodeRight, out _);
+        
+            // Assert
+            Assert.That(result, Is.False);
+        }
+        
+        [Test]
+        [TestCase("darki.dev", "_blank")]
+        [TestCase("darki.com", "_self")]
+        public void ReturnsFalse_FroLinkAttributesMismatch(string href, string target)
+        {
+            // Arrange
+            var rightOriginId = new NodeId("Darki", 1);
+            var linkNodeLeft = new LinkNode(new NodeId("Test", 1), null, rightOriginId, "darki.dev", "_self", "abc");
+            var linkNodeRight = new LinkNode(new NodeId("Test", 4), linkNodeLeft.LastId, rightOriginId, href, target, "def");
+
+            CreateParent(linkNodeLeft, linkNodeRight);
+        
+            // Act
+            var result = CleanUpHelper.CanMergeWithPrevious(linkNodeRight, out _);
         
             // Assert
             Assert.That(result, Is.False);
@@ -201,7 +237,7 @@ public class CleanUpHelperTest
             CreateParent(textNodeLeft, textNodeRight);
         
             // Act
-            var result = CleanUpHelper.CanMergeWithNext(textNodeLeft, out var node);
+            var result = CleanUpHelper.CanMergeWithNext(textNodeLeft, out _);
         
             // Assert
             Assert.That(result, Is.False);
@@ -220,7 +256,7 @@ public class CleanUpHelperTest
             CreateParent(textNodeLeft, textNodeRight);
         
             // Act
-            var result = CleanUpHelper.CanMergeWithNext(textNodeLeft, out var node);
+            var result = CleanUpHelper.CanMergeWithNext(textNodeLeft, out _);
         
             // Assert
             Assert.That(result, Is.False);
@@ -238,7 +274,7 @@ public class CleanUpHelperTest
             CreateParent(textNodeLeft, textNodeRight);
         
             // Act
-            var result = CleanUpHelper.CanMergeWithNext(textNodeLeft, out var node);
+            var result = CleanUpHelper.CanMergeWithNext(textNodeLeft, out _);
         
             // Assert
             Assert.That(result, Is.False);
@@ -259,7 +295,7 @@ public class CleanUpHelperTest
             CreateParent(textNodeLeft, textNodeRight);
         
             // Act
-            var result = CleanUpHelper.CanMergeWithNext(textNodeLeft, out var node);
+            var result = CleanUpHelper.CanMergeWithNext(textNodeLeft, out _);
         
             // Assert
             Assert.That(result, Is.False);
@@ -279,7 +315,43 @@ public class CleanUpHelperTest
             CreateParent(textNodeLeft, textNodeRight);
         
             // Act
-            var result = CleanUpHelper.CanMergeWithNext(textNodeLeft, out var node);
+            var result = CleanUpHelper.CanMergeWithNext(textNodeLeft, out _);
+        
+            // Assert
+            Assert.That(result, Is.False);
+        }
+        
+        [Test] 
+        public void ReturnsFalse_FroNodeTypeMismatch()
+        {
+            // Arrange
+            var rightOriginId = new NodeId("Darki", 1);
+            var textNodeLeft = new TextNode(new NodeId("Test", 1), null, rightOriginId, "abc");
+            var linkNodeRight = new LinkNode(new NodeId("Test", 4), textNodeLeft.LastId, rightOriginId, "darki.dev", "_self", "def");
+
+            CreateParent(textNodeLeft, linkNodeRight);
+        
+            // Act
+            var result = CleanUpHelper.CanMergeWithNext(textNodeLeft, out _);
+        
+            // Assert
+            Assert.That(result, Is.False);
+        }
+        
+        [Test]
+        [TestCase("darki.dev", "_blank")]
+        [TestCase("darki.com", "_self")]
+        public void ReturnsFalse_FroLinkAttributesMismatch(string href, string target)
+        {
+            // Arrange
+            var rightOriginId = new NodeId("Darki", 1);
+            var linkNodeLeft = new LinkNode(new NodeId("Test", 1), null, rightOriginId, "darki.dev", "_self", "abc");
+            var linkNodeRight = new LinkNode(new NodeId("Test", 4), linkNodeLeft.LastId, rightOriginId, href, target, "def");
+
+            CreateParent(linkNodeLeft, linkNodeRight);
+        
+            // Act
+            var result = CleanUpHelper.CanMergeWithNext(linkNodeLeft, out _);
         
             // Assert
             Assert.That(result, Is.False);
