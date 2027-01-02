@@ -1,7 +1,7 @@
 import { applyTransaction, TransactionResult } from "./renderEngine/transaction";
 import { registerInput } from "./userInteraction/inputs";
 import { registerLinks } from "./userInteraction/links";
-import {getEditorSelection, registerSelection, setSelection, SelectionInfo} from "./selection";
+import {getEditorSelection, registerSelection, setSelection, CursorInfo} from "./selection";
 import {registerMenu} from "./editorMenu";
 import * as renderEngineApi from "./renderEngine/renderEngineApi";
 
@@ -9,7 +9,7 @@ interface Editor {
     bridgeReference: any;
     initialize: (dotNetRef: any) => void;
     applyTransaction: (transaction: TransactionResult) => void;
-    getEditorSelection: () => SelectionInfo | null;
+    getEditorSelection: () => CursorInfo | null;
     getPageNumbers: renderEngineApi.GetPageNumbersFunc
     node: HTMLElement | null;
 }
@@ -18,7 +18,7 @@ declare global {
     interface Window {
         editor: Editor;
         __dscratch_test__?: {
-            setSelection: (selection: SelectionInfo) => void;
+            setSelection: (selection: CursorInfo) => void;
         };
     }
 }

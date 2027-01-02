@@ -39,12 +39,14 @@ public partial class EditorMenu(IEditorCommandDispatcher dispatcher, IUserStateS
     {
         await dispatcher.DispatchAsync<IMarkCommand>(new SetColor(viewModel.ActiveColor ?? DefaultTextColor));
         viewModel.ActiveColor = userStateService.GetMarkValue(MarkKey.Color) ?? DefaultTextColor;
+        StateHasChanged();
     }
 
     private async Task ClearColorAsync()
     {
         await dispatcher.DispatchAsync<IMarkCommand>(new SetColor(DefaultTextColor));
         viewModel.ActiveColor = userStateService.GetMarkValue(MarkKey.Color) ?? DefaultTextColor;
+        StateHasChanged();
     }
 
     private async Task ParagraphAsync() => await dispatcher.DispatchAsync(new ChangeBlockTypeCommand(BlockNodeType.Paragraph));

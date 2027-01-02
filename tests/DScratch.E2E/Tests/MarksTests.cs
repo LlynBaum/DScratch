@@ -419,4 +419,6 @@ public class MarksTests : PlaywrightTestBase
         await Expect(EditorMenu.Bold).ToContainClassAsync("active");
         await Expect(EditorMenu.Italic).Not.ToContainClassAsync("active");
     }
+
+    protected override bool EnableTracing => true;
 }

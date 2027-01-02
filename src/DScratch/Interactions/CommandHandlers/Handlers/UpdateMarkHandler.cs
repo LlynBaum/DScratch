@@ -2,7 +2,6 @@ using DScratch.Interactions.UserStates;
 using DScratch.Marks;
 using DScratch.Nodes.NodeTypes;
 using DScratch.Transactions;
-using DScratch.Transactions.Cursor;
 
 namespace DScratch.Interactions.CommandHandlers.Handlers;
 
@@ -13,7 +12,7 @@ public class UpdateMarkHandler(IDScratchService dScratchService, IUserStateServi
         if (cursorInfo.Direction is SelectionDirection.None)
         {
             var anchorNode = transaction.Document.FindNodeOrDefault(cursorInfo.AnchorNodeId);
-            if (anchorNode is BlockNode)
+            if (anchorNode is BlockNode blockNode && !blockNode.ActiveChildNodes.Any())
             {
                 command.Execute(transaction, anchorNode, anchorNode.Id, anchorNode.NextSibling()?.Id);
             }

@@ -11,9 +11,9 @@ public sealed class DJsInvoker(IJSRuntime jsRuntime)
         await jsRuntime.InvokeVoidAsync(ScriptConstants.EditorInitialize, dotNetRef);
     }
 
-    public async Task ApplyTransaction(TransactionResult transactionResult)
+    public async Task<PostTransactionState> ApplyTransaction(TransactionResult transactionResult)
     {
-        await jsRuntime.InvokeVoidAsync(ScriptConstants.ApplyTransactionJs, transactionResult);
+        return await jsRuntime.InvokeAsync<PostTransactionState>(ScriptConstants.ApplyTransactionJs, transactionResult);
     }
 
     public async Task<CursorInfo?> GetEditorSelectionAsync()

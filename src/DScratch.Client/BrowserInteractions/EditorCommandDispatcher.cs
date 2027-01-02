@@ -1,6 +1,7 @@
 using DScratch.Client.Services;
 using DScratch.Interactions;
 using DScratch.Interactions.CommandHandlers;
+using DScratch.Interactions.UserStates;
 using DScratch.TreeVisualizers;
 
 namespace DScratch.Client.BrowserInteractions;
@@ -9,6 +10,8 @@ public class EditorCommandDispatcher(
     IServiceProvider serviceProvider,
     DJsInvoker jsInvoker,
     IDScratchService dScratchService,
+    IUserStateService userStateService,
+    BrowserEventHelper browserEventHelper,
     IEditorDebugService editorDebugService,
     ILogger<EditorCommandDispatcher> logger) : IEditorCommandDispatcher
 {
@@ -30,7 +33,8 @@ public class EditorCommandDispatcher(
         try
         {
             var result = handler.Execute(selectionInfo, command);
-            await jsInvoker.ApplyTransaction(result);
+            var postTransactionState = await jsInvoker.ApplyTransaction(result);
+            browserEventHelper.OnSelectionChange(postTransactionState.CursorInfo);
 
             editorDebugService.NotifySelectionChange(selectionInfo);
             editorDebugService.NotifyDocumentChanged(new DebugTransactionInfo(result, new KeyPressInfo

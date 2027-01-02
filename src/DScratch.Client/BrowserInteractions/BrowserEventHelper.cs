@@ -33,7 +33,8 @@ public class BrowserEventHelper(
                 return;
             }
             
-            await jsInvoker.ApplyTransaction(result);
+            var postTransactionState = await jsInvoker.ApplyTransaction(result);
+            OnSelectionChange(postTransactionState.CursorInfo);
             
             editorDebugService.NotifyDocumentChanged(new DebugTransactionInfo(result, keyPressInfo));
             if (editorDebugService.IsDebugEnabled)

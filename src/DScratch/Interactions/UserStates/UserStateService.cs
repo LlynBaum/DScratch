@@ -37,6 +37,11 @@ public class UserStateService : IUserStateService
 
     public void UpdateState(DNode? node)
     {
+        if (node == selectedNode)
+        {
+            return;
+        }
+        
         pendingMarks.Clear();
         selectedNode = node;
         OnStateChange?.Invoke();

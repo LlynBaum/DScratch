@@ -2,7 +2,7 @@ import {findNode, findTextNodeAtOffset, getAbsolutOffset, getElementFromNode, ge
 
 export type SelectionDirection = "none" | "forward" | "backward"
 
-export interface SelectionInfo {
+export interface CursorInfo {
     direction: SelectionDirection;
     anchorId: string;
     anchorOffset: number;
@@ -23,7 +23,7 @@ interface CurrentSelectionInfo {
     anchorNode: Node | null;
 }
 
-let lastEditorSelection: SelectionInfo | null = null;
+let lastEditorSelection: CursorInfo | null = null;
 let snapshot: SelectionSnapshot | null = null;
 let currentSelection: CurrentSelectionInfo | null = null;
 
@@ -31,7 +31,7 @@ export function registerSelection() {
     document.addEventListener("selectionchange", handleSelectionChange);
 }
 
-export function snapshotSelection(selectionInfo: SelectionInfo) {
+export function snapshotSelection(selectionInfo: CursorInfo) {
     snapshot = {
         selection: window.getSelection(),
         absolutAnchorOffset: selectionInfo.anchorOffset,
@@ -58,7 +58,7 @@ export function saveSelection() {
     };
 }
 
-export function getEditorSelection(): SelectionInfo | null {
+export function getEditorSelection(): CursorInfo | null {
     const selection = window.getSelection();
     if (!selection) return null;
 
@@ -89,7 +89,7 @@ export function restoreEditorSelection() {
     setSelection(lastEditorSelection);
 }
 
-export function setSelectionSave(selection: SelectionInfo) {
+export function setSelectionSave(selection: CursorInfo) {
     if (!currentSelection) {
         resetSnapshot();
         return;
@@ -118,7 +118,7 @@ export function setSelectionSave(selection: SelectionInfo) {
     resetSnapshot();
 }
 
-export function setSelection(selectionInfo: SelectionInfo) {
+export function setSelection(selectionInfo: CursorInfo) {
     lastEditorSelection = selectionInfo;
     if (selectionInfo.direction === "none") {
         setCursorPosition(selectionInfo.anchorId, selectionInfo.anchorOffset);
@@ -145,7 +145,7 @@ function setCursorPosition(parentId: string, offset: number) {
     selection?.addRange(range);
 }
 
-function setCursorSelection(selectionInfo: SelectionInfo) {
+function setCursorSelection(selectionInfo: CursorInfo) {
     const anchorElement = findNode(selectionInfo.anchorId);
     if (!anchorElement) return;
 

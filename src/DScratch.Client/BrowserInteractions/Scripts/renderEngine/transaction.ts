@@ -1,4 +1,4 @@
-import {saveSelection, SelectionInfo, setSelectionSave} from "../selection";
+import {getEditorSelection, saveSelection, CursorInfo, setSelectionSave} from "../selection";
 import * as nodeHelper from "../nodeHelper";
 import * as paging from "./paging";
 import {getSplitPartIndex} from "../nodeHelper";
@@ -15,7 +15,7 @@ export enum StepType {
 
 export interface TransactionResult {
     steps: Array<Step | null | undefined>;
-    cursorPosition: SelectionInfo | null;
+    cursorPosition: CursorInfo | null;
 }
 
 export interface Step {
@@ -62,7 +62,11 @@ export interface UpdateAttributes extends Step {
     attributes: { [key:string] : string; };
 }
 
-export function applyTransaction(transaction: TransactionResult){
+interface PostTransactionState {
+    CursorInfo: CursorInfo | null
+}
+
+export function applyTransaction(transaction: TransactionResult): PostTransactionState{
     saveSelection();
     const modifiedElements: Element[] = [];
     transaction.steps.map(handle);
@@ -70,6 +74,10 @@ export function applyTransaction(transaction: TransactionResult){
     if (transaction.cursorPosition) {
         setSelectionSave(transaction.cursorPosition);
     }
+    
+    return {
+        CursorInfo: getEditorSelection()
+    };
 
     function handle(step?: Step | null) {
         if(!step) return null;
