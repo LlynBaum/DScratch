@@ -32,7 +32,7 @@ public static class CleanUpHelper
                && previousNode.LastId == node.Origin
                && node.RightOrigin == previousNode.RightOrigin
                && previousNode.LastId.IsContinuesTo(node.Id)
-               && previousNode.Marks.SequenceEqual(node.Marks, MarkEqualityComparer.Instance); // TODO: fix warning
+               && previousNode.Marks.SequenceEqual(node.Marks, MarkEqualityComparer.Instance);
     }
     
     public static bool CanMergeWithNext(TextLeaf node, [NotNullWhen(true)] out TextLeaf? rightOrigin)
