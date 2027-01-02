@@ -318,6 +318,107 @@ public class InsertTextHandlerTest
 
             AssertHelper.ThatCursorPositionEqualTo(result.CursorPosition, parent.ChildNodes[1].Id, 3);
         }
+        
+        [Test]
+        public void Handle_CreatesLink_WithInsertingWithinLink()
+        {
+            // Arrange
+            LinkNode textNode = null!;
+            var parent = builder.TestBlockElementNode(t =>
+            {
+                textNode = t.Link("ab", "darki.dev");
+            });
+
+            // Act
+            var result = handler.Handle(KeyPressInfoHelper.GetKeyPressInfoDirectionNone(textNode.Id, 1));
+
+            // Assert
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(parent.ChildNodes, Has.Count.EqualTo(3));
+
+                Assert.That(parent.ChildNodes[0], Is.TypeOf<LinkNode>());
+                Assert.That(((LinkNode)parent.ChildNodes[0]).TextContent, Is.EqualTo("a"));
+                
+                Assert.That(parent.ChildNodes[1], Is.TypeOf<LinkNode>());
+                Assert.That(((LinkNode)parent.ChildNodes[1]).TextContent, Is.EqualTo("abc"));
+                Assert.That(((LinkNode)parent.ChildNodes[1]).Href, Is.EqualTo("darki.dev"));
+                Assert.That(((LinkNode)parent.ChildNodes[1]).Target, Is.EqualTo("_self"));
+                
+                Assert.That(parent.ChildNodes[2], Is.TypeOf<LinkNode>());
+                Assert.That(((LinkNode)parent.ChildNodes[2]).TextContent, Is.EqualTo("b"));
+            }
+
+            AssertHelper.ThatCursorPositionEqualTo(result.CursorPosition, parent.ChildNodes[1].Id, 3);
+        }
+        
+        [Test]
+        public void Handle_CreatesLink_WithInsertingWithinLinkNodes()
+        {
+            // Arrange
+            LinkNode textNode1 = null!;
+            var parent = builder.TestBlockElementNode(t =>
+            {
+                textNode1 = t.Link("a", "darki.dev");
+                t.Link("b", "darki.dev");
+            });
+
+            // Act
+            var result = handler.Handle(KeyPressInfoHelper.GetKeyPressInfoDirectionNone(textNode1.Id, 1));
+
+            // Assert
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(parent.ChildNodes, Has.Count.EqualTo(3));
+
+                Assert.That(parent.ChildNodes[0], Is.TypeOf<LinkNode>());
+                Assert.That(((LinkNode)parent.ChildNodes[0]).TextContent, Is.EqualTo("a"));
+                
+                Assert.That(parent.ChildNodes[1], Is.TypeOf<LinkNode>());
+                Assert.That(((LinkNode)parent.ChildNodes[1]).TextContent, Is.EqualTo("abc"));
+                Assert.That(((LinkNode)parent.ChildNodes[1]).Href, Is.EqualTo("darki.dev"));
+                Assert.That(((LinkNode)parent.ChildNodes[1]).Target, Is.EqualTo("_self"));
+                
+                Assert.That(parent.ChildNodes[2], Is.TypeOf<LinkNode>());
+                Assert.That(((LinkNode)parent.ChildNodes[2]).TextContent, Is.EqualTo("b"));
+            }
+
+            AssertHelper.ThatCursorPositionEqualTo(result.CursorPosition, parent.ChildNodes[1].Id, 3);
+        }
+        
+        [Test]
+        [TestCase("darki.com", "_self")]
+        [TestCase("darki.dev", "_blank")]
+        public void Handle_CreatesText_WhenNotWithinSameLink(string href, string target)
+        {
+            // Arrange
+            LinkNode textNode1 = null!;
+            var parent = builder.TestBlockElementNode(t =>
+            {
+                textNode1 = t.Link("a", "darki.dev");
+                t.Link("b", href, target);
+            });
+
+            // Act
+            var result = handler.Handle(KeyPressInfoHelper.GetKeyPressInfoDirectionNone(textNode1.Id, 1));
+
+            // Assert
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(parent.ChildNodes, Has.Count.EqualTo(3));
+
+                Assert.That(parent.ChildNodes[0], Is.TypeOf<LinkNode>());
+                Assert.That(((LinkNode)parent.ChildNodes[0]).TextContent, Is.EqualTo("a"));
+                
+                Assert.That(parent.ChildNodes[1], Is.TypeOf<TextNode>());
+                Assert.That(((TextNode)parent.ChildNodes[1]).TextContent, Is.EqualTo("abc"));
+                
+                Assert.That(parent.ChildNodes[2], Is.TypeOf<LinkNode>());
+                Assert.That(((LinkNode)parent.ChildNodes[2]).TextContent, Is.EqualTo("b"));
+            }
+
+            AssertHelper.ThatCursorPositionEqualTo(result.CursorPosition, parent.ChildNodes[1].Id, 3);
+        }
     }
 
     private class SelectionInsert : InsertTextHandlerTest

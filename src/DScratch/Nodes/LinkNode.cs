@@ -22,4 +22,9 @@ public class LinkNode(NodeId id, NodeId? origin, NodeId? rightOrigin, string hre
     {
         return new LinkNode(id, origin, rightOrigin, Href, Target, content);
     }
+
+    public bool IsSameLink(LinkNode other)
+    {
+        return other.Href == Href && other.Target == Target;
+    }
 }
