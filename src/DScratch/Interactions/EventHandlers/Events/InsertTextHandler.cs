@@ -16,34 +16,35 @@ internal class InsertTextHandler(IDScratchService dScratchService) : EventWithSe
     {
         if (string.IsNullOrEmpty(keyPressInfo.Data))
         {
-            transaction.AddCursorPosition(CursorTarget.StartOf(Context.HasAnchor 
-                ? Context.AnchorNodeId.Value 
+            transaction.AddCursorPosition(CursorTarget.StartOf(Context.HasAnchor
+                ? Context.AnchorNodeId.Value
                 : Context.GetParent().Id));
             return;
         }
-        
+
         var marks = GetMarks(transaction);
 
         TextLeaf textLeaf;
-        if (Context is { AnchorNode: LinkNode anchorLink, RightAnchorNode: LinkNode rightAnchorLink } && anchorLink.IsSameLink(rightAnchorLink))
+        if (IsInsertInLink())
         {
+            var anchorLink = (LinkNode)Context.AnchorNode!;
             textLeaf = transaction.NodeFactory.Link(
-                origin: Context.AnchorNodeId,
-                rightOrigin: Context.RightAnchorNodeId,
-                value: keyPressInfo.Data,
-                href: anchorLink.Href,
-                target: anchorLink.Target,
-                initMarks: marks);
+                Context.AnchorNodeId,
+                Context.RightAnchorNodeId,
+                keyPressInfo.Data,
+                anchorLink.Href,
+                anchorLink.Target,
+                marks);
         }
         else
         {
             textLeaf = transaction.NodeFactory.Text(
-                origin: Context.AnchorNodeId,
-                rightOrigin: Context.RightAnchorNodeId,
-                value: keyPressInfo.Data,
-                initMarks: marks);
+                Context.AnchorNodeId,
+                Context.RightAnchorNodeId,
+                keyPressInfo.Data,
+                marks);
         }
-        
+
         transaction.Insert(textLeaf, Context.GetParent());
         transaction.AddCursorPosition(CursorTarget.After(textLeaf.LastId));
     }
@@ -52,5 +53,15 @@ internal class InsertTextHandler(IDScratchService dScratchService) : EventWithSe
     {
         var referenceNode = Context.AnchorNode ?? Context.RightAnchorNode ?? Context.GetParent().FirstChild;
         return transaction.CalculateMarks(referenceNode?.Marks ?? FrozenDictionary<MarkKey, string>.Empty);
+    }
+
+    private bool IsInsertInLink()
+    {
+        return Context is
+               {
+                   AnchorNode: LinkNode { IsDeleted: false } anchorLink,
+                   RightAnchorNode: LinkNode { IsDeleted: false } rightAnchorLink
+               }
+               && anchorLink.IsSameLink(rightAnchorLink);
     }
 }
