@@ -67,7 +67,7 @@ public class SwitchBlockTypeTests : PlaywrightTestBase
         await Expect(DefaultPage.Heading(level).Nth(1)).ToHaveTextAsync("cd");
         await Expect(DefaultPage.Heading(level).Nth(2)).ToHaveTextAsync("ef");
 
-        await AssertSelectedTextAsync("b\n\ncd\n\ne");
+        await AssertSelectedTextAsync("b\ncd\ne");
     }
 
     [Test]

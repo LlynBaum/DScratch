@@ -1,7 +1,6 @@
 using DScratch.Client.Services;
 using DScratch.Interactions;
 using DScratch.Interactions.CommandHandlers;
-using DScratch.Interactions.UserStates;
 using DScratch.TreeVisualizers;
 
 namespace DScratch.Client.BrowserInteractions;
@@ -10,15 +9,14 @@ public class EditorCommandDispatcher(
     IServiceProvider serviceProvider,
     DJsInvoker jsInvoker,
     IDScratchService dScratchService,
-    IUserStateService userStateService,
     BrowserEventHelper browserEventHelper,
     IEditorDebugService editorDebugService,
     ILogger<EditorCommandDispatcher> logger) : IEditorCommandDispatcher
 {
     public async Task DispatchAsync<TCommand>(TCommand command) where TCommand : IEditorCommand
     {
-        var selectionInfo = await jsInvoker.GetEditorSelectionAsync();
-        if (selectionInfo is null || selectionInfo.AnchorNodeId.IsRoot || selectionInfo.FocusNodeId.IsRoot)
+        var cursorInfo = await jsInvoker.GetEditorSelectionAsync();
+        if (cursorInfo is null || cursorInfo.AnchorNodeId.IsRoot || cursorInfo.FocusNodeId.IsRoot)
         {
             return;
         }
@@ -32,16 +30,18 @@ public class EditorCommandDispatcher(
         
         try
         {
-            var result = handler.Execute(selectionInfo, command);
+            // make sure that the UserState has the same cursorInfo, even if the debounce time of 100ms from JS did not trigger yet
+            browserEventHelper.OnSelectionChange(cursorInfo);
+            var result = handler.Execute(cursorInfo, command);
             var postTransactionState = await jsInvoker.ApplyTransaction(result);
             browserEventHelper.OnSelectionChange(postTransactionState.CursorInfo);
 
-            editorDebugService.NotifySelectionChange(selectionInfo);
+            editorDebugService.NotifySelectionChange(cursorInfo);
             editorDebugService.NotifyDocumentChanged(new DebugTransactionInfo(result, new KeyPressInfo
             {
                 InputType = command.GetType().Name,
                 Data = null,
-                CursorInfo = selectionInfo
+                CursorInfo = cursorInfo
             }));
 
             if (editorDebugService.IsDebugEnabled)
@@ -57,7 +57,7 @@ public class EditorCommandDispatcher(
             {
                 InputType = "Command",
                 Data = null,
-                CursorInfo = selectionInfo
+                CursorInfo = cursorInfo
             });
         }
     }
